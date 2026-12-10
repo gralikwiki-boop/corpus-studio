@@ -28,8 +28,8 @@ const CorpusApp = (() => {
       subtitle: "Składnia Corpus 2026 po polsku + piaskownica do testowania wzorów IF(...)",
     },
     studio3d: {
-      title: "Studio 3D → Makro (.OBJ / .STL / .DAE)",
-      subtitle: "Wrzuć obiekt 3D, kliknij miejsca wierceń i kieszeni na płaszczyźnie styku i wygeneruj .CMK + .DAE",
+      title: "Studio 3D → Makro (.OBJ / .STL / .DAE / .E3D)",
+      subtitle: "Wrzuć obiekt 3D lub element .E3D z Corpusa, ustaw obróbki i wygeneruj .CMK + .DAE",
     },
   };
 
@@ -274,29 +274,103 @@ const CorpusApp = (() => {
   function importCmkFiles(fileList) {
     const files = Array.from(fileList || []);
     if (!files.length) return;
-    let imported = 0;
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = String(reader.result || "");
-        const sum = CmkEngine.summarizeMacro(text);
-        const category = sum.hasSaw ? "pila" : sum.hasDrill && !sum.hasPocket ? "nawierty" : "wlasne";
-        const newItem = {
-          id: "usr-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-          name: file.name.replace(/\.cmk$/i, ""),
-          filename: file.name.toUpperCase().endsWith(".CMK") ? file.name : file.name + ".CMK",
-          category,
-          description: "Zaimportowany plik .CMK",
-          board: { w: 396, h: 470, t: 18 },
-          code: text,
-        };
-        state.library.unshift(newItem);
+    let processed = 0;
+    let cmkCount = 0;
+    let e3dFileCount = 0;
+    let e3dMacroCount = 0;
+    let lastHardwareName = "";
+    let lastStudio3dParsed = null;
+    const addedItems = [];
+
+    const finalize = () => {
+      if (processed < files.length) return;
+      if (addedItems.length > 0) {
         saveLibrary();
-        imported++;
-        if (imported === files.length) {
-          renderLibrary();
-          showToast(`Zaimportowano ${imported} plik(ów) .CMK do biblioteki.`);
-          if (imported === 1) openMacroInEditor(newItem.id);
+        renderLibrary();
+      }
+      if (e3dFileCount > 0 && e3dMacroCount > 0 && cmkCount === 0) {
+        const hwNote = lastHardwareName ? ` (okucie: ${lastHardwareName})` : "";
+        showToast(`Zaimportowano ${e3dMacroCount} makr(o) z pliku .E3D${hwNote}.`);
+      } else if (addedItems.length > 0) {
+        showToast(`Zaimportowano ${addedItems.length} plik(ów) / makr do biblioteki.`);
+      } else if (lastStudio3dParsed) {
+        applyParsedE3DToStudio3D(lastStudio3dParsed);
+        navigate("studio3d");
+        showToast(`Plik .E3D nie zawiera wbudowanych makr — otwarto geometrię 3D (${lastStudio3dParsed.element.name}) w Studio 3D.`);
+        return;
+      }
+
+      if (files.length === 1 && addedItems.length > 0) {
+        openMacroInEditor(addedItems[0].id);
+      }
+    };
+
+    files.forEach((file, fileIdx) => {
+      const reader = new FileReader();
+      reader.onerror = () => {
+        showToast(`Nie udało się odczytać pliku ${file.name}.`);
+        processed++;
+        finalize();
+      };
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || "");
+          const isE3d = /\.e3d$/i.test(file.name) || /<ELEMENTFILE\b/i.test(text);
+
+          if (isE3d) {
+            e3dFileCount++;
+            const parsed = Studio3D.parseE3D(text, file.name, CmkEngine);
+            const el = parsed.element;
+            const hw = parsed.hardware?.[0];
+            if (hw?.name) lastHardwareName = hw.name;
+
+            if (parsed.macros.length > 0) {
+              // Add extracted macros (reverse push so first macro stays at top when unshifting)
+              const batchItems = parsed.macros.map((macro, mIdx) => {
+                const sum = CmkEngine.summarizeMacro(macro.code);
+                const category = sum.hasSaw ? "pila" : sum.hasDrill && !sum.hasPocket ? "nawierty" : "wlasne";
+                const parts = [`Z pliku .E3D (${el.sirina}×${el.dubina}×${el.visina} mm)`];
+                if (macro.boardName) parts.push(`formatka: ${macro.boardName}`);
+                if (hw?.name) parts.push(`okucie: ${hw.name}${hw.index ? " #" + hw.index : ""}`);
+                return {
+                  id: `e3d-${Date.now()}-${fileIdx}-${mIdx}-${Math.floor(Math.random() * 1000)}`,
+                  name: macro.name || `${el.name} (${mIdx + 1})`,
+                  filename: macro.filename,
+                  category,
+                  description: parts.join(" • "),
+                  board: macro.board,
+                  code: macro.code,
+                };
+              });
+              for (let i = batchItems.length - 1; i >= 0; i--) {
+                state.library.unshift(batchItems[i]);
+              }
+              addedItems.push(...batchItems);
+              e3dMacroCount += batchItems.length;
+            } else {
+              lastStudio3dParsed = parsed;
+            }
+          } else {
+            const sum = CmkEngine.summarizeMacro(text);
+            const category = sum.hasSaw ? "pila" : sum.hasDrill && !sum.hasPocket ? "nawierty" : "wlasne";
+            const newItem = {
+              id: `usr-${Date.now()}-${fileIdx}-${Math.floor(Math.random() * 1000)}`,
+              name: file.name.replace(/\.cmk$/i, ""),
+              filename: file.name.toUpperCase().endsWith(".CMK") ? file.name : file.name + ".CMK",
+              category,
+              description: "Zaimportowany plik .CMK",
+              board: { w: 396, h: 470, t: 18 },
+              code: text,
+            };
+            state.library.unshift(newItem);
+            addedItems.push(newItem);
+            cmkCount++;
+          }
+        } catch (err) {
+          showToast(`Błąd importu ${file.name}: ${err.message || err}`);
+        } finally {
+          processed++;
+          finalize();
         }
       };
       reader.readAsText(file);
@@ -908,12 +982,33 @@ GS=${op.side}`
     }
   }
 
+  function applyParsedE3DToStudio3D(parsed) {
+    state.s3d.mesh = parsed.mesh;
+    state.s3d.name = (parsed.element.name || "ELEMENT_E3D").replace(/\s+/g, "_").toUpperCase();
+    state.s3d.mode = parsed.mode || "joint";
+    state.s3d.hardwareCode = parsed.hardwareCode || "";
+    state.s3d.features = parsed.features || [];
+    state.s3d.selectedIdx = state.s3d.features.length ? 0 : -1;
+    renderStudio3D();
+  }
+
   function load3DFile(file) {
     if (!file) return;
     const ext = file.name.split(".").pop().toLowerCase();
     const reader = new FileReader();
     reader.onload = () => {
       try {
+        if (ext === "e3d") {
+          const parsed = Studio3D.parseE3D(String(reader.result), file.name, CmkEngine);
+          applyParsedE3DToStudio3D(parsed);
+          const b = parsed.mesh.bounds;
+          const hw = parsed.hardware?.[0];
+          const hwInfo = hw?.name ? `, okucie: ${hw.name}` : "";
+          showToast(
+            `Wczytano .E3D: ${file.name} (${b.sx.toFixed(1)}×${b.sy.toFixed(1)}×${b.sz.toFixed(1)} mm, formatek: ${parsed.boards.length}, obróbek: ${parsed.features.length}${hwInfo})`
+          );
+          return;
+        }
         let mesh;
         if (ext === "stl") {
           mesh = Studio3D.parseSTL(reader.result, file.name);
@@ -923,7 +1018,7 @@ GS=${op.side}`
           mesh = Studio3D.parseOBJ(String(reader.result), file.name);
         }
         state.s3d.mesh = mesh;
-        state.s3d.name = file.name.replace(/\.(obj|stl|dae)$/i, "").replace(/\s+/g, "_").toUpperCase();
+        state.s3d.name = file.name.replace(/\.(obj|stl|dae|e3d)$/i, "").replace(/\s+/g, "_").toUpperCase();
         state.s3d.features = [];
         state.s3d.selectedIdx = -1;
         renderStudio3D();

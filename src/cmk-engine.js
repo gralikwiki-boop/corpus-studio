@@ -315,6 +315,8 @@ const CmkEngine = (() => {
           });
         }
       } else if (up.startsWith("DRILL") || up.startsWith("RUPA") || up.startsWith("BORE")) {
+        const gb = e.GB !== undefined ? evalExpr(e.GB, env) : 1;
+        if (gb <= 0) continue;
         ops.push({
           type: "DRILL",
           section: sec.name,
@@ -402,7 +404,11 @@ const CmkEngine = (() => {
         const topGap = board.h - (op.y + halfH);
 
         if (leftGap < 0 || rightGap < 0 || bottomGap < 0 || topGap < 0) {
-          items.push({ level: "err", msg: `${op.section} (${op.name}): kieszeń wychodzi poza formatkę!` });
+          if (op.target === 1 && hasJoint) {
+            items.push({ level: "warn", msg: `${op.section} (${op.name}): kieszeń wykracza poza formatkę pomocniczą — przy J=1 [JOINT] zostanie przeniesiona na sąsiednią płytę (obj2).` });
+          } else {
+            items.push({ level: "err", msg: `${op.section} (${op.name}): kieszeń wychodzi poza formatkę!` });
+          }
         } else if (Math.min(leftGap, rightGap, bottomGap, topGap) < 10) {
           items.push({ level: "warn", msg: `${op.section}: mały margines od krawędzi (${Math.min(leftGap, rightGap, bottomGap, topGap).toFixed(1)} mm).` });
         } else {
@@ -418,7 +424,11 @@ const CmkEngine = (() => {
       } else if (op.type === "DRILL") {
         const r = op.dia / 2;
         if (op.x - r < -0.01 || op.x + r > board.w + 0.01 || op.y - r < -0.01 || op.y + r > board.h + 0.01) {
-          items.push({ level: "err", msg: `${op.section} (${op.name}): wiercenie Ø${op.dia} poza obrysem formatki.` });
+          if (op.target === 1 && hasJoint) {
+            items.push({ level: "warn", msg: `${op.section} (${op.name}): wiercenie Ø${op.dia} wykracza poza małą formatkę pomocniczą — przy J=1 [JOINT] zostanie wykonane w sąsiedniej płycie (obj2).` });
+          } else {
+            items.push({ level: "err", msg: `${op.section} (${op.name}): wiercenie Ø${op.dia} poza obrysem formatki.` });
+          }
         }
       } else if (op.type === "SAW") {
         if (op.d >= board.t) {

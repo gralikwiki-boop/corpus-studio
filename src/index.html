@@ -22,7 +22,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">Corpus Studio</span>
-          <span class="brand-sub">Warsztat CNC • v1.2</span>
+          <span class="brand-sub">Warsztat CNC • v1.3</span>
         </div>
       </div>
 
@@ -96,11 +96,11 @@
         <section id="page-library" class="page-view active" aria-label="Biblioteka Makr">
           <div id="libDropzone" class="dropzone" role="button" tabindex="0">
             <div>
-              <div class="dropzone-title">Wrzuć tutaj swoje pliki .CMK z Corpusa (lub kliknij, aby wybrać)</div>
-              <div class="dropzone-sub">Obsługuje wiele plików naraz — automatycznie trafiają do Twojej lokalnej biblioteki</div>
+              <div class="dropzone-title">Wrzuć tutaj swoje pliki .CMK lub .E3D z Corpusa (lub kliknij, aby wybrać)</div>
+              <div class="dropzone-sub">Obsługuje wiele plików naraz — z plików .E3D automatycznie wyciąga wbudowane makra (lub otwiera element w Studio 3D)</div>
             </div>
-            <span class="btn btn-sm">Wybierz pliki .CMK</span>
-            <input id="libFileInput" type="file" accept=".cmk,.CMK,.txt" multiple hidden />
+            <span class="btn btn-sm">Wybierz pliki .CMK / .E3D</span>
+            <input id="libFileInput" type="file" accept=".cmk,.CMK,.e3d,.E3D,.txt" multiple hidden />
           </div>
 
           <div class="library-toolbar">
@@ -439,15 +439,15 @@
         <section id="page-studio3d" class="page-view" aria-label="Studio 3D do Makra">
           <div id="s3dDropzone" class="dropzone" role="button" tabindex="0">
             <div>
-              <div class="dropzone-title">Wrzuć dowolny model 3D okucia (.OBJ, .STL, .DAE) — lub wybierz demo poniżej</div>
-              <div class="dropzone-sub">Klikniesz miejsca wierceń i kieszeni prosto na obrysie 3D, a aplikacja wygeneruje gotowe .CMK ([GRUPA1]/[POCKET]/[JOINT]) oraz obrócone .DAE do Corpusa</div>
+              <div class="dropzone-title">Wrzuć dowolny model 3D lub element Corpus (.OBJ, .STL, .DAE, .E3D) — lub wybierz demo poniżej</div>
+              <div class="dropzone-sub">Obsługuje siatki 3D oraz pliki Corpus .E3D (formatki, okucia i wbudowane makra) — wygeneruje gotowe .CMK ([GRUPA1]/[POCKET]/[JOINT]) oraz obrócone .DAE do Corpusa</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button id="s3dDemoLegBtn" class="btn btn-sm" type="button">Demo: Nóżka 60×60</button>
               <button id="s3dDemoLockBtn" class="btn btn-sm" type="button">Demo: Zamek Lehmann</button>
               <span class="btn btn-primary btn-sm">Wczytaj plik 3D</span>
             </div>
-            <input id="s3dFileInput" type="file" accept=".obj,.stl,.dae,.OBJ,.STL,.DAE" hidden />
+            <input id="s3dFileInput" type="file" accept=".obj,.stl,.dae,.e3d,.OBJ,.STL,.DAE,.E3D" hidden />
           </div>
 
           <div class="s3d-layout">
