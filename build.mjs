@@ -9,7 +9,7 @@ fs.mkdirSync(distDir, { recursive: true });
 
 let html = fs.readFileSync(path.join(srcDir, "index.html"), "utf8");
 const css = fs.readFileSync(path.join(srcDir, "styles.css"), "utf8");
-const jsFiles = ["cmk-engine.js", "presets.js", "canvas-renderer.js", "studio3d.js", "app.js"];
+const jsFiles = ["cmk-engine.js", "presets.js", "canvas-renderer.js", "studio3d.js", "drawing2d.js", "app.js"];
 const bundledJs = jsFiles
   .map(f => `// === ${f} ===\n` + fs.readFileSync(path.join(srcDir, f), "utf8"))
   .join("\n\n");
@@ -21,7 +21,7 @@ html = html.replace(
 );
 
 html = html.replace(
-  /<script\s+src="cmk-engine\.js"><\/script>\s*<script\s+src="presets\.js"><\/script>\s*<script\s+src="canvas-renderer\.js"><\/script>\s*<script\s+src="studio3d\.js"><\/script>\s*<script\s+src="app\.js"><\/script>/,
+  /<script\s+src="cmk-engine\.js"><\/script>\s*<script\s+src="presets\.js"><\/script>\s*<script\s+src="canvas-renderer\.js"><\/script>\s*<script\s+src="studio3d\.js"><\/script>\s*<script\s+src="drawing2d\.js"><\/script>\s*<script\s+src="app\.js"><\/script>/,
   () => `<script>\n${bundledJs}\n  </script>`
 );
 

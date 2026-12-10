@@ -285,6 +285,7 @@ const CmkEngine = (() => {
           side: Math.round(evalExpr(e.GS, env)),
           cut: Math.round(evalExpr(e.CUT, env)),
           tool: e.PMT ? evalExpr(e.PMT, env) : 1,
+          feed: e.GFE ? evalExpr(e.GFE, env) : 2000,
         });
       } else if (up.startsWith("GRUPA")) {
         // Official Corpus [GRUPA1] multi-hole drill group (RXn, RYn, RFn, RDn relative to GX, GY)
@@ -294,6 +295,7 @@ const CmkEngine = (() => {
         const gk = (evalExpr(e.GK || "0", env) * Math.PI) / 180;
         const side = Math.round(evalExpr(e.GS || "0", env));
         const target = Math.round(evalExpr(e.J || "0", env));
+        const tool = e.GP !== undefined ? Math.round(evalExpr(e.GP, env)) : 0;
         const cosK = Math.cos(gk), sinK = Math.sin(gk);
         for (let i = 1; i <= count; i++) {
           const rx = evalExpr(e[`RX${i}`] || "0", env);
@@ -312,6 +314,7 @@ const CmkEngine = (() => {
             d: rd,
             dia: rf,
             side,
+            tool,
           });
         }
       } else if (up.startsWith("DRILL") || up.startsWith("RUPA") || up.startsWith("BORE")) {

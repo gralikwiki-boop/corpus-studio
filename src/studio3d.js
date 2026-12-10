@@ -448,14 +448,27 @@ AutoOn=1`
         }
       });
     }
+    const pTools = pockets.map(p => Number(p.tool ?? cfg.pocketTool ?? 1) || 1);
+    const pFeeds = pockets.map(p => Number(p.feed ?? cfg.pocketFeed ?? 2000) || 2000);
+    const pCuts = pockets.map(p => (p.cut !== undefined ? Number(p.cut) : 1));
+    const samePocketTool = pockets.length > 0 && pTools.every(t => t === pTools[0]);
+    const samePocketFeed = pockets.length > 0 && pFeeds.every(f => f === pFeeds[0]);
+    const samePocketCut = pockets.length > 0 && pCuts.every(c => c === pCuts[0]);
+
     if (pockets.length > 0) {
-      varLines.push("_rodzaj_kieszeni=1");
-      varLines.push("_numer_narzedzia=1");
-      varLines.push("_posuw=2000");
+      if (samePocketCut) varLines.push(`_rodzaj_kieszeni=${pCuts[0]}`);
+      else pockets.forEach((_, idx) => varLines.push(`_kieszen${idx + 1}_cut=${pCuts[idx]}`));
+
+      if (samePocketTool) varLines.push(`_numer_narzedzia=${pTools[0]}`);
+      else pockets.forEach((_, idx) => varLines.push(`_kieszen${idx + 1}_narzedzie=${pTools[idx]}`));
+
+      if (samePocketFeed) varLines.push(`_posuw=${pFeeds[0]}`);
+      else pockets.forEach((_, idx) => varLines.push(`_kieszen${idx + 1}_posuw=${pFeeds[idx]}`));
     }
 
-    // Drill variables
+    // Drill variables & tool groups (GP)
     let uniformDrills = false;
+    const drillGroups = new Map();
     if (drills.length > 0) {
       uniformDrills = drills.every(
         d => d.dia === drills[0].dia && d.depth === drills[0].depth && Boolean(d.through) === Boolean(drills[0].through)
@@ -477,37 +490,57 @@ AutoOn=1`
           varLines.push(`_otwor${n}_y=${Math.round(d.y * 100) / 100 || 0}`);
         });
       }
+      drills.forEach((d, idx) => {
+        const gp = Number(d.tool ?? cfg.drillTool ?? 0) || 0;
+        if (!drillGroups.has(gp)) drillGroups.set(gp, []);
+        drillGroups.get(gp).push({ d, n: idx + 1 });
+      });
+      if (drillGroups.size === 1) {
+        const onlyGp = drillGroups.keys().next().value;
+        varLines.push(`_narzedzie_wiercenia=${onlyGp}`);
+      } else {
+        let gIdx = 1;
+        for (const gp of drillGroups.keys()) {
+          varLines.push(`_narzedzie_grupa${gIdx++}=${gp}`);
+        }
+      }
     }
 
     const J = cfg.mode === "joint" ? 1 : 0;
     const GS = cfg.mode === "joint" ? "obj2.autost" : "strona_obrobki";
 
     if (drills.length > 0) {
-      const gLines = [
-        "[GRUPA1]",
-        `J=${J}`,
-        `GB=${drills.length}`,
-        `GN=${safeName.replace(/\s+/g, "_")}_Otwory`,
-        "GX=srodek_x",
-        "GY=srodek_y",
-        `GS=${GS}`,
-        "GK=kat_obrotu",
-        "GP=0",
-      ];
-      drills.forEach((d, idx) => {
-        const n = idx + 1;
-        const rxExpr = drills.length <= 8 ? `otwor${n}_x` : d.x.toFixed(2);
-        const ryExpr = drills.length <= 8 ? `otwor${n}_y` : d.y.toFixed(2);
-        const rfExpr = uniformDrills ? "srednica_otworu" : `otwor${n}_fi`;
-        const rdExpr = d.through
-          ? "glebokosc_przelotu"
-          : (uniformDrills ? "glebokosc_wiercenia" : `otwor${n}_gleb`);
-        gLines.push(`RX${n}=${rxExpr}`);
-        gLines.push(`RY${n}=${ryExpr}`);
-        gLines.push(`RF${n}=${rfExpr}`);
-        gLines.push(`RD${n}=${rdExpr}`);
-      });
-      opBlocks.push(gLines.join("\n"));
+      const multiGroup = drillGroups.size > 1;
+      let gIdx = 1;
+      for (const items of drillGroups.values()) {
+        const gpVar = multiGroup ? `narzedzie_grupa${gIdx}` : "narzedzie_wiercenia";
+        const gLines = [
+          `[GRUPA${gIdx}]`,
+          `J=${J}`,
+          `GB=${items.length}`,
+          `GN=${safeName.replace(/\s+/g, "_")}_Otwory${multiGroup ? "_" + gIdx : ""}`,
+          "GX=srodek_x",
+          "GY=srodek_y",
+          `GS=${GS}`,
+          "GK=kat_obrotu",
+          `GP=${gpVar}`,
+        ];
+        items.forEach(({ d, n }, localIdx) => {
+          const k = localIdx + 1;
+          const rxExpr = drills.length <= 8 ? `otwor${n}_x` : d.x.toFixed(2);
+          const ryExpr = drills.length <= 8 ? `otwor${n}_y` : d.y.toFixed(2);
+          const rfExpr = uniformDrills ? "srednica_otworu" : `otwor${n}_fi`;
+          const rdExpr = d.through
+            ? "glebokosc_przelotu"
+            : (uniformDrills ? "glebokosc_wiercenia" : `otwor${n}_gleb`);
+          gLines.push(`RX${k}=${rxExpr}`);
+          gLines.push(`RY${k}=${ryExpr}`);
+          gLines.push(`RF${k}=${rfExpr}`);
+          gLines.push(`RD${k}=${rdExpr}`);
+        });
+        opBlocks.push(gLines.join("\n"));
+        gIdx++;
+      }
     }
 
     pockets.forEach((p, idx) => {
@@ -520,6 +553,9 @@ AutoOn=1`
       const hasOffset = p.x !== 0 || p.y !== 0;
       const gxExpr = hasOffset ? `srodek_x+${single ? "kieszen_dx" : `kieszen${n}_dx`}` : "srodek_x";
       const gyExpr = hasOffset ? `srodek_y+${single ? "kieszen_dy" : `kieszen${n}_dy`}` : "srodek_y";
+      const gfeVar = samePocketFeed ? "posuw" : `kieszen${n}_posuw`;
+      const pmtVar = samePocketTool ? "numer_narzedzia" : `kieszen${n}_narzedzie`;
+      const cutVar = samePocketCut ? "rodzaj_kieszeni" : `kieszen${n}_cut`;
       opBlocks.push(
 `[POCKET${n}]
 J=${J}
@@ -535,9 +571,9 @@ GW=${wVar}
 GCR=${rVar}
 GSD=1
 GXY=80
-GFE=posuw
-PMT=numer_narzedzia
-CUT=rodzaj_kieszeni`
+GFE=${gfeVar}
+PMT=${pmtVar}
+CUT=${cutVar}`
       );
     });
 
@@ -2318,6 +2354,7 @@ ${mmChildren.join("\n")}
               dia: op.dia,
               depth: op.d,
               through: isThrough,
+              tool: op.tool ?? 0,
             });
           } else if (op.type === "POCKET") {
             features.push({
@@ -2330,6 +2367,8 @@ ${mmChildren.join("\n")}
               r: op.r,
               depth: op.d,
               through: isThrough,
+              tool: op.tool ?? 1,
+              feed: op.feed ?? 2000,
               cut: op.cut ?? 1,
             });
           }
@@ -2362,6 +2401,10 @@ ${mmChildren.join("\n")}
     deflateZlib,
     rotateMesh,
     scaleMesh,
+    makeBoxMesh,
+    makeCylinderMesh,
+    addExtrudedPolygonMesh,
+    normalizeMesh,
     createDemoLegMesh,
     createDemoLockMesh,
     generateCmkFromFeatures,

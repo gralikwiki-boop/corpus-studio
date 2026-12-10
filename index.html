@@ -1187,7 +1187,7 @@ button, input, select, textarea {
         </div>
         <div class="brand-text">
           <span class="brand-name">Corpus Studio</span>
-          <span class="brand-sub">Warsztat CNC • v2.0</span>
+          <span class="brand-sub">Warsztat CNC • v2.1</span>
         </div>
       </div>
 
@@ -1213,6 +1213,12 @@ button, input, select, textarea {
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>Studio 3D → Makro</span>
           <span class="nav-badge">3D</span>
+        </button>
+
+        <button id="nav-drawing" class="nav-item" data-page="drawing">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Rysunek 2D → 3D</span>
+          <span class="nav-badge">AI</span>
         </button>
 
         <div class="nav-section-label">Katalog i Wiedza</div>
@@ -1679,7 +1685,7 @@ button, input, select, textarea {
                   </div>
                 </div>
                 <pre id="s3dCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:210px;max-height:320px;overflow:auto;"></pre>
-                <div style="padding:8px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);">
+                <div style="padding:8px 14px;border-top:1px solid var(--border-subtle);font-size:12px;color:var(--text-secondary);">
                   Wszystkie wymiary otworów i odsunięcia są zapisane w <code>[VARIJABLE]</code> — w Corpus 2026 zmienisz je w każdej chwili w oknie zmiennych bez edycji kodu.
                 </div>
               </div>
@@ -1708,7 +1714,7 @@ button, input, select, textarea {
                     <input id="s3dHardwareCode" class="input input-sm input-mono" type="text" placeholder="np. ZAMEK_SZYFROWY_L lub NOZKA_DREKO_100" />
                   </div>
 
-                  <div style="border-top:1px solid var(--border);padding-top:10px;">
+                  <div style="border-top:1px solid var(--border-subtle);padding-top:10px;">
                     <div class="label" style="margin-bottom:6px;">Formatka testowa (mm)</div>
                     <div class="board-inputs">
                       <div>
@@ -1732,7 +1738,7 @@ button, input, select, textarea {
                     </div>
                   </div>
 
-                  <div id="s3dBoardPlacementBox" style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+                  <div id="s3dBoardPlacementBox" style="border-top:1px solid var(--border-subtle);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
                     <div>
                       <label class="label" for="s3dPlacement">Pozycja na formatce</label>
                       <select id="s3dPlacement" class="select input-sm">
@@ -1806,7 +1812,7 @@ button, input, select, textarea {
                     <span>Przelot (automatycznie grubość płyty + 0.5 mm)</span>
                   </label>
 
-                  <div id="s3dDrillParams" class="grid-2">
+                  <div id="s3dDrillParams" class="grid-3">
                     <div>
                       <label class="label" for="s3dToolDia">Średnica Ø (mm)</label>
                       <input id="s3dToolDia" class="input input-sm input-mono" type="number" step="0.5" value="5" />
@@ -1814,6 +1820,10 @@ button, input, select, textarea {
                     <div>
                       <label class="label" for="s3dToolDepth">Głębokość (mm)</label>
                       <input id="s3dToolDepth" class="input input-sm input-mono" type="number" step="0.5" value="12" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolDrillNum">Narzędzie GP</label>
+                      <input id="s3dToolDrillNum" class="input input-sm input-mono" type="number" step="1" min="0" value="0" title="0 = automatyczne dobranie wiertła po średnicy" />
                     </div>
                   </div>
 
@@ -1834,6 +1844,21 @@ button, input, select, textarea {
                       <label class="label" for="s3dToolPD">Głębokość (mm)</label>
                       <input id="s3dToolPD" class="input input-sm input-mono" type="number" step="0.5" value="18.5" />
                     </div>
+                    <div>
+                      <label class="label" for="s3dToolPocketNum">Narzędzie (PMT)</label>
+                      <input id="s3dToolPocketNum" class="input input-sm input-mono" type="number" step="1" min="1" value="1" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPocketFeed">Posuw (GFE)</label>
+                      <input id="s3dToolPocketFeed" class="input input-sm input-mono" type="number" step="100" min="100" value="2000" />
+                    </div>
+                    <div style="grid-column:span 2;">
+                      <label class="label" for="s3dToolPocketCut">Tryb frezowania (CUT)</label>
+                      <select id="s3dToolPocketCut" class="select input-sm">
+                        <option value="1">1 — Wybieranie kieszeni (spiralne)</option>
+                        <option value="0">0 — Kontur po obrysie (wycinanie)</option>
+                      </select>
+                    </div>
                   </div>
 
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1852,6 +1877,270 @@ button, input, select, textarea {
                 <div class="panel-body">
                   <div id="s3dFeatureList" class="s3d-feature-list"></div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 7: RYSUNEK 2D -> 3D ==================== -->
+        <section id="page-drawing" class="page-view" aria-label="Rysunek 2D do 3D">
+          <div class="s3d-layout">
+            <!-- Left Column: Dropzone, Mode Toolbar, 2D + 3D Viewports, CMK Preview -->
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+              <div class="panel">
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;">
+                    <div id="drwDropzone" class="dropzone" tabindex="0" style="flex:1;min-width:240px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      <div>
+                        <div style="font-weight:700;font-size:13.5px;">Wklej rysunek (<kbd>Ctrl+V</kbd>) lub upuść PNG / JPG / WebP</div>
+                        <div style="font-size:12px;color:var(--text-secondary);">Kliknij tutaj, aby wybrać plik z dysku albo wklej zrzut ekranu z PDF / katalogu</div>
+                      </div>
+                    </div>
+                    <input id="drwFileInput" type="file" accept="image/*" style="display:none;" />
+                    <button id="drwDemoBtn" class="btn btn-secondary" type="button" title="Załaduj przykładowy rysunek techniczny zamka Lehmann">Demo: Rysunek Zamka</button>
+                  </div>
+
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;">
+                    <div class="segmented" style="flex-wrap:wrap;">
+                      <button class="seg-btn active" type="button" data-drw-tool="calibrate">1. Skala (2 kliknięcia)</button>
+                      <button class="seg-btn" type="button" data-drw-tool="origin">2. Punkt (0,0)</button>
+                      <button class="seg-btn" type="button" data-drw-tool="add_drill">+ Wiercenie</button>
+                      <button class="seg-btn" type="button" data-drw-tool="add_pocket">+ Kieszeń / Wycięcie</button>
+                      <button class="seg-btn" type="button" data-drw-tool="trace">Obrys wielokąta</button>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button id="drwAutoDetectBtn" class="btn btn-sm btn-secondary" type="button" title="Rozpoznaj okręgi i prostokąty lokalnie bez internetu">Wykryj otwory (offline)</button>
+                      <button id="drwAiAnalyzeBtn" class="btn btn-sm btn-primary" type="button" title="Wyślij rysunek do Google Gemini AI, aby odczytać wymiary z opisów">Odczytaj przez AI (Gemini)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="s3d-viewports">
+                <div class="panel" style="min-width:0;">
+                  <div class="panel-header">
+                    <div>
+                      <div class="panel-title">Podkład 2D i otwory (mm)</div>
+                      <div id="drwCanvas2DHint" class="panel-subtitle" style="font-size:11.5px;">Kliknij dwa końce znanego wymiaru na rysunku, aby ustawić skalę</div>
+                    </div>
+                  </div>
+                  <div class="canvas-stage" style="height:360px;">
+                    <canvas id="drwCanvas2D" style="width:100%;height:100%;display:block;cursor:crosshair;"></canvas>
+                    <div class="canvas-hint" id="drwCanvas2DOverlay">Tryb: Skala • Wklej Ctrl+V</div>
+                  </div>
+                </div>
+
+                <div class="panel" style="min-width:0;">
+                  <div class="panel-header">
+                    <div>
+                      <div class="panel-title">Bryła 3D + frezy i nawierty</div>
+                      <div class="panel-subtitle" style="font-size:11.5px;">Przeciągnij myszką, aby obracać model 3D</div>
+                    </div>
+                  </div>
+                  <div class="canvas-stage" style="height:360px;">
+                    <canvas id="drwCanvas3D" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+                    <div class="canvas-hint">Obrót 3D: przeciągnij</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Wygenerowane makro Corpus (.CMK) z [VARIJABLE]</div>
+                    <div class="panel-subtitle" style="font-size:12px;">Wszystkie otwory, kieszenie i numery narzędzi CNC gotowe do edycji w Corpus 2026</div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="drwSendToStudio3dBtn" class="btn btn-sm btn-primary" type="button">Przenieś do Studio 3D →</button>
+                    <button id="drwDownloadCmkBtn" class="btn btn-sm btn-secondary" type="button">Pobierz .CMK</button>
+                    <button id="drwDownloadE3dBtn" class="btn btn-sm btn-secondary" type="button">Pobierz .E3D</button>
+                    <button id="drwDownloadDaeBtn" class="btn btn-sm btn-secondary" type="button">Pobierz .DAE</button>
+                  </div>
+                </div>
+                <pre id="drwCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:180px;max-height:300px;overflow:auto;"></pre>
+              </div>
+            </div>
+
+            <!-- Right Column: AI Settings, Calibration/Body, Tool Config, Feature List -->
+            <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+              <details id="drwAiDetails" class="panel">
+                <summary class="panel-header" style="cursor:pointer;list-style:none;">
+                  <div>
+                    <div class="panel-title">Opcjonalne AI: Google Gemini (darmowy klucz)</div>
+                    <div class="panel-subtitle" style="font-size:11.5px;">Klucz zapisywany tylko lokalnie w Twojej przeglądarce</div>
+                  </div>
+                  <span class="tag tag-pocket">AI</span>
+                </summary>
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-subtle);">
+                  <div>
+                    <label class="label" for="drwGeminiKey">Klucz API Google AI Studio</label>
+                    <input id="drwGeminiKey" class="input input-sm input-mono" type="password" placeholder="AIza..." autocomplete="off" />
+                  </div>
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwGeminiModel">Model Gemini</label>
+                      <select id="drwGeminiModel" class="select input-sm">
+                        <option value="gemini-2.5-flash">gemini-2.5-flash (szybki, zalecany)</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro (dokładniejszy)</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;align-items:flex-end;gap:6px;">
+                      <button id="drwSaveKeyBtn" class="btn btn-sm btn-primary" type="button" style="flex:1;">Zapisz klucz</button>
+                      <button id="drwClearKeyBtn" class="btn btn-sm btn-secondary" type="button">Usuń</button>
+                    </div>
+                  </div>
+                  <div id="drwAiNotes" style="font-size:12px;color:var(--text-secondary);min-height:18px;">Bez klucza AI wszystkie funkcje offline (skala 2-klik, detekcja otworów, bryła 3D i eksport) działają w 100% lokalnie.</div>
+                </div>
+              </details>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Skala i Bryła 3D elementu</div>
+                </div>
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwCalMm">Znany wymiar kalibracji (mm)</label>
+                      <input id="drwCalMm" class="input input-sm input-mono" type="number" step="0.5" min="1" value="82.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwOpacity">Widoczność rysunku</label>
+                      <input id="drwOpacity" type="range" min="0.1" max="1" step="0.05" value="0.7" style="width:100%;margin-top:6px;" />
+                    </div>
+                  </div>
+                  <div id="drwScaleStatus" style="font-size:12px;color:var(--text-secondary);padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;">
+                    Skala: brak kalibracji — kliknij „Demo” albo dwa punkty znanego wymiaru.
+                  </div>
+
+                  <div class="grid-2" style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+                    <div>
+                      <label class="label" for="drwName">Nazwa elementu</label>
+                      <input id="drwName" class="input input-sm input-mono" type="text" value="OKUCIE_Z_RYSUNKU" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwMode">Tryb makra</label>
+                      <select id="drwMode" class="select input-sm">
+                        <option value="joint">Okucie stykowe (np. zamek / podpórka)</option>
+                        <option value="board">Makro na formatkę (płyta meblowa)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="label" for="drwHardwareCode">Kod okucia / modelu (.E3D)</label>
+                    <input id="drwHardwareCode" class="input input-sm input-mono" type="text" value="ZAMEK_Z_RYSUNKU" />
+                  </div>
+
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwShape">Kształt bryły 3D</label>
+                      <select id="drwShape" class="select input-sm">
+                        <option value="rect">Prostokąt (kostka)</option>
+                        <option value="rounded">Zaokrąglony prostokąt</option>
+                        <option value="circle">Walec / Krążek</option>
+                        <option value="polygon">Własny wielokąt (z obrysu)</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;align-items:flex-end;">
+                      <button id="drwClearPolyBtn" class="btn btn-sm btn-secondary" type="button" style="width:100%;">Wyczyść obrys</button>
+                    </div>
+                  </div>
+
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwW">Szerokość X (mm)</label>
+                      <input id="drwW" class="input input-sm input-mono" type="number" step="0.5" min="2" value="82.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwH">Wysokość Y (mm)</label>
+                      <input id="drwH" class="input input-sm input-mono" type="number" step="0.5" min="2" value="33" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwZ">Grubość / Z (mm)</label>
+                      <input id="drwZ" class="input input-sm input-mono" type="number" step="0.5" min="1" value="18" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwR">Promień naroży R (mm)</label>
+                      <input id="drwR" class="input input-sm input-mono" type="number" step="0.5" min="0" value="4" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Parametry nowego otworu i narzędzie CNC</div>
+                </div>
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+                  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+                    <input id="drwToolThrough" type="checkbox" checked />
+                    <span>Przelot (grubość płyty + 0.5 mm)</span>
+                  </label>
+
+                  <div id="drwDrillBox" class="grid-3">
+                    <div>
+                      <label class="label" for="drwDia">Średnica Ø</label>
+                      <input id="drwDia" class="input input-sm input-mono" type="number" step="0.5" value="4" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwDrillDepth">Głęb. (mm)</label>
+                      <input id="drwDrillDepth" class="input input-sm input-mono" type="number" step="0.5" value="12" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwDrillTool">Narzędzie GP</label>
+                      <input id="drwDrillTool" class="input input-sm input-mono" type="number" step="1" min="0" value="0" />
+                    </div>
+                  </div>
+
+                  <div id="drwPocketBox" class="grid-2" style="display:none;">
+                    <div>
+                      <label class="label" for="drwPW">Szer. kieszeni (mm)</label>
+                      <input id="drwPW" class="input input-sm input-mono" type="number" step="0.5" value="79.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPH">Wys. kieszeni (mm)</label>
+                      <input id="drwPH" class="input input-sm input-mono" type="number" step="0.5" value="27.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPR">Promień R (mm)</label>
+                      <input id="drwPR" class="input input-sm input-mono" type="number" step="0.5" value="7" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPDepth">Głębokość (mm)</label>
+                      <input id="drwPDepth" class="input input-sm input-mono" type="number" step="0.5" value="18.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPocketTool">Frez (PMT)</label>
+                      <input id="drwPocketTool" class="input input-sm input-mono" type="number" step="1" min="1" value="1" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPocketFeed">Posuw (GFE)</label>
+                      <input id="drwPocketFeed" class="input input-sm input-mono" type="number" step="100" min="100" value="2000" />
+                    </div>
+                    <div style="grid-column:span 2;">
+                      <label class="label" for="drwPocketCut">Tryb frezowania (CUT)</label>
+                      <select id="drwPocketCut" class="select input-sm">
+                        <option value="1">1 — Wybieranie kieszeni</option>
+                        <option value="0">0 — Wycinanie po konturze</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="drwAddCenterBtn" class="btn btn-sm btn-secondary" type="button">+ Dodaj w (0,0)</button>
+                    <button id="drwMirrorXBtn" class="btn btn-sm btn-secondary" type="button">Odbij X</button>
+                    <button id="drwMirrorYBtn" class="btn btn-sm btn-secondary" type="button">Odbij Y</button>
+                    <button id="drwClearBtn" class="btn btn-sm btn-danger" type="button">Wyczyść</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Otwory i wycięcia (<span id="drwFeatureCount">0</span>)</div>
+                </div>
+                <div id="drwFeatureList" class="s3d-feature-list"></div>
               </div>
             </div>
           </div>
@@ -2151,6 +2440,7 @@ const CmkEngine = (() => {
           side: Math.round(evalExpr(e.GS, env)),
           cut: Math.round(evalExpr(e.CUT, env)),
           tool: e.PMT ? evalExpr(e.PMT, env) : 1,
+          feed: e.GFE ? evalExpr(e.GFE, env) : 2000,
         });
       } else if (up.startsWith("GRUPA")) {
         // Official Corpus [GRUPA1] multi-hole drill group (RXn, RYn, RFn, RDn relative to GX, GY)
@@ -2160,6 +2450,7 @@ const CmkEngine = (() => {
         const gk = (evalExpr(e.GK || "0", env) * Math.PI) / 180;
         const side = Math.round(evalExpr(e.GS || "0", env));
         const target = Math.round(evalExpr(e.J || "0", env));
+        const tool = e.GP !== undefined ? Math.round(evalExpr(e.GP, env)) : 0;
         const cosK = Math.cos(gk), sinK = Math.sin(gk);
         for (let i = 1; i <= count; i++) {
           const rx = evalExpr(e[`RX${i}`] || "0", env);
@@ -2178,6 +2469,7 @@ const CmkEngine = (() => {
             d: rd,
             dia: rf,
             side,
+            tool,
           });
         }
       } else if (up.startsWith("DRILL") || up.startsWith("RUPA") || up.startsWith("BORE")) {
@@ -3759,14 +4051,27 @@ AutoOn=1`
         }
       });
     }
+    const pTools = pockets.map(p => Number(p.tool ?? cfg.pocketTool ?? 1) || 1);
+    const pFeeds = pockets.map(p => Number(p.feed ?? cfg.pocketFeed ?? 2000) || 2000);
+    const pCuts = pockets.map(p => (p.cut !== undefined ? Number(p.cut) : 1));
+    const samePocketTool = pockets.length > 0 && pTools.every(t => t === pTools[0]);
+    const samePocketFeed = pockets.length > 0 && pFeeds.every(f => f === pFeeds[0]);
+    const samePocketCut = pockets.length > 0 && pCuts.every(c => c === pCuts[0]);
+
     if (pockets.length > 0) {
-      varLines.push("_rodzaj_kieszeni=1");
-      varLines.push("_numer_narzedzia=1");
-      varLines.push("_posuw=2000");
+      if (samePocketCut) varLines.push(`_rodzaj_kieszeni=${pCuts[0]}`);
+      else pockets.forEach((_, idx) => varLines.push(`_kieszen${idx + 1}_cut=${pCuts[idx]}`));
+
+      if (samePocketTool) varLines.push(`_numer_narzedzia=${pTools[0]}`);
+      else pockets.forEach((_, idx) => varLines.push(`_kieszen${idx + 1}_narzedzie=${pTools[idx]}`));
+
+      if (samePocketFeed) varLines.push(`_posuw=${pFeeds[0]}`);
+      else pockets.forEach((_, idx) => varLines.push(`_kieszen${idx + 1}_posuw=${pFeeds[idx]}`));
     }
 
-    // Drill variables
+    // Drill variables & tool groups (GP)
     let uniformDrills = false;
+    const drillGroups = new Map();
     if (drills.length > 0) {
       uniformDrills = drills.every(
         d => d.dia === drills[0].dia && d.depth === drills[0].depth && Boolean(d.through) === Boolean(drills[0].through)
@@ -3788,37 +4093,57 @@ AutoOn=1`
           varLines.push(`_otwor${n}_y=${Math.round(d.y * 100) / 100 || 0}`);
         });
       }
+      drills.forEach((d, idx) => {
+        const gp = Number(d.tool ?? cfg.drillTool ?? 0) || 0;
+        if (!drillGroups.has(gp)) drillGroups.set(gp, []);
+        drillGroups.get(gp).push({ d, n: idx + 1 });
+      });
+      if (drillGroups.size === 1) {
+        const onlyGp = drillGroups.keys().next().value;
+        varLines.push(`_narzedzie_wiercenia=${onlyGp}`);
+      } else {
+        let gIdx = 1;
+        for (const gp of drillGroups.keys()) {
+          varLines.push(`_narzedzie_grupa${gIdx++}=${gp}`);
+        }
+      }
     }
 
     const J = cfg.mode === "joint" ? 1 : 0;
     const GS = cfg.mode === "joint" ? "obj2.autost" : "strona_obrobki";
 
     if (drills.length > 0) {
-      const gLines = [
-        "[GRUPA1]",
-        `J=${J}`,
-        `GB=${drills.length}`,
-        `GN=${safeName.replace(/\s+/g, "_")}_Otwory`,
-        "GX=srodek_x",
-        "GY=srodek_y",
-        `GS=${GS}`,
-        "GK=kat_obrotu",
-        "GP=0",
-      ];
-      drills.forEach((d, idx) => {
-        const n = idx + 1;
-        const rxExpr = drills.length <= 8 ? `otwor${n}_x` : d.x.toFixed(2);
-        const ryExpr = drills.length <= 8 ? `otwor${n}_y` : d.y.toFixed(2);
-        const rfExpr = uniformDrills ? "srednica_otworu" : `otwor${n}_fi`;
-        const rdExpr = d.through
-          ? "glebokosc_przelotu"
-          : (uniformDrills ? "glebokosc_wiercenia" : `otwor${n}_gleb`);
-        gLines.push(`RX${n}=${rxExpr}`);
-        gLines.push(`RY${n}=${ryExpr}`);
-        gLines.push(`RF${n}=${rfExpr}`);
-        gLines.push(`RD${n}=${rdExpr}`);
-      });
-      opBlocks.push(gLines.join("\n"));
+      const multiGroup = drillGroups.size > 1;
+      let gIdx = 1;
+      for (const items of drillGroups.values()) {
+        const gpVar = multiGroup ? `narzedzie_grupa${gIdx}` : "narzedzie_wiercenia";
+        const gLines = [
+          `[GRUPA${gIdx}]`,
+          `J=${J}`,
+          `GB=${items.length}`,
+          `GN=${safeName.replace(/\s+/g, "_")}_Otwory${multiGroup ? "_" + gIdx : ""}`,
+          "GX=srodek_x",
+          "GY=srodek_y",
+          `GS=${GS}`,
+          "GK=kat_obrotu",
+          `GP=${gpVar}`,
+        ];
+        items.forEach(({ d, n }, localIdx) => {
+          const k = localIdx + 1;
+          const rxExpr = drills.length <= 8 ? `otwor${n}_x` : d.x.toFixed(2);
+          const ryExpr = drills.length <= 8 ? `otwor${n}_y` : d.y.toFixed(2);
+          const rfExpr = uniformDrills ? "srednica_otworu" : `otwor${n}_fi`;
+          const rdExpr = d.through
+            ? "glebokosc_przelotu"
+            : (uniformDrills ? "glebokosc_wiercenia" : `otwor${n}_gleb`);
+          gLines.push(`RX${k}=${rxExpr}`);
+          gLines.push(`RY${k}=${ryExpr}`);
+          gLines.push(`RF${k}=${rfExpr}`);
+          gLines.push(`RD${k}=${rdExpr}`);
+        });
+        opBlocks.push(gLines.join("\n"));
+        gIdx++;
+      }
     }
 
     pockets.forEach((p, idx) => {
@@ -3831,6 +4156,9 @@ AutoOn=1`
       const hasOffset = p.x !== 0 || p.y !== 0;
       const gxExpr = hasOffset ? `srodek_x+${single ? "kieszen_dx" : `kieszen${n}_dx`}` : "srodek_x";
       const gyExpr = hasOffset ? `srodek_y+${single ? "kieszen_dy" : `kieszen${n}_dy`}` : "srodek_y";
+      const gfeVar = samePocketFeed ? "posuw" : `kieszen${n}_posuw`;
+      const pmtVar = samePocketTool ? "numer_narzedzia" : `kieszen${n}_narzedzie`;
+      const cutVar = samePocketCut ? "rodzaj_kieszeni" : `kieszen${n}_cut`;
       opBlocks.push(
 `[POCKET${n}]
 J=${J}
@@ -3846,9 +4174,9 @@ GW=${wVar}
 GCR=${rVar}
 GSD=1
 GXY=80
-GFE=posuw
-PMT=numer_narzedzia
-CUT=rodzaj_kieszeni`
+GFE=${gfeVar}
+PMT=${pmtVar}
+CUT=${cutVar}`
       );
     });
 
@@ -5629,6 +5957,7 @@ ${mmChildren.join("\n")}
               dia: op.dia,
               depth: op.d,
               through: isThrough,
+              tool: op.tool ?? 0,
             });
           } else if (op.type === "POCKET") {
             features.push({
@@ -5641,6 +5970,8 @@ ${mmChildren.join("\n")}
               r: op.r,
               depth: op.d,
               through: isThrough,
+              tool: op.tool ?? 1,
+              feed: op.feed ?? 2000,
               cut: op.cut ?? 1,
             });
           }
@@ -5673,6 +6004,10 @@ ${mmChildren.join("\n")}
     deflateZlib,
     rotateMesh,
     scaleMesh,
+    makeBoxMesh,
+    makeCylinderMesh,
+    addExtrudedPolygonMesh,
+    normalizeMesh,
     createDemoLegMesh,
     createDemoLockMesh,
     generateCmkFromFeatures,
@@ -5693,6 +6028,923 @@ if (typeof module !== "undefined" && module.exports) {
 
 
 
+// === drawing2d.js ===
+/* ==========================================================================
+   Corpus Studio — Rysunek 2D -> 3D (Calibrated CAD Tracer, Offline CV & Gemini AI)
+   Converts pasted/uploaded technical drawings into 3D meshes and CNC features
+   ========================================================================== */
+
+const Drawing2D = (() => {
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function roundTo(v, step = 0.1) {
+    return Math.round(v / step) * step || 0;
+  }
+
+  function normalizePoly2d(poly) {
+    if (!Array.isArray(poly)) return [];
+    return poly.map(p => (Array.isArray(p) ? [Number(p[0]) || 0, Number(p[1]) || 0] : [Number(p?.x) || 0, Number(p?.y) || 0]));
+  }
+
+  // ---------- 2D Shape -> 3D Mesh Builder ----------
+  function makeRoundedRectPoly(w, h, r, segsPerCorner = 6) {
+    const hw = w / 2;
+    const hh = h / 2;
+    const cr = clamp(r, 0, Math.min(hw, hh));
+    if (cr < 0.05) {
+      return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+    }
+    const pts = [];
+    const corners = [
+      { cx: hw - cr, cy: hh - cr, a0: 0, a1: Math.PI / 2 },
+      { cx: -hw + cr, cy: hh - cr, a0: Math.PI / 2, a1: Math.PI },
+      { cx: -hw + cr, cy: -hh + cr, a0: Math.PI, a1: Math.PI * 1.5 },
+      { cx: hw - cr, cy: -hh + cr, a0: Math.PI * 1.5, a1: Math.PI * 2 },
+    ];
+    for (const c of corners) {
+      for (let i = 0; i <= segsPerCorner; i++) {
+        const a = c.a0 + ((c.a1 - c.a0) * i) / segsPerCorner;
+        const px = c.cx + Math.cos(a) * cr;
+        const py = c.cy + Math.sin(a) * cr;
+        const prev = pts[pts.length - 1];
+        if (!prev || Math.hypot(px - prev[0], py - prev[1]) > 1e-4) {
+          pts.push([px, py]);
+        }
+      }
+    }
+    if (pts.length > 1 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) <= 1e-4) {
+      pts.pop();
+    }
+    return pts;
+  }
+
+  function makeEllipsePoly(w, h, segs = 32) {
+    const rx = w / 2;
+    const ry = h / 2;
+    const pts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      pts.push([Math.cos(a) * rx, Math.sin(a) * ry]);
+    }
+    return pts;
+  }
+
+  function fallbackMakeBoxMesh(cx, cy, z0, sx, sy, sz, verts, tris) {
+    const b = verts.length;
+    const x0 = cx - sx / 2, x1 = cx + sx / 2;
+    const y0 = cy - sy / 2, y1 = cy + sy / 2;
+    const z1 = z0 + sz;
+    verts.push(
+      [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+      [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+    );
+    const f = [
+      [0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7],
+      [0, 1, 5], [0, 5, 4], [2, 3, 7], [2, 7, 6],
+      [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5],
+    ];
+    f.forEach(([a, c, d]) => tris.push([b + a, b + c, b + d]));
+  }
+
+  function fallbackNormalize(name, verts, tris) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const [x, y, z] of verts) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const outV = verts.map(([x, y, z]) => [x - cx, y - cy, z - minZ]);
+    return {
+      name,
+      verts: outV,
+      tris,
+      bounds: {
+        minX: minX - cx, maxX: maxX - cx,
+        minY: minY - cy, maxY: maxY - cy,
+        minZ: 0, maxZ: maxZ - minZ,
+        sx: Math.max(0.1, maxX - minX),
+        sy: Math.max(0.1, maxY - minY),
+        sz: Math.max(0.1, maxZ - minZ),
+      },
+    };
+  }
+
+  function buildMeshFromDrawing(spec, studio3dRef = null) {
+    const s3d = studio3dRef || (typeof Studio3D !== "undefined" ? Studio3D : null);
+    const name = (spec.name || "RYSUNEK_3D").trim();
+    const w = Math.max(2, Number(spec.width) || 60);
+    const h = Math.max(2, Number(spec.height) || 60);
+    const z = Math.max(1, Number(spec.depthZ) || 18);
+    const r = clamp(Number(spec.cornerR) || 0, 0, Math.min(w, h) / 2);
+    const shape = spec.shape || "rect";
+
+    const verts = [];
+    const tris = [];
+
+    const extrude = s3d?.addExtrudedPolygonMesh;
+    const boxFn = s3d?.makeBoxMesh || fallbackMakeBoxMesh;
+    const cylFn = s3d?.makeCylinderMesh;
+    const normFn = s3d?.normalizeMesh || fallbackNormalize;
+
+    let poly = null;
+    if (shape === "polygon" && Array.isArray(spec.polygon) && spec.polygon.length >= 3) {
+      poly = normalizePoly2d(spec.polygon);
+    } else if (shape === "circle") {
+      poly = makeEllipsePoly(w, h, 32);
+    } else if (shape === "rounded" && r > 0.05) {
+      poly = makeRoundedRectPoly(w, h, r, 6);
+    }
+
+    if (poly && extrude) {
+      extrude(poly, (px, py, isTop) => [px, py, isTop ? z : 0], verts, tris);
+    } else if (poly) {
+      // Simple fallback extrusion if Studio3D wasn't loaded
+      const n = poly.length;
+      const botB = verts.length;
+      poly.forEach(([px, py]) => verts.push([px, py, 0]));
+      const topB = verts.length;
+      poly.forEach(([px, py]) => verts.push([px, py, z]));
+      const cBot = verts.length; verts.push([0, 0, 0]);
+      const cTop = verts.length; verts.push([0, 0, z]);
+      for (let i = 0; i < n; i++) {
+        const ni = (i + 1) % n;
+        tris.push([cBot, botB + ni, botB + i], [cTop, topB + i, topB + ni]);
+        tris.push([botB + i, botB + ni, topB + ni], [botB + i, topB + ni, topB + i]);
+      }
+    } else {
+      boxFn(0, 0, 0, w, h, z, verts, tris);
+    }
+
+    if (Array.isArray(spec.extraLayers)) {
+      for (const layer of spec.extraLayers) {
+        if (!layer) continue;
+        const lx = Number(layer.x) || 0;
+        const ly = Number(layer.y) || 0;
+        const lz0 = Number(layer.z0) || 0;
+        const ld = Math.max(0.5, Number(layer.d) || 5);
+        if (layer.kind === "cylinder" && cylFn) {
+          cylFn(lx, ly, lz0, Math.max(0.5, Number(layer.r) || 5), ld, 18, verts, tris);
+        } else {
+          boxFn(lx, ly, lz0, Math.max(1, Number(layer.w) || 10), Math.max(1, Number(layer.h) || 10), ld, verts, tris);
+        }
+      }
+    }
+
+    return normFn(name, verts, tris);
+  }
+
+  // ---------- Pure-JS Offline Computer Vision Detector ----------
+  function detectFeaturesFromImageData(imageData, pxPerMm, originPx) {
+    if (!imageData || !imageData.data || !imageData.width || !imageData.height) {
+      return { suggestedSize: null, features: [] };
+    }
+    const srcW = imageData.width;
+    const srcH = imageData.height;
+    const src = imageData.data;
+
+    const maxW = 640;
+    const scale = srcW > maxW ? maxW / srcW : 1;
+    const dstW = Math.max(16, Math.round(srcW * scale));
+    const dstH = Math.max(16, Math.round(srcH * scale));
+    const effScaleX = dstW / srcW;
+    const effScaleY = dstH / srcH;
+
+    // 1 = ink (dark neutral CAD line), 0 = light/colored paper or dim line
+    const ink = new Uint8Array(dstW * dstH);
+    let neutralCount = 0;
+    for (let y = 0; y < dstH; y++) {
+      const sy = Math.min(srcH - 1, Math.floor(y / effScaleY));
+      for (let x = 0; x < dstW; x++) {
+        const sx = Math.min(srcW - 1, Math.floor(x / effScaleX));
+        const idx = (sy * srcW + sx) * 4;
+        const r = src[idx], g = src[idx + 1], b = src[idx + 2], a = src[idx + 3];
+        const lum = r * 0.299 + g * 0.587 + b * 0.114;
+        const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+        if (a > 128 && lum < 145 && chroma < 50) {
+          ink[y * dstW + x] = 1;
+          neutralCount++;
+        }
+      }
+    }
+
+    // Fallback for colored/pale blueprints or sepia scans
+    if (neutralCount < Math.max(20, dstW * dstH * 0.001)) {
+      ink.fill(0);
+      for (let y = 0; y < dstH; y++) {
+        const sy = Math.min(srcH - 1, Math.floor(y / effScaleY));
+        for (let x = 0; x < dstW; x++) {
+          const sx = Math.min(srcW - 1, Math.floor(x / effScaleX));
+          const idx = (sy * srcW + sx) * 4;
+          const r = src[idx], g = src[idx + 1], b = src[idx + 2], a = src[idx + 3];
+          const lum = r * 0.299 + g * 0.587 + b * 0.114;
+          if (a > 128 && lum < 175) {
+            ink[y * dstW + x] = 1;
+          }
+        }
+      }
+    }
+
+    const visited = new Uint8Array(dstW * dstH);
+    const queue = new Int32Array(dstW * dstH);
+
+    // Pick largest 8-connected ink component (excluding border-touching if interior exists) for outer part size
+    let bestNonBorder = null;
+    let bestAny = null;
+    for (let y = 0; y < dstH; y++) {
+      for (let x = 0; x < dstW; x++) {
+        const start = y * dstW + x;
+        if (!ink[start] || visited[start]) continue;
+        let head = 0, tail = 0;
+        queue[tail++] = start;
+        visited[start] = 1;
+        let area = 0;
+        let minX = dstW, maxX = -1, minY = dstH, maxY = -1;
+        let touchesBorder = false;
+        while (head < tail) {
+          const cur = queue[head++];
+          const cx = cur % dstW;
+          const cy = (cur - cx) / dstW;
+          area++;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          if (cx === 0 || cy === 0 || cx === dstW - 1 || cy === dstH - 1) touchesBorder = true;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = cy + dy;
+            if (ny < 0 || ny >= dstH) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = cx + dx;
+              if (nx < 0 || nx >= dstW) continue;
+              const nb = ny * dstW + nx;
+              if (ink[nb] && !visited[nb]) {
+                visited[nb] = 1;
+                queue[tail++] = nb;
+              }
+            }
+          }
+        }
+        if (area < 12) continue;
+        const bboxArea = (maxX - minX + 1) * (maxY - minY + 1);
+        const comp = { minX, maxX, minY, maxY, bboxArea, touchesBorder };
+        if (!touchesBorder && (!bestNonBorder || bboxArea > bestNonBorder.bboxArea)) {
+          bestNonBorder = comp;
+        }
+        if (!bestAny || bboxArea > bestAny.bboxArea) {
+          bestAny = comp;
+        }
+      }
+    }
+
+    const scaleMm = pxPerMm > 0 ? pxPerMm : 1;
+    const outerComp = bestNonBorder || bestAny;
+    let suggestedSize = null;
+    if (outerComp && outerComp.maxX > outerComp.minX && outerComp.maxY > outerComp.minY) {
+      suggestedSize = {
+        widthMm: Math.round(((outerComp.maxX - outerComp.minX) / effScaleX / scaleMm) * 10) / 10,
+        heightMm: Math.round(((outerComp.maxY - outerComp.minY) / effScaleY / scaleMm) * 10) / 10,
+      };
+    }
+
+    const ox = originPx ? originPx.x : srcW / 2;
+    const oy = originPx ? originPx.y : srcH / 2;
+
+    // BFS connected components of non-ink (enclosed light regions)
+    visited.fill(0);
+    const candidates = [];
+
+    for (let y = 0; y < dstH; y++) {
+      for (let x = 0; x < dstW; x++) {
+        const start = y * dstW + x;
+        if (ink[start] || visited[start]) continue;
+
+        let head = 0, tail = 0;
+        queue[tail++] = start;
+        visited[start] = 1;
+
+        let area = 0;
+        let minX = dstW, maxX = -1, minY = dstH, maxY = -1;
+        let sumX = 0, sumY = 0;
+        let touchesBorder = false;
+
+        while (head < tail) {
+          const cur = queue[head++];
+          const cx = cur % dstW;
+          const cy = (cur - cx) / dstW;
+          area++;
+          sumX += cx;
+          sumY += cy;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          if (cx === 0 || cy === 0 || cx === dstW - 1 || cy === dstH - 1) touchesBorder = true;
+
+          const nbs = [
+            cx > 0 ? cur - 1 : -1,
+            cx + 1 < dstW ? cur + 1 : -1,
+            cy > 0 ? cur - dstW : -1,
+            cy + 1 < dstH ? cur + dstW : -1,
+          ];
+          for (let i = 0; i < 4; i++) {
+            const nb = nbs[i];
+            if (nb >= 0 && !ink[nb] && !visited[nb]) {
+              visited[nb] = 1;
+              queue[tail++] = nb;
+            }
+          }
+        }
+
+        if (touchesBorder || area < 16 || area > dstW * dstH * 0.45) continue;
+
+        const bwPxD = maxX - minX + 1;
+        const bhPxD = maxY - minY + 1;
+        const fillRatio = area / (bwPxD * bhPxD);
+        const aspect = Math.min(bwPxD, bhPxD) / Math.max(bwPxD, bhPxD);
+
+        const bwOrig = bwPxD / effScaleX;
+        const bhOrig = bhPxD / effScaleY;
+        const bwMm = bwOrig / scaleMm;
+        const bhMm = bhOrig / scaleMm;
+
+        const cxOrig = (sumX / area + 0.5) / effScaleX;
+        const cyOrig = (sumY / area + 0.5) / effScaleY;
+        const xMm = Math.round(((cxOrig - ox) / scaleMm) * 10) / 10 || 0;
+        const yMm = Math.round(((oy - cyOrig) / scaleMm) * 10) / 10 || 0;
+
+        if (aspect >= 0.78 && fillRatio >= 0.58 && fillRatio <= 0.92) {
+          const dia = Math.round(((bwMm + bhMm) / 2) * 2) / 2;
+          if (dia >= 2.0 && dia <= 60.0) {
+            candidates.push({
+              score: 1 - Math.abs(fillRatio - Math.PI / 4),
+              feature: {
+                type: "DRILL",
+                label: "Otwor",
+                x: xMm,
+                y: yMm,
+                dia,
+                depth: 12,
+                through: false,
+                tool: 0,
+              },
+            });
+          }
+        } else if (fillRatio >= 0.68 && Math.max(bwMm, bhMm) >= 12 && Math.min(bwMm, bhMm) >= 6 && Math.max(bwMm, bhMm) <= 260) {
+          const pw = Math.round(bwMm * 2) / 2;
+          const ph = Math.round(bhMm * 2) / 2;
+          const estR = Math.sqrt(Math.max(0, ((1 - fillRatio) * pw * ph) / (4 - Math.PI)));
+          const pr = Math.round(clamp(estR, 0, Math.min(pw, ph) / 2) * 2) / 2;
+          candidates.push({
+            score: fillRatio * 0.8,
+            feature: {
+              type: "POCKET",
+              label: "Kieszen",
+              x: xMm,
+              y: yMm,
+              w: pw,
+              h: ph,
+              r: pr,
+              depth: 18.5,
+              through: true,
+              tool: 1,
+              feed: 2000,
+              cut: 1,
+            },
+          });
+        }
+      }
+    }
+
+    // Deduplicate overlapping centers within 2.5 mm
+    candidates.sort((a, b) => b.score - a.score);
+    const kept = [];
+    for (const c of candidates) {
+      const dup = kept.some(k => Math.hypot(k.feature.x - c.feature.x, k.feature.y - c.feature.y) < 2.5);
+      if (!dup) kept.push(c);
+      if (kept.length >= 20) break;
+    }
+
+    kept.sort((a, b) => a.feature.x - b.feature.x || b.feature.y - a.feature.y);
+    const features = kept.map((k, idx) => ({
+      ...k.feature,
+      label: `${k.feature.label}_${idx + 1}`,
+    }));
+
+    return { suggestedSize, features };
+  }
+
+  // ---------- Gemini AI Drawing JSON Parser & API Client ----------
+  function parseAiDrawingJson(rawText) {
+    let cleaned = String(rawText || "").trim();
+    cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+
+    let obj;
+    try {
+      obj = JSON.parse(cleaned);
+    } catch (_) {
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        try {
+          obj = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        } catch (err2) {
+          throw new Error("Nie udało się odczytać odpowiedzi AI jako JSON.");
+        }
+      } else {
+        throw new Error("AI nie zwróciło poprawnej struktury JSON.");
+      }
+    }
+
+    if (!obj || typeof obj !== "object") {
+      throw new Error("Pusta odpowiedź AI.");
+    }
+
+    const widthMm = clamp(Number(obj.widthMm ?? obj.width ?? obj.w) || 60, 5, 2000);
+    const heightMm = clamp(Number(obj.heightMm ?? obj.height ?? obj.h) || 40, 5, 2000);
+    const depthMm = clamp(Number(obj.depthMm ?? obj.depth ?? obj.z) || 18, 1, 500);
+    const rawShape = String(obj.shape || "rect").toLowerCase();
+    const shape = ["rect", "rounded", "circle"].includes(rawShape) ? rawShape : "rect";
+    const cornerR = clamp(Number(obj.cornerR ?? obj.radius ?? 0) || 0, 0, Math.min(widthMm, heightMm) / 2);
+    const mode = String(obj.mode || "board").toLowerCase() === "joint" ? "joint" : "board";
+
+    const rawFeatures = Array.isArray(obj.features) ? obj.features : [];
+    const features = rawFeatures
+      .map((f, idx) => {
+        if (!f || typeof f !== "object") return null;
+        const type = String(f.type || "DRILL").toUpperCase() === "POCKET" ? "POCKET" : "DRILL";
+        const x = Math.round((Number(f.x) || 0) * 100) / 100 || 0;
+        const y = Math.round((Number(f.y) || 0) * 100) / 100 || 0;
+        const through = Boolean(f.through);
+        const depth = clamp(Number(f.depth) || (through ? 18.5 : 12), 0.5, 200);
+        const label = String(f.label || (type === "DRILL" ? `Otwor_${idx + 1}` : `Kieszen_${idx + 1}`))
+          .replace(/\s+/g, "_")
+          .slice(0, 40);
+
+        if (type === "POCKET") {
+          const pw = clamp(Number(f.w ?? f.width) || 20, 1, 1000);
+          const ph = clamp(Number(f.h ?? f.height) || 20, 1, 1000);
+          const pr = clamp(Number(f.r ?? f.radius) || 0, 0, Math.min(pw, ph) / 2);
+          return {
+            type: "POCKET",
+            label,
+            x,
+            y,
+            w: pw,
+            h: ph,
+            r: pr,
+            depth,
+            through,
+            tool: Math.max(1, Math.round(Number(f.tool) || 1)),
+            feed: Math.max(100, Math.round(Number(f.feed) || 2000)),
+            cut: f.cut === 0 ? 0 : 1,
+          };
+        }
+        return {
+          type: "DRILL",
+          label,
+          x,
+          y,
+          dia: clamp(Number(f.dia ?? f.diameter) || 5, 0.5, 120),
+          depth,
+          through,
+          tool: Math.max(0, Math.round(Number(f.tool) || 0)),
+        };
+      })
+      .filter(Boolean);
+
+    return {
+      name: String(obj.name || "OKUCIE_Z_RYSUNKU").trim().slice(0, 60),
+      shape,
+      widthMm,
+      heightMm,
+      depthMm,
+      cornerR,
+      mode,
+      notes: String(obj.notes || "").trim(),
+      features,
+    };
+  }
+
+  async function analyzeDrawingWithGemini(apiKey, dataUrl, model = "gemini-2.5-flash") {
+    const key = String(apiKey || "").trim();
+    if (!key) {
+      throw new Error("Wpisz najpierw swój klucz Gemini API.");
+    }
+    const m = String(dataUrl || "").match(/^data:([^;]+);base64,(.+)$/);
+    if (!m) {
+      throw new Error("Brak poprawnego obrazu rysunku technicznego.");
+    }
+    const mimeType = m[1];
+    const base64Data = m[2];
+
+    const prompt = [
+      "Przeanalizuj rysunek techniczny okucia meblowego (w milimetrach) i zwróć TYLKO poprawny JSON.",
+      "Wszystkie współrzędne X i Y otworów/kieszeni podaj w mm względem środka okucia (0, 0), gdzie +X to prawo, +Y to góra.",
+      "Jeśli wymiary dotyczą wycięcia/frezowania kieszeni lub otworu owalnego/prostokątnego, użyj type=\"POCKET\". Dla zwykłych otworów wiertarskich użyj type=\"DRILL\".",
+      "Dla mode wybierz \"board\" (zamek, uchwyt, zawias montowany na froncie/płycie) albo \"joint\" (nóżka, kółko, kątownik mocowany stykowo pod płytą).",
+      "Schemat JSON:",
+      "{",
+      '  "name": "KROTKA_NAZWA_OKUCIA",',
+      '  "shape": "rect | rounded | circle",',
+      '  "widthMm": 82.5,',
+      '  "heightMm": 33.0,',
+      '  "depthMm": 25.0,',
+      '  "cornerR": 2.0,',
+      '  "mode": "board | joint",',
+      '  "notes": "krótki opis po polsku co odczytano z rysunku",',
+      '  "features": [',
+      '    { "type": "POCKET", "label": "Wyciecie", "x": 0, "y": 0, "w": 79.5, "h": 27.5, "r": 7, "depth": 18.5, "through": true, "tool": 1 },',
+      '    { "type": "DRILL", "label": "Wkret_1", "x": -32, "y": 0, "dia": 4, "depth": 12, "through": false, "tool": 0 }',
+      "  ]",
+      "}",
+    ].join("\n");
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: mimeType, data: base64Data } },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      let msg = `Błąd Gemini API (${res.status}).`;
+      try {
+        const errJson = await res.json();
+        if (errJson?.error?.message) msg = errJson.error.message;
+      } catch (_) {}
+      if (res.status === 400) throw new Error(`Nieprawidłowe zapytanie lub klucz API: ${msg}`);
+      if (res.status === 401 || res.status === 403) throw new Error("Klucz Gemini API jest nieprawidłowy lub nie ma uprawnień.");
+      if (res.status === 404) throw new Error(`Wybrany model (${model}) nie jest dostępny. Spróbuj gemini-2.5-flash.`);
+      if (res.status === 429) throw new Error("Przekroczono darmowy limit zapytań Gemini — poczekaj chwilę i spróbuj ponownie.");
+      throw new Error(msg);
+    }
+
+    const data = await res.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const text = parts.map(p => p.text || "").join("\n").trim();
+    if (!text) {
+      throw new Error("Gemini nie zwróciło opisu rysunku.");
+    }
+    return parseAiDrawingJson(text);
+  }
+
+  // ---------- Built-in Demo Technical Drawing Generator ----------
+  function createDemoDrawingDataUrl() {
+    if (typeof document === "undefined") return "";
+    const w = 760, h = 440;
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle drafting border
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(12, 12, w - 24, h - 24);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const pxPerMm = 6; // 82.5mm -> 495px, 33mm -> 198px
+
+    const roundedPath = (x, y, bw, bh, r) => {
+      const cr = Math.min(r, bw / 2, bh / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + cr, y);
+      ctx.lineTo(x + bw - cr, y); ctx.arcTo(x + bw, y, x + bw, y + cr, cr);
+      ctx.lineTo(x + bw, y + bh - cr); ctx.arcTo(x + bw, y + bh, x + bw - cr, y + bh, cr);
+      ctx.lineTo(x + cr, y + bh); ctx.arcTo(x, y + bh, x, y + bh - cr, cr);
+      ctx.lineTo(x, y + cr); ctx.arcTo(x, y, x + cr, y, cr);
+      ctx.closePath();
+    };
+
+    // Centerlines
+    ctx.save();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.setLineDash([12, 5, 3, 5]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 290, cy); ctx.lineTo(cx + 290, cy);
+    ctx.moveTo(cx, cy - 150); ctx.lineTo(cx, cy + 150);
+    ctx.stroke();
+    ctx.restore();
+
+    // Outer hardware housing 82.5 x 33 R3
+    const ow = 82.5 * pxPerMm;
+    const oh = 33 * pxPerMm;
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 3;
+    roundedPath(cx - ow / 2, cy - oh / 2, ow, oh, 3 * pxPerMm);
+    ctx.stroke();
+
+    // Inner cutout 79.5 x 27.5 R7
+    const iw = 79.5 * pxPerMm;
+    const ih = 27.5 * pxPerMm;
+    ctx.lineWidth = 2.4;
+    roundedPath(cx - iw / 2, cy - ih / 2, iw, ih, 7 * pxPerMm);
+    ctx.stroke();
+
+    // 2 mounting screw holes Ø4 at x = ±32 mm (spacing 64 mm)
+    for (const sx of [-32, 32]) {
+      ctx.beginPath();
+      ctx.arc(cx + sx * pxPerMm, cy, 2 * pxPerMm, 0, Math.PI * 2);
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    // Dimension lines
+    const dim = (x1, y1, x2, y2, text, offX = 0, offY = -8) => {
+      ctx.save();
+      ctx.strokeStyle = "#2563eb";
+      ctx.fillStyle = "#2563eb";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      for (const [px, py, d] of [[x1, y1, 1], [x2, y2, -1]]) {
+        ctx.beginPath();
+        ctx.moveTo(px + Math.cos(ang + 0.35) * 8 * d, py + Math.sin(ang + 0.35) * 8 * d);
+        ctx.lineTo(px, py);
+        ctx.lineTo(px + Math.cos(ang - 0.35) * 8 * d, py + Math.sin(ang - 0.35) * 8 * d);
+        ctx.stroke();
+      }
+      ctx.font = "bold 14px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(text, (x1 + x2) / 2 + offX, (y1 + y2) / 2 + offY);
+      ctx.restore();
+    };
+
+    // 82.5 outer width (top)
+    dim(cx - ow / 2, cy - oh / 2 - 42, cx + ow / 2, cy - oh / 2 - 42, "82.5 mm");
+    // 79.5 inner cutout (bottom)
+    dim(cx - iw / 2, cy + oh / 2 + 34, cx + iw / 2, cy + oh / 2 + 34, "79.5 × 27.5 mm  R7", 0, 18);
+    // 64.0 hole pitch
+    dim(cx - 32 * pxPerMm, cy + 40, cx + 32 * pxPerMm, cy + 40, "64.0 (2× Ø4)", 0, 16);
+    // 33.0 height (left)
+    dim(cx - ow / 2 - 36, cy - oh / 2, cx - ow / 2 - 36, cy + oh / 2, "33.0", -28, 4);
+
+    // Drawing title block
+    ctx.fillStyle = "#2563eb";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("RYSUNEK DEMO: Zamek meblowy 82.5 × 33 mm (głęb. korpusu 25 mm)", 24, 34);
+    ctx.font = "12px monospace";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("Skala podglądu: 6 px = 1 mm | Wklej własny rysunek przez Ctrl+V", 24, h - 22);
+
+    return c.toDataURL("image/png");
+  }
+
+  // ---------- Interactive 2D Technical Drawing Canvas Renderer ----------
+  function drawDrawingCanvas(canvas, docState) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const bg = dark ? "#15181e" : "#faf9f6";
+    const accent = dark ? "#5e9bff" : "#1d5fd6";
+    const dimCol = dark ? "#9aa3b5" : "#4c5260";
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle 24px grid
+    ctx.strokeStyle = dark ? "rgba(255,255,255,0.04)" : "rgba(24,26,31,0.045)";
+    ctx.lineWidth = 1;
+    for (let gx = 24; gx < w; gx += 24) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 24; gy < h; gy += 24) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    const img = docState.img;
+    let imgX = 20, imgY = 20, imgW = w - 40, imgH = h - 40, imgScale = 1;
+    let naturalW = imgW, naturalH = imgH;
+
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      naturalW = img.naturalWidth;
+      naturalH = img.naturalHeight;
+      imgScale = Math.min((w - 28) / naturalW, (h - 28) / naturalH);
+      imgW = naturalW * imgScale;
+      imgH = naturalH * imgScale;
+      imgX = (w - imgW) / 2;
+      imgY = (h - imgH) / 2;
+
+      ctx.save();
+      ctx.globalAlpha = clamp(Number(docState.bgOpacity ?? 0.85), 0.1, 1);
+      ctx.drawImage(img, imgX, imgY, imgW, imgH);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = dimCol;
+      ctx.textAlign = "center";
+      ctx.font = "600 13.5px sans-serif";
+      ctx.fillText("Wklej rysunek techniczny ze schowka (Ctrl + V)", w / 2, h / 2 - 12);
+      ctx.font = "12px sans-serif";
+      ctx.fillText("albo wrzuć obraz PNG/JPG powyżej / kliknij „Demo: Rysunek Zamka”", w / 2, h / 2 + 12);
+    }
+
+    const oxImg = docState.originPx ? docState.originPx.x : naturalW / 2;
+    const oyImg = docState.originPx ? docState.originPx.y : naturalH / 2;
+    const originCanvasX = imgX + oxImg * imgScale;
+    const originCanvasY = imgY + oyImg * imgScale;
+    const pxPerMm = docState.pxPerMm > 0 ? docState.pxPerMm : 4;
+    const pxPerMmCanvas = pxPerMm * imgScale;
+
+    const tx = xMm => originCanvasX + xMm * pxPerMmCanvas;
+    const ty = yMm => originCanvasY - yMm * pxPerMmCanvas;
+
+    // Origin crosshairs (0,0)
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(originCanvasX - 38, originCanvasY); ctx.lineTo(originCanvasX + 38, originCanvasY);
+    ctx.moveTo(originCanvasX, originCanvasY - 38); ctx.lineTo(originCanvasX, originCanvasY + 38);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.arc(originCanvasX, originCanvasY, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Dashed outer 3D solid silhouette around (0, 0)
+    const ow = Math.max(2, Number(docState.w) || 60);
+    const oh = Math.max(2, Number(docState.h) || 40);
+    const orad = clamp(Number(docState.r) || 0, 0, Math.min(ow, oh) / 2);
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.fillStyle = dark ? "rgba(94,155,255,0.08)" : "rgba(29,95,214,0.07)";
+    const polyPts = normalizePoly2d(docState.polygon);
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([7, 5]);
+    if (docState.shape === "polygon" && polyPts.length >= 2) {
+      ctx.beginPath();
+      polyPts.forEach(([px, py], idx) => {
+        if (idx === 0) ctx.moveTo(tx(px), ty(py));
+        else ctx.lineTo(tx(px), ty(py));
+      });
+      if (polyPts.length >= 3) ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (docState.shape === "circle") {
+      ctx.beginPath();
+      ctx.ellipse(originCanvasX, originCanvasY, (ow / 2) * pxPerMmCanvas, (oh / 2) * pxPerMmCanvas, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      const pw = ow * pxPerMmCanvas;
+      const ph = oh * pxPerMmCanvas;
+      const pr = (docState.shape === "rounded" ? orad : 0) * pxPerMmCanvas;
+      const x0 = originCanvasX - pw / 2;
+      const y0 = originCanvasY - ph / 2;
+      ctx.beginPath();
+      ctx.moveTo(x0 + pr, y0);
+      ctx.lineTo(x0 + pw - pr, y0); ctx.arcTo(x0 + pw, y0, x0 + pw, y0 + pr, pr);
+      ctx.lineTo(x0 + pw, y0 + ph - pr); ctx.arcTo(x0 + pw, y0 + ph, x0 + pw - pr, y0 + ph, pr);
+      ctx.lineTo(x0 + pr, y0 + ph); ctx.arcTo(x0, y0 + ph, x0, y0 + ph - pr, pr);
+      ctx.lineTo(x0, y0 + pr); ctx.arcTo(x0, y0, x0 + pr, y0, pr);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    if (polyPts.length >= 1 && (docState.shape === "polygon" || polyPts.length < 3)) {
+      if (docState.shape !== "polygon" && polyPts.length >= 2) {
+        ctx.strokeStyle = "#f59e0b";
+        ctx.beginPath();
+        polyPts.forEach(([px, py], idx) => {
+          if (idx === 0) ctx.moveTo(tx(px), ty(py));
+          else ctx.lineTo(tx(px), ty(py));
+        });
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f59e0b";
+      polyPts.forEach(([px, py]) => {
+        ctx.beginPath();
+        ctx.arc(tx(px), ty(py), 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+
+    // Calibration segment
+    if (docState.calP1) {
+      const p1x = imgX + docState.calP1.x * imgScale;
+      const p1y = imgY + docState.calP1.y * imgScale;
+      ctx.save();
+      ctx.fillStyle = "#e11d48";
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p1x, p1y, 4.5, 0, Math.PI * 2); ctx.fill();
+      if (docState.calP2) {
+        const p2x = imgX + docState.calP2.x * imgScale;
+        const p2y = imgY + docState.calP2.y * imgScale;
+        ctx.beginPath(); ctx.arc(p2x, p2y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+        ctx.font = "700 11.5px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`Skala: ${docState.calMm || 0} mm`, (p1x + p2x) / 2, (p1y + p2y) / 2 - 8);
+      }
+      ctx.restore();
+    }
+
+    // Placed features (DRILL / POCKET) + tool badges
+    (docState.features || []).forEach((f, idx) => {
+      const fx = tx(f.x);
+      const fy = ty(f.y);
+      const sel = idx === docState.selectedIdx;
+      if (f.type === "DRILL") {
+        const r = Math.max(4, (f.dia / 2) * pxPerMmCanvas);
+        ctx.beginPath();
+        ctx.arc(fx, fy, r, 0, Math.PI * 2);
+        ctx.fillStyle = sel ? "rgba(29,95,214,0.34)" : "rgba(15,118,110,0.28)";
+        ctx.fill();
+        ctx.strokeStyle = sel ? accent : "#0f766e";
+        ctx.lineWidth = sel ? 2.4 : 1.7;
+        ctx.stroke();
+        ctx.font = "600 10.5px ui-monospace, monospace";
+        ctx.fillStyle = sel ? accent : (dark ? "#2dd4bf" : "#0f766e");
+        ctx.textAlign = "center";
+        ctx.fillText(`Ø${f.dia} (GP${f.tool ?? 0})`, fx, fy - r - 4);
+      } else {
+        const pw = f.w * pxPerMmCanvas;
+        const ph = f.h * pxPerMmCanvas;
+        const pr = Math.min(f.r * pxPerMmCanvas, pw / 2, ph / 2);
+        const x0 = fx - pw / 2;
+        const y0 = fy - ph / 2;
+        ctx.beginPath();
+        ctx.moveTo(x0 + pr, y0);
+        ctx.lineTo(x0 + pw - pr, y0); ctx.arcTo(x0 + pw, y0, x0 + pw, y0 + pr, pr);
+        ctx.lineTo(x0 + pw, y0 + ph - pr); ctx.arcTo(x0 + pw, y0 + ph, x0 + pw - pr, y0 + ph, pr);
+        ctx.lineTo(x0 + pr, y0 + ph); ctx.arcTo(x0, y0 + ph, x0, y0 + ph - pr, pr);
+        ctx.lineTo(x0, y0 + pr); ctx.arcTo(x0, y0, x0 + pr, y0, pr);
+        ctx.closePath();
+        ctx.fillStyle = sel ? "rgba(29,95,214,0.28)" : "rgba(184,102,20,0.24)";
+        ctx.fill();
+        ctx.strokeStyle = sel ? accent : "#b86614";
+        ctx.lineWidth = sel ? 2.4 : 1.8;
+        ctx.stroke();
+        ctx.font = "600 10.5px ui-monospace, monospace";
+        ctx.fillStyle = sel ? accent : (dark ? "#e5943c" : "#b86614");
+        ctx.textAlign = "center";
+        ctx.fillText(`${f.w}×${f.h} (T${f.tool ?? 1})`, fx, fy + ph / 2 + 13);
+      }
+    });
+
+    return {
+      imgX,
+      imgY,
+      imgW,
+      imgH,
+      imgScale,
+      originCanvasX,
+      originCanvasY,
+      pxPerMmCanvas,
+      naturalW,
+      naturalH,
+    };
+  }
+
+  return {
+    roundTo,
+    buildMeshFromDrawing,
+    detectFeaturesFromImageData,
+    parseAiDrawingJson,
+    analyzeDrawingWithGemini,
+    createDemoDrawingDataUrl,
+    drawDrawingCanvas,
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = Drawing2D;
+}
+
+
 // === app.js ===
 /* ==========================================================================
    Corpus Studio — Application Controller & Multi-Page Views
@@ -5701,6 +6953,7 @@ if (typeof module !== "undefined" && module.exports) {
 const CorpusApp = (() => {
   const STORAGE_KEY = "corpus_studio_library_v1";
   const THEME_KEY = "corpus_studio_theme_v1";
+  const GEMINI_KEY_STORAGE = "corpus_studio_gemini_key_v1";
 
   const PAGE_META = {
     library: {
@@ -5726,6 +6979,10 @@ const CorpusApp = (() => {
     studio3d: {
       title: "Studio 3D → Makro (.OBJ / .STL / .DAE / .E3D)",
       subtitle: "Wrzuć obiekt 3D lub element .E3D z Corpusa, ustaw obróbki i wygeneruj .CMK + .DAE",
+    },
+    drawing: {
+      title: "Rysunek 2D → 3D (Techniczny → Makro)",
+      subtitle: "Wklej rysunek producenta, ustaw skalę i otwory (offline lub Gemini AI) i wygeneruj bryłę 3D + .CMK / .E3D",
     },
   };
 
@@ -5805,8 +7062,35 @@ const CorpusApp = (() => {
       cam: { yaw: -0.65, pitch: 0.58 },
       view2dMeta: { cx: 200, cy: 170, scale: 3 },
       features: [
-        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, through: true, cut: 1 },
+        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, through: true, tool: 1, feed: 2000, cut: 1 },
       ],
+    },
+    drw: {
+      tool: "calibrate",
+      img: null,
+      dataUrl: null,
+      bgOpacity: 0.7,
+      calMm: 82.5,
+      calP1: null,
+      calP2: null,
+      pxPerMm: 6,
+      originPx: { x: 380, y: 220 },
+      name: "OKUCIE_Z_RYSUNKU",
+      mode: "joint",
+      hardwareCode: "ZAMEK_Z_RYSUNKU",
+      shape: "rect",
+      w: 82.5,
+      h: 33,
+      z: 18,
+      r: 4,
+      polygon: [],
+      mesh: null,
+      cam: { yaw: -0.65, pitch: 0.58 },
+      canvasMeta: null,
+      toolThrough: true,
+      selectedIdx: -1,
+      aiNotes: "",
+      features: [],
     },
   };
 
@@ -5910,6 +7194,10 @@ const CorpusApp = (() => {
     if (page === "studio3d") {
       renderStudio3D();
       requestAnimationFrame(drawStudio3D);
+    }
+    if (page === "drawing") {
+      renderDrawingPage();
+      requestAnimationFrame(drawDrawingViewports);
     }
   }
 
@@ -6596,6 +7884,9 @@ GS=${op.side}`
       customY: s.customY,
       hardwareCode: s.hardwareCode,
       board: s.board,
+      drillTool: Math.max(0, parseInt($("s3dToolDrillNum")?.value, 10) || 0),
+      pocketTool: Math.max(1, parseInt($("s3dToolPocketNum")?.value, 10) || 1),
+      pocketFeed: Math.max(100, parseInt($("s3dToolPocketFeed")?.value, 10) || 2000),
     };
   }
 
@@ -6688,10 +7979,14 @@ GS=${op.side}`
               </div>
             </div>
             ${f.type === "DRILL" ? `
-              <div class="grid-2">
+              <div class="grid-3">
                 <div>
                   <label class="label">Średnica Ø (mm)</label>
                   <input class="input input-sm input-mono" type="number" step="0.5" value="${f.dia}" data-s3d-fidx="${idx}" data-s3d-field="dia" />
+                </div>
+                <div>
+                  <label class="label">Narzędzie GP</label>
+                  <input class="input input-sm input-mono" type="number" step="1" min="0" value="${f.tool ?? 0}" data-s3d-fidx="${idx}" data-s3d-field="tool" />
                 </div>
                 <div>
                   <label class="label">Nazwa</label>
@@ -6711,6 +8006,23 @@ GS=${op.side}`
                 <div>
                   <label class="label">Promień R</label>
                   <input class="input input-sm input-mono" type="number" step="0.5" value="${f.r}" data-s3d-fidx="${idx}" data-s3d-field="r" />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="label">Frez (PMT)</label>
+                  <input class="input input-sm input-mono" type="number" step="1" min="1" value="${f.tool ?? 1}" data-s3d-fidx="${idx}" data-s3d-field="tool" />
+                </div>
+                <div>
+                  <label class="label">Posuw (GFE)</label>
+                  <input class="input input-sm input-mono" type="number" step="100" min="100" value="${f.feed ?? 2000}" data-s3d-fidx="${idx}" data-s3d-field="feed" />
+                </div>
+                <div>
+                  <label class="label">Tryb (CUT)</label>
+                  <select class="select input-sm" data-s3d-fidx="${idx}" data-s3d-field="cut">
+                    <option value="1" ${(f.cut ?? 1) === 1 ? "selected" : ""}>1 (Kieszeń)</option>
+                    <option value="0" ${f.cut === 0 ? "selected" : ""}>0 (Kontur)</option>
+                  </select>
                 </div>
               </div>
             `}
@@ -6797,6 +8109,267 @@ GS=${op.side}`
     else reader.readAsText(file);
   }
 
+  // ---------- PAGE 7: RYSUNEK 2D -> 3D ----------
+  function ensureDrawingMesh() {
+    const d = state.drw;
+    d.mesh = Drawing2D.buildMeshFromDrawing({
+      name: d.name || "OKUCIE_Z_RYSUNKU",
+      shape: d.shape || "rect",
+      width: Math.max(2, Number(d.w) || 80),
+      height: Math.max(2, Number(d.h) || 33),
+      depthZ: Math.max(1, Number(d.z) || 18),
+      cornerR: Math.max(0, Number(d.r) || 0),
+      polygon: Array.isArray(d.polygon) ? d.polygon : [],
+    }, Studio3D);
+    return d.mesh;
+  }
+
+  function getDrawingCmkCfg() {
+    const d = state.drw;
+    return {
+      name: d.name || "OKUCIE_Z_RYSUNKU",
+      mode: d.mode || "joint",
+      placement: "center",
+      frontType: 0,
+      edge: 1,
+      gapNak: 37,
+      gapBlizn: 27,
+      offsetY: 0,
+      customX: 150,
+      customY: 150,
+      hardwareCode: d.hardwareCode || d.name || "ZAMEK_Z_RYSUNKU",
+      board: {
+        w: Math.max(60, Math.round((Number(d.w) || 80) + 40)),
+        h: Math.max(60, Math.round((Number(d.h) || 80) + 40)),
+        t: Math.max(4, Number(d.z) || 18),
+      },
+      drillTool: Math.max(0, parseInt($("drwDrillTool")?.value, 10) || 0),
+      pocketTool: Math.max(1, parseInt($("drwPocketTool")?.value, 10) || 1),
+      pocketFeed: Math.max(100, parseInt($("drwPocketFeed")?.value, 10) || 2000),
+    };
+  }
+
+  function updateDrawingCode() {
+    const d = state.drw;
+    ensureDrawingMesh();
+    const code = Studio3D.generateCmkFromFeatures(getDrawingCmkCfg(), d.mesh, d.features);
+    const preview = $("drwCodePreview");
+    if (preview) preview.textContent = code;
+  }
+
+  function drawDrawingViewports() {
+    if (state.page !== "drawing") return;
+    const d = state.drw;
+    ensureDrawingMesh();
+    const c2 = $("drwCanvas2D");
+    const c3 = $("drwCanvas3D");
+    if (c2) {
+      d.canvasMeta = Drawing2D.drawDrawingCanvas(c2, {
+        img: d.img,
+        bgOpacity: d.bgOpacity,
+        originPx: d.originPx,
+        pxPerMm: d.pxPerMm,
+        w: d.w,
+        h: d.h,
+        r: d.r,
+        shape: d.shape,
+        polygon: d.polygon,
+        calP1: d.calP1,
+        calP2: d.calP2,
+        calMm: d.calMm,
+        features: d.features,
+        selectedIdx: d.selectedIdx,
+      });
+    }
+    if (c3) {
+      Studio3D.drawMesh3D(c3, d.mesh, d.features, d.cam);
+    }
+  }
+
+  function renderDrawingPage() {
+    const d = state.drw;
+    ensureDrawingMesh();
+
+    $("drwCalMm").value = d.calMm;
+    $("drwOpacity").value = d.bgOpacity;
+    $("drwName").value = d.name;
+    $("drwMode").value = d.mode;
+    $("drwHardwareCode").value = d.hardwareCode;
+    $("drwShape").value = d.shape;
+    $("drwW").value = d.w;
+    $("drwH").value = d.h;
+    $("drwZ").value = d.z;
+    $("drwR").value = d.r;
+
+    $("drwToolThrough").checked = Boolean(d.toolThrough);
+    $("drwDrillDepth").disabled = Boolean(d.toolThrough);
+    $("drwPDepth").disabled = Boolean(d.toolThrough);
+
+    const isPocket = d.tool === "add_pocket";
+    $("drwDrillBox").style.display = isPocket ? "none" : "grid";
+    $("drwPocketBox").style.display = isPocket ? "grid" : "none";
+
+    document.querySelectorAll("[data-drw-tool]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.drwTool === d.tool);
+    });
+
+    const toolHints = {
+      calibrate: d.calP1 && !d.calP2
+        ? "Kliknij DRUGI koniec znanego wymiaru na rysunku"
+        : "Kliknij dwa końce znanego wymiaru (wpisanego w pole mm po prawej)",
+      origin: "Kliknij punkt na rysunku, który ma być środkiem (0,0) elementu",
+      add_drill: "Kliknij miejsce wiercenia na podkładzie 2D (otwór dodasz w mm)",
+      add_pocket: "Kliknij środek kieszeni / wycięcia prostokątnego na podkładzie 2D",
+      trace: `Klikaj narożniki kształtu zewnętrznego (${d.polygon.length} pkt — min. 3)`,
+    };
+    const toolLabels = {
+      calibrate: "Skala (2 kliknięcia)",
+      origin: "Punkt (0,0)",
+      add_drill: "+ Wiercenie",
+      add_pocket: "+ Kieszeń",
+      trace: `Obrys (${d.polygon.length} pkt)`,
+    };
+    $("drwCanvas2DHint").textContent = toolHints[d.tool] || toolHints.calibrate;
+    $("drwCanvas2DOverlay").textContent = `Tryb: ${toolLabels[d.tool] || d.tool} • Wklej Ctrl+V`;
+
+    if (d.img) {
+      const calLabel = d.calP1 && d.calP2 ? "skalibrowana" : "szacowana (kliknij 2 punkty)";
+      $("drwScaleStatus").textContent = `Skala: ${d.pxPerMm.toFixed(2)} px/mm (${calLabel}) • Środek (0,0): (${Math.round(d.originPx.x)}, ${Math.round(d.originPx.y)}) px`;
+    } else {
+      $("drwScaleStatus").textContent = "Skala: wgraj rysunek (Ctrl+V / plik) albo kliknij „Demo: Rysunek Zamka”.";
+    }
+
+    const keyInput = $("drwGeminiKey");
+    if (keyInput && !keyInput.value && document.activeElement !== keyInput) {
+      const savedKey = safeGet(GEMINI_KEY_STORAGE);
+      if (savedKey) keyInput.value = savedKey;
+    }
+    if (d.aiNotes) $("drwAiNotes").textContent = d.aiNotes;
+
+    $("drwFeatureCount").textContent = String(d.features.length);
+    const list = $("drwFeatureList");
+    if (!d.features.length) {
+      list.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);text-align:center;padding:16px;">Brak otworów. Wgraj rysunek i kliknij „Wykryj otwory (offline)”, „Odczytaj przez AI” albo wyklikaj otwory na podglądzie 2D.</div>`;
+    } else {
+      const thruDepth = (Number(d.z) || 18) + 0.5;
+      list.innerHTML = d.features.map((f, idx) => {
+        const sel = idx === d.selectedIdx;
+        const effDepth = f.through ? thruDepth : f.depth;
+        return `
+          <div class="s3d-feature-row ${sel ? "selected" : ""}" data-drw-select="${idx}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span class="tag ${f.type === "DRILL" ? "tag-drill" : "tag-pocket"}">${f.type === "DRILL" ? "WIERCENIE" : "POCKET"} #${idx + 1}</span>
+              <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary);cursor:pointer;">
+                <input type="checkbox" ${f.through ? "checked" : ""} data-drw-fidx="${idx}" data-drw-field="through" />
+                Przelot
+              </label>
+              <button class="btn btn-sm btn-danger" type="button" data-drw-del="${idx}" style="height:24px;padding:0 8px;">Usuń</button>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label class="label">X (mm)</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${f.x}" data-drw-fidx="${idx}" data-drw-field="x" />
+              </div>
+              <div>
+                <label class="label">Y (mm)</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${f.y}" data-drw-fidx="${idx}" data-drw-field="y" />
+              </div>
+              <div>
+                <label class="label">${f.through ? "Przelot" : "Głęb."}</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${effDepth}" ${f.through ? "disabled" : ""} data-drw-fidx="${idx}" data-drw-field="depth" />
+              </div>
+            </div>
+            ${f.type === "DRILL" ? `
+              <div class="grid-3">
+                <div>
+                  <label class="label">Ø (mm)</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.dia}" data-drw-fidx="${idx}" data-drw-field="dia" />
+                </div>
+                <div>
+                  <label class="label">Narzędzie GP</label>
+                  <input class="input input-sm input-mono" type="number" step="1" min="0" value="${f.tool ?? 0}" data-drw-fidx="${idx}" data-drw-field="tool" />
+                </div>
+                <div>
+                  <label class="label">Nazwa</label>
+                  <input class="input input-sm" type="text" value="${escHtml(f.label || "")}" data-drw-fidx="${idx}" data-drw-field="label" />
+                </div>
+              </div>
+            ` : `
+              <div class="grid-3">
+                <div>
+                  <label class="label">Szer. (mm)</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.w}" data-drw-fidx="${idx}" data-drw-field="w" />
+                </div>
+                <div>
+                  <label class="label">Wys. (mm)</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.h}" data-drw-fidx="${idx}" data-drw-field="h" />
+                </div>
+                <div>
+                  <label class="label">Promień R</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.r}" data-drw-fidx="${idx}" data-drw-field="r" />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="label">Frez (PMT)</label>
+                  <input class="input input-sm input-mono" type="number" step="1" min="1" value="${f.tool ?? 1}" data-drw-fidx="${idx}" data-drw-field="tool" />
+                </div>
+                <div>
+                  <label class="label">Posuw (GFE)</label>
+                  <input class="input input-sm input-mono" type="number" step="100" min="100" value="${f.feed ?? 2000}" data-drw-fidx="${idx}" data-drw-field="feed" />
+                </div>
+                <div>
+                  <label class="label">Tryb (CUT)</label>
+                  <select class="select input-sm" data-drw-fidx="${idx}" data-drw-field="cut">
+                    <option value="1" ${(f.cut ?? 1) === 1 ? "selected" : ""}>1 (Kieszeń)</option>
+                    <option value="0" ${f.cut === 0 ? "selected" : ""}>0 (Kontur)</option>
+                  </select>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }).join("");
+    }
+
+    updateDrawingCode();
+    drawDrawingViewports();
+  }
+
+  function loadDrawingImageFromDataUrl(dataUrl, opts = {}) {
+    const img = new Image();
+    img.onload = () => {
+      const d = state.drw;
+      d.img = img;
+      d.dataUrl = dataUrl;
+      d.originPx = opts.originPx ? { ...opts.originPx } : { x: img.naturalWidth / 2, y: img.naturalHeight / 2 };
+      d.pxPerMm = opts.pxPerMm || Math.max(1, img.naturalWidth / Math.max(30, (Number(d.w) || 82.5) * 1.6));
+      d.calP1 = opts.calP1 ? { ...opts.calP1 } : null;
+      d.calP2 = opts.calP2 ? { ...opts.calP2 } : null;
+      if (opts.onLoaded) opts.onLoaded();
+      renderDrawingPage();
+    };
+    img.onerror = () => showToast("Nie udało się odczytać obrazka.");
+    img.src = dataUrl;
+  }
+
+  function loadDrawingImageFromBlob(blob, label = "Rysunek") {
+    if (!blob) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const cleanName = (blob.name || label).replace(/\.[^.]+$/, "").replace(/\s+/g, "_").toUpperCase();
+      if (blob.name) {
+        state.drw.name = cleanName || state.drw.name;
+        state.drw.hardwareCode = cleanName || state.drw.hardwareCode;
+      }
+      loadDrawingImageFromDataUrl(dataUrl, {
+        onLoaded: () => showToast(`Wczytano podkład 2D: ${blob.name || label}. Ustaw skalę (2 kliknięcia) albo użyj AI.`),
+      });
+    };
+    reader.readAsDataURL(blob);
+  }
+
   // ---------- THEME ----------
   function initTheme() {
     const saved = safeGet(THEME_KEY) || "light";
@@ -6813,6 +8386,7 @@ GS=${op.side}`
     drawEditorCanvas();
     drawBuilderCanvas();
     drawStudio3D();
+    drawDrawingViewports();
   }
 
   function updateThemeBtn() {
@@ -7353,6 +8927,7 @@ GS=${op.side}`
           dia: parseFloat($("s3dToolDia").value) || 5,
           depth: parseFloat($("s3dToolDepth").value) || 12,
           through,
+          tool: Math.max(0, parseInt($("s3dToolDrillNum")?.value, 10) || 0),
         });
       } else {
         state.s3d.features.push({
@@ -7365,7 +8940,9 @@ GS=${op.side}`
           r: parseFloat($("s3dToolPR").value) || 7,
           depth: parseFloat($("s3dToolPD").value) || 18.5,
           through,
-          cut: 1,
+          tool: Math.max(1, parseInt($("s3dToolPocketNum")?.value, 10) || 1),
+          feed: Math.max(100, parseInt($("s3dToolPocketFeed")?.value, 10) || 2000),
+          cut: parseInt($("s3dToolPocketCut")?.value, 10) === 0 ? 0 : 1,
         });
       }
       state.s3d.selectedIdx = state.s3d.features.length - 1;
@@ -7450,7 +9027,7 @@ GS=${op.side}`
         return;
       }
       const row = e.target.closest("[data-s3d-select]");
-      if (row && !e.target.closest("input") && !e.target.closest("label")) {
+      if (row && !e.target.closest("input") && !e.target.closest("select") && !e.target.closest("label")) {
         state.s3d.selectedIdx = Number(row.dataset.s3dSelect);
         renderStudio3D();
       }
@@ -7458,21 +9035,33 @@ GS=${op.side}`
     $("s3dFeatureList").addEventListener("change", e => {
       const idx = e.target.dataset.s3dFidx;
       const field = e.target.dataset.s3dField;
-      if (idx === undefined || field !== "through") return;
+      if (idx === undefined || !field) return;
       const f = state.s3d.features[Number(idx)];
       if (!f) return;
-      f.through = Boolean(e.target.checked);
-      renderStudio3D();
+      if (field === "through") {
+        f.through = Boolean(e.target.checked);
+        renderStudio3D();
+      } else if (field === "cut") {
+        f.cut = parseInt(e.target.value, 10) === 0 ? 0 : 1;
+        updateStudio3DCode();
+      }
     });
     $("s3dFeatureList").addEventListener("input", e => {
       const idx = e.target.dataset.s3dFidx;
       const field = e.target.dataset.s3dField;
-      if (idx === undefined || !field || field === "through") return;
+      if (idx === undefined || !field || field === "through" || field === "cut") return;
       const f = state.s3d.features[Number(idx)];
       if (!f) return;
-      f[field] = field === "label" ? e.target.value : (parseFloat(e.target.value) || 0);
+      if (field === "label") f[field] = e.target.value;
+      else if (field === "tool") f.tool = Math.max(0, parseInt(e.target.value, 10) || 0);
+      else if (field === "feed") f.feed = Math.max(50, parseInt(e.target.value, 10) || 2000);
+      else f[field] = parseFloat(e.target.value) || 0;
       updateStudio3DCode();
       drawStudio3D();
+    });
+    ["s3dToolDrillNum", "s3dToolPocketNum", "s3dToolPocketFeed"].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener("input", updateStudio3DCode);
     });
 
     $("s3dSaveOpenBtn").addEventListener("click", () => {
@@ -7547,10 +9136,447 @@ GS=${op.side}`
       showToast(`Wyeksportowano ${fname}`);
     });
 
+    // Rysunek 2D -> 3D events
+    const drwDz = $("drwDropzone");
+    const drwFileInput = $("drwFileInput");
+    drwDz.addEventListener("click", () => drwFileInput.click());
+    drwFileInput.addEventListener("change", e => {
+      if (e.target.files?.[0]) loadDrawingImageFromBlob(e.target.files[0]);
+      e.target.value = "";
+    });
+    drwDz.addEventListener("dragover", e => { e.preventDefault(); drwDz.classList.add("drag-over"); });
+    drwDz.addEventListener("dragleave", () => drwDz.classList.remove("drag-over"));
+    drwDz.addEventListener("drop", e => {
+      e.preventDefault();
+      drwDz.classList.remove("drag-over");
+      if (e.dataTransfer.files?.[0]) loadDrawingImageFromBlob(e.dataTransfer.files[0]);
+    });
+
+    window.addEventListener("paste", e => {
+      if (state.page !== "drawing") return;
+      const items = e.clipboardData?.items || [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.startsWith("image/")) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            e.preventDefault();
+            loadDrawingImageFromBlob(blob, "RYSUNEK_ZE_SCHOWKA");
+            return;
+          }
+        }
+      }
+      const files = e.clipboardData?.files || [];
+      for (let i = 0; i < files.length; i++) {
+        if (files[i].type && files[i].type.startsWith("image/")) {
+          e.preventDefault();
+          loadDrawingImageFromBlob(files[i], "RYSUNEK_ZE_SCHOWKA");
+          return;
+        }
+      }
+    });
+
+    $("drwDemoBtn").addEventListener("click", () => {
+      const url = Drawing2D.createDemoDrawingDataUrl();
+      const d = state.drw;
+      d.calMm = 82.5;
+      d.name = "ZAMEK_LEHMANN_2D";
+      d.hardwareCode = "ZAMEK_SZYFROWY_L";
+      d.mode = "board";
+      d.shape = "rounded";
+      d.w = 82.5;
+      d.h = 33;
+      d.z = 18;
+      d.r = 4;
+      d.polygon = [];
+      d.features = [];
+      d.selectedIdx = -1;
+      d.tool = "calibrate";
+      d.aiNotes = "Wczytano przykładowy rysunek zamka Lehmann (skala 6 px/mm). Kliknij „Wykryj otwory (offline)” albo przełącz na „+ Wiercenie”.";
+      loadDrawingImageFromDataUrl(url, {
+        pxPerMm: 6,
+        originPx: { x: 380, y: 220 },
+        calP1: { x: 380 - 82.5 * 3, y: 220 - 33 * 3 - 42 },
+        calP2: { x: 380 + 82.5 * 3, y: 220 - 33 * 3 - 42 },
+        onLoaded: () => showToast("Wczytano demo rysunku technicznego. Kliknij „Wykryj otwory (offline)”."),
+      });
+    });
+
+    document.querySelectorAll("[data-drw-tool]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.drw.tool = btn.dataset.drwTool;
+        renderDrawingPage();
+      });
+    });
+
+    $("drwAutoDetectBtn").addEventListener("click", () => {
+      const d = state.drw;
+      if (!d.img) return showToast("Najpierw wgraj lub wklej (Ctrl+V) rysunek albo kliknij „Demo”.");
+      const off = document.createElement("canvas");
+      off.width = d.img.naturalWidth || d.img.width;
+      off.height = d.img.naturalHeight || d.img.height;
+      const octx = off.getContext("2d");
+      octx.drawImage(d.img, 0, 0);
+      const imgData = octx.getImageData(0, 0, off.width, off.height);
+      const res = Drawing2D.detectFeaturesFromImageData(imgData, d.pxPerMm, d.originPx);
+      if (res.suggestedSize && res.suggestedSize.widthMm >= 5 && res.suggestedSize.heightMm >= 5) {
+        d.w = res.suggestedSize.widthMm;
+        d.h = res.suggestedSize.heightMm;
+      }
+      const defDrillTool = Math.max(0, parseInt($("drwDrillTool").value, 10) || 0);
+      const defPocketTool = Math.max(1, parseInt($("drwPocketTool").value, 10) || 1);
+      const defPocketFeed = Math.max(100, parseInt($("drwPocketFeed").value, 10) || 2000);
+      d.features = (res.features || []).map(f => ({
+        ...f,
+        tool: f.tool ?? (f.type === "DRILL" ? defDrillTool : defPocketTool),
+        ...(f.type === "POCKET" ? { feed: f.feed ?? defPocketFeed, cut: f.cut ?? 1 } : {}),
+      }));
+      d.selectedIdx = d.features.length ? 0 : -1;
+      renderDrawingPage();
+      showToast(`Wykryto lokalnie ${d.features.length} otworów/wycięć. Sprawdź średnice i numery narzędzi po prawej.`);
+    });
+
+    $("drwSaveKeyBtn").addEventListener("click", () => {
+      const key = ($("drwGeminiKey").value || "").trim();
+      if (!key) return showToast("Wklej najpierw klucz API z Google AI Studio.");
+      safeSet(GEMINI_KEY_STORAGE, key);
+      state.drw.aiNotes = "Klucz Gemini AI zapisany lokalnie w Twojej przeglądarce (nie jest nigdzie wysyłany poza Google AI przy kliknięciu przycisku).";
+      $("drwAiNotes").textContent = state.drw.aiNotes;
+      showToast("Zapisano klucz Gemini AI lokalnie w przeglądarce.");
+    });
+
+    $("drwClearKeyBtn").addEventListener("click", () => {
+      safeSet(GEMINI_KEY_STORAGE, "");
+      $("drwGeminiKey").value = "";
+      state.drw.aiNotes = "Usunięto zapisany klucz AI. Tryb offline nadal działa w 100%.";
+      $("drwAiNotes").textContent = state.drw.aiNotes;
+      showToast("Usunięto klucz Gemini AI.");
+    });
+
+    $("drwAiAnalyzeBtn").addEventListener("click", async () => {
+      const d = state.drw;
+      if (!d.dataUrl) return showToast("Najpierw wgraj lub wklej (Ctrl+V) rysunek techniczny.");
+      const key = ($("drwGeminiKey").value || safeGet(GEMINI_KEY_STORAGE) || "").trim();
+      if (!key) {
+        $("drwAiDetails").open = true;
+        $("drwGeminiKey").focus();
+        state.drw.aiNotes = "Wklej swój darmowy klucz API z aistudio.google.com, kliknij „Zapisz klucz”, a potem uruchom analizę AI (albo użyj przycisku offline).";
+        $("drwAiNotes").textContent = state.drw.aiNotes;
+        return showToast("Wklej klucz Gemini AI po prawej (albo użyj trybu offline).");
+      }
+      const btn = $("drwAiAnalyzeBtn");
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Analizuję AI...";
+      try {
+        const model = $("drwGeminiModel").value || "gemini-2.5-flash";
+        const parsed = await Drawing2D.analyzeDrawingWithGemini(key, d.dataUrl, model);
+        d.name = parsed.name || d.name;
+        d.hardwareCode = parsed.name || d.hardwareCode;
+        d.shape = parsed.shape || d.shape;
+        d.w = parsed.widthMm || d.w;
+        d.h = parsed.heightMm || d.h;
+        d.z = parsed.depthMm || d.z;
+        d.r = parsed.cornerR ?? d.r;
+        d.mode = parsed.mode || d.mode;
+        d.aiNotes = parsed.notes || "AI odczytało wymiary i otwory z rysunku.";
+        const defDrillTool = Math.max(0, parseInt($("drwDrillTool").value, 10) || 0);
+        const defPocketTool = Math.max(1, parseInt($("drwPocketTool").value, 10) || 1);
+        const defPocketFeed = Math.max(100, parseInt($("drwPocketFeed").value, 10) || 2000);
+        d.features = (parsed.features || []).map(f => ({
+          ...f,
+          tool: f.tool ?? (f.type === "DRILL" ? defDrillTool : defPocketTool),
+          ...(f.type === "POCKET" ? { feed: f.feed ?? defPocketFeed, cut: f.cut ?? 1 } : {}),
+        }));
+        d.selectedIdx = d.features.length ? 0 : -1;
+        renderDrawingPage();
+        showToast(`Gemini AI odczytało rysunek: ${d.w}×${d.h}×${d.z} mm i ${d.features.length} obróbek.`);
+      } catch (err) {
+        d.aiNotes = `Błąd Gemini AI: ${err.message || err}`;
+        $("drwAiNotes").textContent = d.aiNotes;
+        $("drwAiDetails").open = true;
+        showToast(`Błąd AI: ${err.message || err}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    });
+
+    $("drwCalMm").addEventListener("input", e => {
+      const d = state.drw;
+      d.calMm = Math.max(0.5, parseFloat(e.target.value) || 82.5);
+      if (d.calP1 && d.calP2) {
+        const distPx = Math.hypot(d.calP2.x - d.calP1.x, d.calP2.y - d.calP1.y);
+        if (distPx >= 2) d.pxPerMm = distPx / d.calMm;
+        renderDrawingPage();
+      } else {
+        drawDrawingViewports();
+      }
+    });
+    $("drwOpacity").addEventListener("input", e => {
+      state.drw.bgOpacity = Math.max(0.1, Math.min(1, parseFloat(e.target.value) || 0.7));
+      drawDrawingViewports();
+    });
+    $("drwName").addEventListener("input", e => {
+      state.drw.name = e.target.value;
+      updateDrawingCode();
+    });
+    $("drwHardwareCode").addEventListener("input", e => {
+      state.drw.hardwareCode = e.target.value;
+      updateDrawingCode();
+    });
+    $("drwMode").addEventListener("change", e => {
+      state.drw.mode = e.target.value;
+      updateDrawingCode();
+    });
+    $("drwShape").addEventListener("change", e => {
+      state.drw.shape = e.target.value;
+      renderDrawingPage();
+    });
+    $("drwClearPolyBtn").addEventListener("click", () => {
+      state.drw.polygon = [];
+      if (state.drw.shape === "polygon") state.drw.shape = "rect";
+      renderDrawingPage();
+      showToast("Wyczyszczono punkty obrysu.");
+    });
+    const syncDrwBody = () => {
+      const d = state.drw;
+      d.w = Math.max(2, parseFloat($("drwW").value) || 82.5);
+      d.h = Math.max(2, parseFloat($("drwH").value) || 33);
+      d.z = Math.max(1, parseFloat($("drwZ").value) || 18);
+      d.r = Math.max(0, parseFloat($("drwR").value) || 0);
+      updateDrawingCode();
+      drawDrawingViewports();
+    };
+    ["drwW", "drwH", "drwZ", "drwR"].forEach(id => $(id).addEventListener("input", syncDrwBody));
+
+    $("drwToolThrough").addEventListener("change", e => {
+      state.drw.toolThrough = Boolean(e.target.checked);
+      renderDrawingPage();
+    });
+    ["drwDrillTool", "drwPocketTool", "drwPocketFeed"].forEach(id => {
+      $(id).addEventListener("input", updateDrawingCode);
+    });
+
+    function addDrwFeatureAt(xMm, yMm, kind) {
+      const d = state.drw;
+      const sx = Drawing2D.roundTo(xMm, 0.5) || 0;
+      const sy = Drawing2D.roundTo(yMm, 0.5) || 0;
+      const through = Boolean(d.toolThrough);
+      if (kind === "POCKET") {
+        d.features.push({
+          type: "POCKET",
+          label: `Wyciecie_${d.features.length + 1}`,
+          x: sx,
+          y: sy,
+          w: parseFloat($("drwPW").value) || 79.5,
+          h: parseFloat($("drwPH").value) || 27.5,
+          r: parseFloat($("drwPR").value) || 7,
+          depth: parseFloat($("drwPDepth").value) || 18.5,
+          through,
+          tool: Math.max(1, parseInt($("drwPocketTool").value, 10) || 1),
+          feed: Math.max(100, parseInt($("drwPocketFeed").value, 10) || 2000),
+          cut: parseInt($("drwPocketCut").value, 10) === 0 ? 0 : 1,
+        });
+      } else {
+        d.features.push({
+          type: "DRILL",
+          label: `Otwor_${d.features.length + 1}`,
+          x: sx,
+          y: sy,
+          dia: parseFloat($("drwDia").value) || 4,
+          depth: parseFloat($("drwDrillDepth").value) || 12,
+          through,
+          tool: Math.max(0, parseInt($("drwDrillTool").value, 10) || 0),
+        });
+      }
+      d.selectedIdx = d.features.length - 1;
+      renderDrawingPage();
+    }
+
+    $("drwAddCenterBtn").addEventListener("click", () => {
+      addDrwFeatureAt(0, 0, state.drw.tool === "add_pocket" ? "POCKET" : "DRILL");
+    });
+    $("drwMirrorXBtn").addEventListener("click", () => {
+      const f = state.drw.features[state.drw.selectedIdx];
+      if (!f) return showToast("Najpierw zaznacz otwór/wycięcie z listy.");
+      state.drw.features.push({ ...f, x: -f.x, label: (f.label || "Obr") + "_L/P" });
+      state.drw.selectedIdx = state.drw.features.length - 1;
+      renderDrawingPage();
+    });
+    $("drwMirrorYBtn").addEventListener("click", () => {
+      const f = state.drw.features[state.drw.selectedIdx];
+      if (!f) return showToast("Najpierw zaznacz otwór/wycięcie z listy.");
+      state.drw.features.push({ ...f, y: -f.y, label: (f.label || "Obr") + "_G/D" });
+      state.drw.selectedIdx = state.drw.features.length - 1;
+      renderDrawingPage();
+    });
+    $("drwClearBtn").addEventListener("click", () => {
+      state.drw.features = [];
+      state.drw.selectedIdx = -1;
+      renderDrawingPage();
+    });
+
+    $("drwCanvas2D").addEventListener("click", e => {
+      const d = state.drw;
+      const m = d.canvasMeta;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      if (d.tool === "calibrate" || d.tool === "origin") {
+        if (!d.img || !m || !m.imgScale) {
+          return showToast("Najpierw wgraj lub wklej (Ctrl+V) rysunek albo kliknij „Demo”.");
+        }
+        const ix = (px - m.imgX) / m.imgScale;
+        const iy = (py - m.imgY) / m.imgScale;
+        if (d.tool === "origin") {
+          d.originPx = { x: ix, y: iy };
+          d.tool = "add_drill";
+          renderDrawingPage();
+          showToast("Ustawiono środek (0,0). Teraz kliknij otwory albo „Wykryj otwory (offline)”.");
+          return;
+        }
+        if (!d.calP1 || d.calP2) {
+          d.calP1 = { x: ix, y: iy };
+          d.calP2 = null;
+          renderDrawingPage();
+        } else {
+          d.calP2 = { x: ix, y: iy };
+          const distPx = Math.hypot(d.calP2.x - d.calP1.x, d.calP2.y - d.calP1.y);
+          if (distPx >= 2) {
+            d.pxPerMm = distPx / Math.max(0.5, Number(d.calMm) || 82.5);
+            renderDrawingPage();
+            showToast(`Skala skalibrowana: ${d.pxPerMm.toFixed(2)} px/mm. Teraz ustaw „2. Punkt (0,0)” lub kliknij otwory.`);
+          } else {
+            d.calP2 = null;
+            renderDrawingPage();
+            showToast("Dwa punkty były za blisko siebie — kliknij dwa wyraźne końce wymiaru.");
+          }
+        }
+        return;
+      }
+
+      if (!m || !m.pxPerMmCanvas) return;
+      const xMm = (px - m.originCanvasX) / m.pxPerMmCanvas;
+      const yMm = (m.originCanvasY - py) / m.pxPerMmCanvas;
+
+      if (d.tool === "trace") {
+        d.polygon.push([Drawing2D.roundTo(xMm, 0.5), Drawing2D.roundTo(yMm, 0.5)]);
+        if (d.polygon.length >= 3 && d.shape !== "polygon") {
+          d.shape = "polygon";
+          showToast(`Obrys ma ${d.polygon.length} punkty — bryła 3D przełączona na Wielokąt.`);
+        }
+        renderDrawingPage();
+        return;
+      }
+
+      addDrwFeatureAt(xMm, yMm, d.tool === "add_pocket" ? "POCKET" : "DRILL");
+    });
+
+    let drwDrag = false, drwLX = 0, drwLY = 0;
+    const drwC3 = $("drwCanvas3D");
+    drwC3.addEventListener("pointerdown", e => {
+      drwDrag = true; drwLX = e.clientX; drwLY = e.clientY;
+      drwC3.setPointerCapture(e.pointerId);
+    });
+    drwC3.addEventListener("pointermove", e => {
+      if (!drwDrag) return;
+      state.drw.cam.yaw += (e.clientX - drwLX) * 0.01;
+      state.drw.cam.pitch = Math.max(-1.2, Math.min(1.4, state.drw.cam.pitch + (e.clientY - drwLY) * 0.008));
+      drwLX = e.clientX; drwLY = e.clientY;
+      drawDrawingViewports();
+    });
+    drwC3.addEventListener("pointerup", () => { drwDrag = false; });
+
+    $("drwFeatureList").addEventListener("click", e => {
+      const del = e.target.closest("[data-drw-del]");
+      if (del) {
+        state.drw.features.splice(Number(del.dataset.drwDel), 1);
+        state.drw.selectedIdx = Math.min(state.drw.selectedIdx, state.drw.features.length - 1);
+        renderDrawingPage();
+        return;
+      }
+      const row = e.target.closest("[data-drw-select]");
+      if (row && !e.target.closest("input") && !e.target.closest("select") && !e.target.closest("label")) {
+        state.drw.selectedIdx = Number(row.dataset.drwSelect);
+        renderDrawingPage();
+      }
+    });
+    $("drwFeatureList").addEventListener("change", e => {
+      const idx = e.target.dataset.drwFidx;
+      const field = e.target.dataset.drwField;
+      if (idx === undefined || !field) return;
+      const f = state.drw.features[Number(idx)];
+      if (!f) return;
+      if (field === "through") {
+        f.through = Boolean(e.target.checked);
+        renderDrawingPage();
+      } else if (field === "cut") {
+        f.cut = parseInt(e.target.value, 10) === 0 ? 0 : 1;
+        updateDrawingCode();
+      }
+    });
+    $("drwFeatureList").addEventListener("input", e => {
+      const idx = e.target.dataset.drwFidx;
+      const field = e.target.dataset.drwField;
+      if (idx === undefined || !field || field === "through" || field === "cut") return;
+      const f = state.drw.features[Number(idx)];
+      if (!f) return;
+      if (field === "label") f[field] = e.target.value;
+      else if (field === "tool") f.tool = Math.max(0, parseInt(e.target.value, 10) || 0);
+      else if (field === "feed") f.feed = Math.max(50, parseInt(e.target.value, 10) || 2000);
+      else f[field] = parseFloat(e.target.value) || 0;
+      updateDrawingCode();
+      drawDrawingViewports();
+    });
+
+    $("drwSendToStudio3dBtn").addEventListener("click", () => {
+      const d = state.drw;
+      const mesh = ensureDrawingMesh();
+      state.s3d.mesh = mesh;
+      state.s3d.name = (d.name || "OKUCIE_Z_RYSUNKU").replace(/\s+/g, "_").toUpperCase();
+      state.s3d.hardwareCode = d.hardwareCode || state.s3d.name;
+      state.s3d.mode = d.mode || "board";
+      state.s3d.viewScope = state.s3d.mode === "board" ? "board" : "part";
+      state.s3d.features = d.features.map(f => ({ ...f }));
+      state.s3d.selectedIdx = state.s3d.features.length ? 0 : -1;
+      navigate("studio3d");
+      showToast("Przeniesiono model 3D i otwory do Studio 3D — możesz teraz ustawić je na formatce i zapisać.");
+    });
+
+    $("drwDownloadCmkBtn").addEventListener("click", () => {
+      const d = state.drw;
+      const mesh = ensureDrawingMesh();
+      const code = Studio3D.generateCmkFromFeatures(getDrawingCmkCfg(), mesh, d.features);
+      const fname = (d.name || "OKUCIE_Z_RYSUNKU").replace(/\s+/g, "_").toUpperCase() + ".CMK";
+      downloadFile(fname, code.replace(/\n/g, "\r\n"));
+      showToast(`Pobrano ${fname} (z narzędziami i [VARIJABLE])`);
+    });
+
+    $("drwDownloadE3dBtn").addEventListener("click", () => {
+      const d = state.drw;
+      const mesh = ensureDrawingMesh();
+      const cfg = getDrawingCmkCfg();
+      const code = Studio3D.generateCmkFromFeatures(cfg, mesh, d.features);
+      const e3d = Studio3D.exportCorpusE3D(cfg, mesh, d.features, code, CmkEngine);
+      const fname = (d.name || "ELEMENT_Z_RYSUNKU").replace(/\s+/g, "_").toUpperCase() + ".E3D";
+      downloadFile(fname, e3d, "application/xml;charset=utf-8");
+      showToast(`Pobrano ${fname} (element Corpus 3D z makrem i zmiennymi)`);
+    });
+
+    $("drwDownloadDaeBtn").addEventListener("click", () => {
+      const mesh = ensureDrawingMesh();
+      const dae = Studio3D.exportCorpusDae(mesh);
+      const fname = (state.drw.name || "MODEL_Z_RYSUNKU").replace(/\s+/g, "_").toUpperCase() + ".dae";
+      downloadFile(fname, dae, "model/vnd.collada+xml");
+      showToast(`Pobrano ${fname} (COLLADA mm dla Corpus 2026)`);
+    });
+
     window.addEventListener("resize", () => {
       drawEditorCanvas();
       drawBuilderCanvas();
       drawStudio3D();
+      drawDrawingViewports();
     });
   }
 

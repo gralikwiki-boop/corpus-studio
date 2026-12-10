@@ -22,7 +22,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">Corpus Studio</span>
-          <span class="brand-sub">Warsztat CNC • v2.0</span>
+          <span class="brand-sub">Warsztat CNC • v2.1</span>
         </div>
       </div>
 
@@ -48,6 +48,12 @@
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>Studio 3D → Makro</span>
           <span class="nav-badge">3D</span>
+        </button>
+
+        <button id="nav-drawing" class="nav-item" data-page="drawing">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Rysunek 2D → 3D</span>
+          <span class="nav-badge">AI</span>
         </button>
 
         <div class="nav-section-label">Katalog i Wiedza</div>
@@ -514,7 +520,7 @@
                   </div>
                 </div>
                 <pre id="s3dCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:210px;max-height:320px;overflow:auto;"></pre>
-                <div style="padding:8px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);">
+                <div style="padding:8px 14px;border-top:1px solid var(--border-subtle);font-size:12px;color:var(--text-secondary);">
                   Wszystkie wymiary otworów i odsunięcia są zapisane w <code>[VARIJABLE]</code> — w Corpus 2026 zmienisz je w każdej chwili w oknie zmiennych bez edycji kodu.
                 </div>
               </div>
@@ -543,7 +549,7 @@
                     <input id="s3dHardwareCode" class="input input-sm input-mono" type="text" placeholder="np. ZAMEK_SZYFROWY_L lub NOZKA_DREKO_100" />
                   </div>
 
-                  <div style="border-top:1px solid var(--border);padding-top:10px;">
+                  <div style="border-top:1px solid var(--border-subtle);padding-top:10px;">
                     <div class="label" style="margin-bottom:6px;">Formatka testowa (mm)</div>
                     <div class="board-inputs">
                       <div>
@@ -567,7 +573,7 @@
                     </div>
                   </div>
 
-                  <div id="s3dBoardPlacementBox" style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+                  <div id="s3dBoardPlacementBox" style="border-top:1px solid var(--border-subtle);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
                     <div>
                       <label class="label" for="s3dPlacement">Pozycja na formatce</label>
                       <select id="s3dPlacement" class="select input-sm">
@@ -641,7 +647,7 @@
                     <span>Przelot (automatycznie grubość płyty + 0.5 mm)</span>
                   </label>
 
-                  <div id="s3dDrillParams" class="grid-2">
+                  <div id="s3dDrillParams" class="grid-3">
                     <div>
                       <label class="label" for="s3dToolDia">Średnica Ø (mm)</label>
                       <input id="s3dToolDia" class="input input-sm input-mono" type="number" step="0.5" value="5" />
@@ -649,6 +655,10 @@
                     <div>
                       <label class="label" for="s3dToolDepth">Głębokość (mm)</label>
                       <input id="s3dToolDepth" class="input input-sm input-mono" type="number" step="0.5" value="12" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolDrillNum">Narzędzie GP</label>
+                      <input id="s3dToolDrillNum" class="input input-sm input-mono" type="number" step="1" min="0" value="0" title="0 = automatyczne dobranie wiertła po średnicy" />
                     </div>
                   </div>
 
@@ -668,6 +678,21 @@
                     <div>
                       <label class="label" for="s3dToolPD">Głębokość (mm)</label>
                       <input id="s3dToolPD" class="input input-sm input-mono" type="number" step="0.5" value="18.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPocketNum">Narzędzie (PMT)</label>
+                      <input id="s3dToolPocketNum" class="input input-sm input-mono" type="number" step="1" min="1" value="1" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPocketFeed">Posuw (GFE)</label>
+                      <input id="s3dToolPocketFeed" class="input input-sm input-mono" type="number" step="100" min="100" value="2000" />
+                    </div>
+                    <div style="grid-column:span 2;">
+                      <label class="label" for="s3dToolPocketCut">Tryb frezowania (CUT)</label>
+                      <select id="s3dToolPocketCut" class="select input-sm">
+                        <option value="1">1 — Wybieranie kieszeni (spiralne)</option>
+                        <option value="0">0 — Kontur po obrysie (wycinanie)</option>
+                      </select>
                     </div>
                   </div>
 
@@ -691,6 +716,270 @@
             </div>
           </div>
         </section>
+
+        <!-- ==================== PAGE 7: RYSUNEK 2D -> 3D ==================== -->
+        <section id="page-drawing" class="page-view" aria-label="Rysunek 2D do 3D">
+          <div class="s3d-layout">
+            <!-- Left Column: Dropzone, Mode Toolbar, 2D + 3D Viewports, CMK Preview -->
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+              <div class="panel">
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+                  <div style="display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;">
+                    <div id="drwDropzone" class="dropzone" tabindex="0" style="flex:1;min-width:240px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      <div>
+                        <div style="font-weight:700;font-size:13.5px;">Wklej rysunek (<kbd>Ctrl+V</kbd>) lub upuść PNG / JPG / WebP</div>
+                        <div style="font-size:12px;color:var(--text-secondary);">Kliknij tutaj, aby wybrać plik z dysku albo wklej zrzut ekranu z PDF / katalogu</div>
+                      </div>
+                    </div>
+                    <input id="drwFileInput" type="file" accept="image/*" style="display:none;" />
+                    <button id="drwDemoBtn" class="btn btn-secondary" type="button" title="Załaduj przykładowy rysunek techniczny zamka Lehmann">Demo: Rysunek Zamka</button>
+                  </div>
+
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;">
+                    <div class="segmented" style="flex-wrap:wrap;">
+                      <button class="seg-btn active" type="button" data-drw-tool="calibrate">1. Skala (2 kliknięcia)</button>
+                      <button class="seg-btn" type="button" data-drw-tool="origin">2. Punkt (0,0)</button>
+                      <button class="seg-btn" type="button" data-drw-tool="add_drill">+ Wiercenie</button>
+                      <button class="seg-btn" type="button" data-drw-tool="add_pocket">+ Kieszeń / Wycięcie</button>
+                      <button class="seg-btn" type="button" data-drw-tool="trace">Obrys wielokąta</button>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button id="drwAutoDetectBtn" class="btn btn-sm btn-secondary" type="button" title="Rozpoznaj okręgi i prostokąty lokalnie bez internetu">Wykryj otwory (offline)</button>
+                      <button id="drwAiAnalyzeBtn" class="btn btn-sm btn-primary" type="button" title="Wyślij rysunek do Google Gemini AI, aby odczytać wymiary z opisów">Odczytaj przez AI (Gemini)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="s3d-viewports">
+                <div class="panel" style="min-width:0;">
+                  <div class="panel-header">
+                    <div>
+                      <div class="panel-title">Podkład 2D i otwory (mm)</div>
+                      <div id="drwCanvas2DHint" class="panel-subtitle" style="font-size:11.5px;">Kliknij dwa końce znanego wymiaru na rysunku, aby ustawić skalę</div>
+                    </div>
+                  </div>
+                  <div class="canvas-stage" style="height:360px;">
+                    <canvas id="drwCanvas2D" style="width:100%;height:100%;display:block;cursor:crosshair;"></canvas>
+                    <div class="canvas-hint" id="drwCanvas2DOverlay">Tryb: Skala • Wklej Ctrl+V</div>
+                  </div>
+                </div>
+
+                <div class="panel" style="min-width:0;">
+                  <div class="panel-header">
+                    <div>
+                      <div class="panel-title">Bryła 3D + frezy i nawierty</div>
+                      <div class="panel-subtitle" style="font-size:11.5px;">Przeciągnij myszką, aby obracać model 3D</div>
+                    </div>
+                  </div>
+                  <div class="canvas-stage" style="height:360px;">
+                    <canvas id="drwCanvas3D" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+                    <div class="canvas-hint">Obrót 3D: przeciągnij</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <div class="panel-title">Wygenerowane makro Corpus (.CMK) z [VARIJABLE]</div>
+                    <div class="panel-subtitle" style="font-size:12px;">Wszystkie otwory, kieszenie i numery narzędzi CNC gotowe do edycji w Corpus 2026</div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="drwSendToStudio3dBtn" class="btn btn-sm btn-primary" type="button">Przenieś do Studio 3D →</button>
+                    <button id="drwDownloadCmkBtn" class="btn btn-sm btn-secondary" type="button">Pobierz .CMK</button>
+                    <button id="drwDownloadE3dBtn" class="btn btn-sm btn-secondary" type="button">Pobierz .E3D</button>
+                    <button id="drwDownloadDaeBtn" class="btn btn-sm btn-secondary" type="button">Pobierz .DAE</button>
+                  </div>
+                </div>
+                <pre id="drwCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:180px;max-height:300px;overflow:auto;"></pre>
+              </div>
+            </div>
+
+            <!-- Right Column: AI Settings, Calibration/Body, Tool Config, Feature List -->
+            <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+              <details id="drwAiDetails" class="panel">
+                <summary class="panel-header" style="cursor:pointer;list-style:none;">
+                  <div>
+                    <div class="panel-title">Opcjonalne AI: Google Gemini (darmowy klucz)</div>
+                    <div class="panel-subtitle" style="font-size:11.5px;">Klucz zapisywany tylko lokalnie w Twojej przeglądarce</div>
+                  </div>
+                  <span class="tag tag-pocket">AI</span>
+                </summary>
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-subtle);">
+                  <div>
+                    <label class="label" for="drwGeminiKey">Klucz API Google AI Studio</label>
+                    <input id="drwGeminiKey" class="input input-sm input-mono" type="password" placeholder="AIza..." autocomplete="off" />
+                  </div>
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwGeminiModel">Model Gemini</label>
+                      <select id="drwGeminiModel" class="select input-sm">
+                        <option value="gemini-2.5-flash">gemini-2.5-flash (szybki, zalecany)</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro (dokładniejszy)</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;align-items:flex-end;gap:6px;">
+                      <button id="drwSaveKeyBtn" class="btn btn-sm btn-primary" type="button" style="flex:1;">Zapisz klucz</button>
+                      <button id="drwClearKeyBtn" class="btn btn-sm btn-secondary" type="button">Usuń</button>
+                    </div>
+                  </div>
+                  <div id="drwAiNotes" style="font-size:12px;color:var(--text-secondary);min-height:18px;">Bez klucza AI wszystkie funkcje offline (skala 2-klik, detekcja otworów, bryła 3D i eksport) działają w 100% lokalnie.</div>
+                </div>
+              </details>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Skala i Bryła 3D elementu</div>
+                </div>
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwCalMm">Znany wymiar kalibracji (mm)</label>
+                      <input id="drwCalMm" class="input input-sm input-mono" type="number" step="0.5" min="1" value="82.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwOpacity">Widoczność rysunku</label>
+                      <input id="drwOpacity" type="range" min="0.1" max="1" step="0.05" value="0.7" style="width:100%;margin-top:6px;" />
+                    </div>
+                  </div>
+                  <div id="drwScaleStatus" style="font-size:12px;color:var(--text-secondary);padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;">
+                    Skala: brak kalibracji — kliknij „Demo” albo dwa punkty znanego wymiaru.
+                  </div>
+
+                  <div class="grid-2" style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+                    <div>
+                      <label class="label" for="drwName">Nazwa elementu</label>
+                      <input id="drwName" class="input input-sm input-mono" type="text" value="OKUCIE_Z_RYSUNKU" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwMode">Tryb makra</label>
+                      <select id="drwMode" class="select input-sm">
+                        <option value="joint">Okucie stykowe (np. zamek / podpórka)</option>
+                        <option value="board">Makro na formatkę (płyta meblowa)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="label" for="drwHardwareCode">Kod okucia / modelu (.E3D)</label>
+                    <input id="drwHardwareCode" class="input input-sm input-mono" type="text" value="ZAMEK_Z_RYSUNKU" />
+                  </div>
+
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwShape">Kształt bryły 3D</label>
+                      <select id="drwShape" class="select input-sm">
+                        <option value="rect">Prostokąt (kostka)</option>
+                        <option value="rounded">Zaokrąglony prostokąt</option>
+                        <option value="circle">Walec / Krążek</option>
+                        <option value="polygon">Własny wielokąt (z obrysu)</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;align-items:flex-end;">
+                      <button id="drwClearPolyBtn" class="btn btn-sm btn-secondary" type="button" style="width:100%;">Wyczyść obrys</button>
+                    </div>
+                  </div>
+
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="drwW">Szerokość X (mm)</label>
+                      <input id="drwW" class="input input-sm input-mono" type="number" step="0.5" min="2" value="82.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwH">Wysokość Y (mm)</label>
+                      <input id="drwH" class="input input-sm input-mono" type="number" step="0.5" min="2" value="33" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwZ">Grubość / Z (mm)</label>
+                      <input id="drwZ" class="input input-sm input-mono" type="number" step="0.5" min="1" value="18" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwR">Promień naroży R (mm)</label>
+                      <input id="drwR" class="input input-sm input-mono" type="number" step="0.5" min="0" value="4" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Parametry nowego otworu i narzędzie CNC</div>
+                </div>
+                <div class="panel-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+                  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+                    <input id="drwToolThrough" type="checkbox" checked />
+                    <span>Przelot (grubość płyty + 0.5 mm)</span>
+                  </label>
+
+                  <div id="drwDrillBox" class="grid-3">
+                    <div>
+                      <label class="label" for="drwDia">Średnica Ø</label>
+                      <input id="drwDia" class="input input-sm input-mono" type="number" step="0.5" value="4" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwDrillDepth">Głęb. (mm)</label>
+                      <input id="drwDrillDepth" class="input input-sm input-mono" type="number" step="0.5" value="12" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwDrillTool">Narzędzie GP</label>
+                      <input id="drwDrillTool" class="input input-sm input-mono" type="number" step="1" min="0" value="0" />
+                    </div>
+                  </div>
+
+                  <div id="drwPocketBox" class="grid-2" style="display:none;">
+                    <div>
+                      <label class="label" for="drwPW">Szer. kieszeni (mm)</label>
+                      <input id="drwPW" class="input input-sm input-mono" type="number" step="0.5" value="79.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPH">Wys. kieszeni (mm)</label>
+                      <input id="drwPH" class="input input-sm input-mono" type="number" step="0.5" value="27.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPR">Promień R (mm)</label>
+                      <input id="drwPR" class="input input-sm input-mono" type="number" step="0.5" value="7" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPDepth">Głębokość (mm)</label>
+                      <input id="drwPDepth" class="input input-sm input-mono" type="number" step="0.5" value="18.5" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPocketTool">Frez (PMT)</label>
+                      <input id="drwPocketTool" class="input input-sm input-mono" type="number" step="1" min="1" value="1" />
+                    </div>
+                    <div>
+                      <label class="label" for="drwPocketFeed">Posuw (GFE)</label>
+                      <input id="drwPocketFeed" class="input input-sm input-mono" type="number" step="100" min="100" value="2000" />
+                    </div>
+                    <div style="grid-column:span 2;">
+                      <label class="label" for="drwPocketCut">Tryb frezowania (CUT)</label>
+                      <select id="drwPocketCut" class="select input-sm">
+                        <option value="1">1 — Wybieranie kieszeni</option>
+                        <option value="0">0 — Wycinanie po konturze</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="drwAddCenterBtn" class="btn btn-sm btn-secondary" type="button">+ Dodaj w (0,0)</button>
+                    <button id="drwMirrorXBtn" class="btn btn-sm btn-secondary" type="button">Odbij X</button>
+                    <button id="drwMirrorYBtn" class="btn btn-sm btn-secondary" type="button">Odbij Y</button>
+                    <button id="drwClearBtn" class="btn btn-sm btn-danger" type="button">Wyczyść</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Otwory i wycięcia (<span id="drwFeatureCount">0</span>)</div>
+                </div>
+                <div id="drwFeatureList" class="s3d-feature-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -701,6 +990,7 @@
   <script src="presets.js"></script>
   <script src="canvas-renderer.js"></script>
   <script src="studio3d.js"></script>
+  <script src="drawing2d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
