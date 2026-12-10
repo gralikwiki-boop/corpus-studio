@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corpus Studio — Warsztat Makr .CMK dla Corpus 2026</title>
+  <meta name="description" content="Aplikacja webowa do tworzenia, edycji i wizualizacji parametrycznych makr .CMK dla Corpus 2026: kieszenie POCKET, wiercenia DRILL, nuty PILA i formuły IF." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu główne">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <rect x="7" y="9" width="10" height="6" rx="2.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Corpus Studio</span>
+          <span class="brand-sub">Warsztat CNC • v1.2</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Praca z makrami</div>
+        <button id="nav-library" class="nav-item active" data-page="library">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Biblioteka Makr</span>
+          <span id="navCountLibrary" class="nav-badge">6</span>
+        </button>
+
+        <button id="nav-editor" class="nav-item" data-page="editor">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Edytor .CMK</span>
+        </button>
+
+        <button id="nav-builder" class="nav-item" data-page="builder">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Kreator od zera</span>
+        </button>
+
+        <button id="nav-studio3d" class="nav-item" data-page="studio3d">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Studio 3D → Makro</span>
+          <span class="nav-badge">3D</span>
+        </button>
+
+        <div class="nav-section-label">Katalog i Wiedza</div>
+        <button id="nav-hardware" class="nav-item" data-page="hardware">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Konfigurator Okuć</span>
+        </button>
+
+        <button id="nav-reference" class="nav-item" data-page="reference">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Ściągawka & Formuły</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-macro-pill">
+          <div class="active-macro-label">Aktywny plik</div>
+          <div id="sidebarActiveMacro" class="active-macro-name">ZAM_AUTO_SZYFROWY_LEHMANN.CMK</div>
+        </div>
+        <div class="sidebar-footer-row">
+          <button id="themeToggleBtn" class="btn btn-sm" style="flex:1;">Tryb ciemny</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="btn btn-icon mobile-menu-btn" aria-label="Otwórz menu">☰</button>
+          <div style="min-width:0;">
+            <h1 id="topbarTitle" class="page-title">Biblioteka Makr .CMK</h1>
+            <div id="topbarSubtitle" class="page-subtitle">Twoje makra zapisane lokalnie w przeglądarce</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="topQuickNewBtn" class="btn btn-sm">+ Nowe makro</button>
+          <button id="topQuickExportBtn" class="btn btn-primary btn-sm">Pobierz aktywne .CMK</button>
+        </div>
+      </header>
+
+      <main class="page-scroll">
+        <!-- ================================================================
+             PAGE 1: BIBLIOTEKA MAKR
+             ================================================================ -->
+        <section id="page-library" class="page-view active" aria-label="Biblioteka Makr">
+          <div id="libDropzone" class="dropzone" role="button" tabindex="0">
+            <div>
+              <div class="dropzone-title">Wrzuć tutaj swoje pliki .CMK z Corpusa (lub kliknij, aby wybrać)</div>
+              <div class="dropzone-sub">Obsługuje wiele plików naraz — automatycznie trafiają do Twojej lokalnej biblioteki</div>
+            </div>
+            <span class="btn btn-sm">Wybierz pliki .CMK</span>
+            <input id="libFileInput" type="file" accept=".cmk,.CMK,.txt" multiple hidden />
+          </div>
+
+          <div class="library-toolbar">
+            <div class="library-search-group">
+              <input id="libSearchInput" class="input" type="search" placeholder="Szukaj po nazwie, pliku lub opisie..." />
+            </div>
+            <div class="segmented" role="tablist" aria-label="Filtr kategorii">
+              <button class="seg-btn active" data-lib-cat="all">Wszystkie</button>
+              <button class="seg-btn" data-lib-cat="zamki">Zamki</button>
+              <button class="seg-btn" data-lib-cat="nawierty">Nawierty</button>
+              <button class="seg-btn" data-lib-cat="pila">Piła</button>
+              <button class="seg-btn" data-lib-cat="wlasne">Własne</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="libExportJsonBtn" class="btn btn-sm" title="Zapisz całą bibliotekę do pliku JSON">Kopia (.json)</button>
+              <button id="libImportJsonBtn" class="btn btn-sm" title="Wczytaj bibliotekę z pliku JSON">Wczytaj kopię</button>
+              <input id="libJsonInput" type="file" accept=".json" hidden />
+            </div>
+          </div>
+
+          <div id="libraryGrid" class="macro-grid"></div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 2: EDYTOR .CMK
+             ================================================================ -->
+        <section id="page-editor" class="page-view" aria-label="Edytor CMK">
+          <div class="editor-layout">
+            <!-- Left Controls Column -->
+            <div class="editor-left">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Formatka testowa (obj1)</h2>
+                </div>
+                <div class="panel-body">
+                  <div class="board-inputs">
+                    <div>
+                      <label class="label" for="edBoardW">visina X (mm)</label>
+                      <input id="edBoardW" class="input input-sm input-mono" type="number" value="396" />
+                    </div>
+                    <div>
+                      <label class="label" for="edBoardH">sirina Y (mm)</label>
+                      <input id="edBoardH" class="input input-sm input-mono" type="number" value="470" />
+                    </div>
+                    <div>
+                      <label class="label" for="edBoardT">debljina (mm)</label>
+                      <input id="edBoardT" class="input input-sm input-mono" type="number" value="18" />
+                    </div>
+                  </div>
+                  <div class="quick-chips">
+                    <button class="chip" data-board-preset="396,470,18">396×470</button>
+                    <button class="chip" data-board-preset="296,600,18">296×600</button>
+                    <button class="chip" data-board-preset="496,716,18">496×716</button>
+                    <button class="chip" data-board-preset="596,900,19">596×900 (19)</button>
+                    <button class="chip" data-board-preset="560,720,18">560×720 (bok)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Zmienne [VARIJABLE]</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="edVarList" class="var-list"></div>
+                </div>
+              </div>
+
+              <div id="edFormulasPanel" class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Obliczone na żywo z [FORMULE]</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="edFormulasList" class="formula-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Canvas + Diagnostics + Code Column -->
+            <div class="editor-right">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="segmented">
+                    <button class="seg-btn active" data-view-mode="2d">Rysunek 2D</button>
+                    <button class="seg-btn" data-view-mode="section">Przekrój</button>
+                    <button class="seg-btn" data-view-mode="3d">Widok 3D</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <input id="edFilenameInput" class="input input-sm input-mono" style="width:220px;" aria-label="Nazwa pliku .CMK" />
+                    <button id="edSaveLibBtn" class="btn btn-sm">Zapisz w Bibliotece</button>
+                    <button id="edDownloadCmkBtn" class="btn btn-primary btn-sm">Pobierz .CMK</button>
+                    <button id="edDownloadDxfBtn" class="btn btn-sm">Eksport .DXF</button>
+                  </div>
+                </div>
+                <div class="canvas-stage">
+                  <canvas id="editorCanvas"></canvas>
+                  <div id="edCanvasHint" class="canvas-hint">Rysunek 2D</div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Kontrola kolizji i lista obróbek CNC</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
+                  <div id="edDiagList" class="diag-strip"></div>
+                  <div style="overflow-x:auto;">
+                    <table class="ops-table">
+                      <thead>
+                        <tr>
+                          <th>Typ</th>
+                          <th>Nazwa</th>
+                          <th>Pozycja</th>
+                          <th>Wymiar</th>
+                          <th>Głębokość / Strona</th>
+                        </tr>
+                      </thead>
+                      <tbody id="edOpsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Kod źródłowy .CMK (synchronizowany na żywo)</h2>
+                </div>
+                <textarea id="edRawCode" class="code-editor" spellcheck="false" aria-label="Kod źródłowy makra CMK"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 3: KREATOR MAKR OD ZERA
+             ================================================================ -->
+        <section id="page-builder" class="page-view" aria-label="Kreator Makr">
+          <div class="builder-layout">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">1. Podstawowe dane makra</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="bldName">Nazwa w bibliotece</label>
+                      <input id="bldName" class="input input-sm" type="text" />
+                    </div>
+                    <div>
+                      <label class="label" for="bldFilename">Nazwa pliku .CMK</label>
+                      <input id="bldFilename" class="input input-sm input-mono" type="text" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="label" for="bldHardware">Opcjonalny Kod Corpus okucia ([POTROSNI1], np. ZAMEK_SZYFROWY_L)</label>
+                    <input id="bldHardware" class="input input-sm input-mono" type="text" placeholder="Zostaw puste, jeśli bez okucia na liście" />
+                  </div>
+                  <div class="grid-3">
+                    <div>
+                      <label class="label" for="bldBoardW">Podgląd X (mm)</label>
+                      <input id="bldBoardW" class="input input-sm input-mono" type="number" value="396" />
+                    </div>
+                    <div>
+                      <label class="label" for="bldBoardH">Podgląd Y (mm)</label>
+                      <input id="bldBoardH" class="input input-sm input-mono" type="number" value="470" />
+                    </div>
+                    <div>
+                      <label class="label" for="bldBoardT">Grubość (mm)</label>
+                      <input id="bldBoardT" class="input input-sm input-mono" type="number" value="18" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">2. Obróbki na formatce</h2>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button id="bldAddPocketBtn" class="btn btn-sm">+ Kieszeń</button>
+                    <button id="bldAddDrillBtn" class="btn btn-sm">+ Wiercenie</button>
+                    <button id="bldAddSawBtn" class="btn btn-sm">+ Piła / Nuta</button>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div id="builderOpsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Podgląd 2D na żywo</h2>
+                  <div style="display:flex;gap:6px;">
+                    <button id="bldSaveOpenBtn" class="btn btn-primary btn-sm">Zapisz i otwórz w Edytorze</button>
+                    <button id="bldDownloadBtn" class="btn btn-sm">Pobierz .CMK</button>
+                  </div>
+                </div>
+                <div class="canvas-stage" style="height:360px;">
+                  <canvas id="builderCanvas"></canvas>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Wygenerowany kod Corpus 2026 (.CMK)</h2>
+                </div>
+                <pre id="builderCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:220px;max-height:360px;overflow:auto;"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 4: KONFIGURATOR OKUĆ
+             ================================================================ -->
+        <section id="page-hardware" class="page-view" aria-label="Konfigurator Okuć">
+          <div class="panel" style="margin-bottom:16px;">
+            <div class="panel-header">
+              <h2 class="panel-title">Domyślne parametry generowanego makra</h2>
+            </div>
+            <div class="panel-body">
+              <div class="grid-3" style="grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));">
+                <div>
+                  <label class="label" for="hwFrontType">Domyślny typ frontu</label>
+                  <select id="hwFrontType" class="select input-sm">
+                    <option value="0">0 — Nakładany</option>
+                    <option value="1">1 — Bliźniaczy</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="hwEdge">Krawędź montażu</label>
+                  <select id="hwEdge" class="select input-sm">
+                    <option value="1">1 — Prawa krawędź</option>
+                    <option value="0">0 — Lewa krawędź</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="hwGapNak">Odsadzenie nakładany (mm)</label>
+                  <input id="hwGapNak" class="input input-sm input-mono" type="number" step="0.5" value="37" />
+                </div>
+                <div>
+                  <label class="label" for="hwGapBlizn">Odsadzenie bliźniaczy (mm)</label>
+                  <input id="hwGapBlizn" class="input input-sm input-mono" type="number" step="0.5" value="27" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="hardwareGrid" class="hardware-grid"></div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 5: ŚCIĄGAWKA & TESTER FORMUŁ
+             ================================================================ -->
+        <section id="page-reference" class="page-view" aria-label="Ściągawka Corpus">
+          <div class="ref-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Słownik składni Corpus 2026 (.CMK)</h2>
+              </div>
+              <div class="panel-body" style="padding:0;overflow-x:auto;">
+                <table class="ref-table">
+                  <thead>
+                    <tr>
+                      <th>Zapis</th>
+                      <th>Typ</th>
+                      <th>Jak to działa w Corpusie</th>
+                    </tr>
+                  </thead>
+                  <tbody id="refTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Tester Formuł Corpus (na żywo)</h2>
+              </div>
+              <div class="panel-body">
+                <label class="label" for="sbExpr">Wpisz dowolną formułę Corpus</label>
+                <input id="sbExpr" class="input input-mono" type="text" />
+
+                <div class="quick-chips">
+                  <button class="chip" data-sb-sample="obj1.sirina/2">Połowa wysokości</button>
+                  <button class="chip" data-sb-sample="IF(typ_frontu=0; obj1.visina-37-79.5/2; obj1.visina-27-79.5/2)">Lehmann 37/27</button>
+                  <button class="chip" data-sb-sample="obj1.debljina+0.5">Przelot +0.5</button>
+                  <button class="chip" data-sb-sample="IF(krawedz=0; 22.5; obj1.visina-22.5)">Zawias L/P</button>
+                </div>
+
+                <div class="grid-3" style="margin-top:14px;">
+                  <div>
+                    <label class="label" for="sbW">obj1.visina</label>
+                    <input id="sbW" class="input input-sm input-mono" type="number" value="396" />
+                  </div>
+                  <div>
+                    <label class="label" for="sbH">obj1.sirina</label>
+                    <input id="sbH" class="input input-sm input-mono" type="number" value="470" />
+                  </div>
+                  <div>
+                    <label class="label" for="sbT">obj1.debljina</label>
+                    <input id="sbT" class="input input-sm input-mono" type="number" value="18" />
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top:10px;">
+                  <div>
+                    <label class="label" for="sbFront">typ_frontu</label>
+                    <select id="sbFront" class="select input-sm">
+                      <option value="0">0 (nakładany)</option>
+                      <option value="1">1 (bliźniaczy)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="sbEdge">krawedz</label>
+                    <select id="sbEdge" class="select input-sm">
+                      <option value="0">0 (lewa)</option>
+                      <option value="1" selected>1 (prawa)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sandbox-result">
+                  <span style="font-size:12.5px;color:var(--text-secondary);">Wynik formuły</span>
+                  <span id="sbResult" class="sandbox-result-num">319.25 mm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 6: STUDIO 3D -> MAKRO
+             ================================================================ -->
+        <section id="page-studio3d" class="page-view" aria-label="Studio 3D do Makra">
+          <div id="s3dDropzone" class="dropzone" role="button" tabindex="0">
+            <div>
+              <div class="dropzone-title">Wrzuć dowolny model 3D okucia (.OBJ, .STL, .DAE) — lub wybierz demo poniżej</div>
+              <div class="dropzone-sub">Klikniesz miejsca wierceń i kieszeni prosto na obrysie 3D, a aplikacja wygeneruje gotowe .CMK ([GRUPA1]/[POCKET]/[JOINT]) oraz obrócone .DAE do Corpusa</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="s3dDemoLegBtn" class="btn btn-sm" type="button">Demo: Nóżka 60×60</button>
+              <button id="s3dDemoLockBtn" class="btn btn-sm" type="button">Demo: Zamek Lehmann</button>
+              <span class="btn btn-primary btn-sm">Wczytaj plik 3D</span>
+            </div>
+            <input id="s3dFileInput" type="file" accept=".obj,.stl,.dae,.OBJ,.STL,.DAE" hidden />
+          </div>
+
+          <div class="s3d-layout">
+            <!-- Left: Viewports + Generated Code -->
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="panel-title" id="s3dMeshTitle">Model: Nozka_Podstawa_60x60_DEMO</span>
+                    <span class="tag tag-neutral" id="s3dMeshDims">60.0 × 60.0 × 100.0 mm</span>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button id="s3dRotXBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi X">Obróć X 90°</button>
+                    <button id="s3dRotYBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi Y">Obróć Y 90°</button>
+                    <button id="s3dRotZBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi Z">Obróć Z 90°</button>
+                    <button id="s3dScale10Btn" class="btn btn-sm" title="Przelicz cm na mm (×10)">×10 (cm→mm)</button>
+                    <button id="s3dScale1000Btn" class="btn btn-sm" title="Przelicz m na mm (×1000)">×1000 (m→mm)</button>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="s3d-viewports">
+                    <div class="panel" style="overflow:hidden;">
+                      <div class="panel-header" style="padding:9px 12px;">
+                        <span class="panel-title">Rzut płaszczyzny styku (KLIKNIJ, ABY DODAĆ)</span>
+                        <select id="s3dSnapSelect" class="select input-sm" style="width:110px;" aria-label="Przyciąganie siatki">
+                          <option value="0.5">Siatka 0.5 mm</option>
+                          <option value="1" selected>Siatka 1 mm</option>
+                          <option value="2">Siatka 2 mm</option>
+                          <option value="5">Siatka 5 mm</option>
+                        </select>
+                      </div>
+                      <div class="canvas-stage" style="height:340px;">
+                        <canvas id="s3dCanvas2D" style="cursor:crosshair;"></canvas>
+                        <div class="canvas-hint">Kliknij na obrysie 3D, aby dodać obróbkę (0,0 = środek okucia)</div>
+                      </div>
+                    </div>
+
+                    <div class="panel" style="overflow:hidden;">
+                      <div class="panel-header" style="padding:9px 12px;">
+                        <span class="panel-title">Podgląd 3D + wiercenia w płycie</span>
+                      </div>
+                      <div class="canvas-stage" style="height:340px;">
+                        <canvas id="s3dCanvas3D" style="cursor:grab;"></canvas>
+                        <div class="canvas-hint">Przeciągnij myszką, aby obrócić model 3D</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Wygenerowane makro Corpus (.CMK)</h2>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="s3dSaveOpenBtn" class="btn btn-primary btn-sm">Zapisz i otwórz w Edytorze</button>
+                    <button id="s3dDownloadCmkBtn" class="btn btn-sm">Pobierz .CMK</button>
+                    <button id="s3dDownloadDaeBtn" class="btn btn-sm">Pobierz .DAE (Corpus 3D)</button>
+                    <button id="s3dDownloadDxfBtn" class="btn btn-sm">Pobierz .DXF</button>
+                  </div>
+                </div>
+                <pre id="s3dCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:210px;max-height:320px;overflow:auto;"></pre>
+              </div>
+            </div>
+
+            <!-- Right: Tool Settings & Placed Features -->
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">1. Tryb działania w Corpus 2026</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+                  <div>
+                    <label class="label" for="s3dMacroName">Nazwa elementu / makra</label>
+                    <input id="s3dMacroName" class="input input-sm" type="text" value="NOZKA_NIESTANDARDOWA" />
+                  </div>
+                  <div>
+                    <label class="label" for="s3dMode">Jak Corpus ma używać tego makra?</label>
+                    <select id="s3dMode" class="select input-sm">
+                      <option value="joint" selected>Okucie stykowe ([JOINT] J=1) — wierci w sąsiedniej płycie po dostawieniu (nóżka, kątownik, kółko)</option>
+                      <option value="board">Obróbka na płycie (J=0) — zamek / uchwyt / kratka (środek wysokości + odsadzenie od brzegu)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="s3dHardwareCode">Opcjonalny Kod Corpus okucia ([POTROSNI1])</label>
+                    <input id="s3dHardwareCode" class="input input-sm input-mono" type="text" placeholder="np. NOZKA_DREKO_100" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">2. Narzędzie klikania na rzucie 2D</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="segmented" style="width:100%;">
+                    <button id="s3dToolDrillBtn" class="seg-btn active" style="flex:1;" data-s3d-tool="DRILL">+ Wiercenie Ø ([GRUPA1])</button>
+                    <button id="s3dToolPocketBtn" class="seg-btn" style="flex:1;" data-s3d-tool="POCKET">+ Kieszeń ([POCKET])</button>
+                  </div>
+
+                  <div id="s3dDrillParams" class="grid-2">
+                    <div>
+                      <label class="label" for="s3dToolDia">Średnica Ø (mm)</label>
+                      <input id="s3dToolDia" class="input input-sm input-mono" type="number" step="0.5" value="5" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolDepth">Głębokość (mm)</label>
+                      <input id="s3dToolDepth" class="input input-sm input-mono" type="number" step="0.5" value="12" />
+                    </div>
+                  </div>
+
+                  <div id="s3dPocketParams" class="grid-2" style="display:none;">
+                    <div>
+                      <label class="label" for="s3dToolPW">Szer. kieszeni (mm)</label>
+                      <input id="s3dToolPW" class="input input-sm input-mono" type="number" step="0.5" value="16" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPH">Wys. kieszeni (mm)</label>
+                      <input id="s3dToolPH" class="input input-sm input-mono" type="number" step="0.5" value="16" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPR">Promień R (mm)</label>
+                      <input id="s3dToolPR" class="input input-sm input-mono" type="number" step="0.5" value="8" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPD">Głębokość (mm)</label>
+                      <input id="s3dToolPD" class="input input-sm input-mono" type="number" step="0.5" value="13" />
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="s3dAddCenterBtn" class="btn btn-sm">+ Dodaj w środku (0,0)</button>
+                    <button id="s3dMirrorXBtn" class="btn btn-sm" title="Odbij zaznaczony otwór symetrycznie względem osi Y">Odbij L/P</button>
+                    <button id="s3dMirrorYBtn" class="btn btn-sm" title="Odbij zaznaczony otwór symetrycznie względem osi X">Odbij Góra/Dół</button>
+                    <button id="s3dClearBtn" class="btn btn-sm btn-danger" style="margin-left:auto;">Wyczyść</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">3. Lista obróbek (<span id="s3dFeatureCount">0</span>)</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="s3dFeatureList" class="s3d-feature-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="cmk-engine.js"></script>
+  <script src="presets.js"></script>
+  <script src="canvas-renderer.js"></script>
+  <script src="studio3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

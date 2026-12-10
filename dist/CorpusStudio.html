@@ -1,0 +1,5494 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corpus Studio — Warsztat Makr .CMK dla Corpus 2026</title>
+  <meta name="description" content="Aplikacja webowa do tworzenia, edycji i wizualizacji parametrycznych makr .CMK dla Corpus 2026: kieszenie POCKET, wiercenia DRILL, nuty PILA i formuły IF." />
+  <style>
+/* ==========================================================================
+   Corpus Studio — Precision CAD/CAM Design System
+   Light-first industrial workstation aesthetic with optional dark mode
+   ========================================================================== */
+
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Light Theme (Warm Drafting Paper & Precision Slate) */
+  --bg-app: #f3f2ee;
+  --bg-sidebar: #eae8e2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f7f6f2;
+  --bg-elevated: #ffffff;
+  --bg-canvas: #faf9f6;
+
+  --border-subtle: #e2dfd7;
+  --border-strong: #cbc6ba;
+  --border-focus: #1d5fd6;
+
+  --text-primary: #17191e;
+  --text-secondary: #4c5260;
+  --text-muted: #767d8d;
+  --text-inverse: #ffffff;
+
+  --accent: #1d5fd6;
+  --accent-hover: #174eb4;
+  --accent-soft: #e9f0fd;
+  --accent-text: #15459e;
+
+  --cut: #b86614;
+  --cut-soft: #fdf3e7;
+  --cut-border: #e7c196;
+
+  --drill: #0f766e;
+  --drill-soft: #e6f6f4;
+
+  --saw: #a13a2d;
+  --saw-soft: #fceceb;
+
+  --ok: #1b7f4b;
+  --ok-soft: #e7f6ee;
+  --warn: #b4690e;
+  --warn-soft: #fef5e6;
+  --err: #c23030;
+  --err-soft: #fdecec;
+
+  --shadow-sm: 0 1px 2px rgba(20, 22, 28, 0.05);
+  --shadow-md: 0 4px 12px rgba(20, 22, 28, 0.07);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --sidebar-w: 248px;
+  --topbar-h: 58px;
+}
+
+[data-theme="dark"] {
+  --bg-app: #121418;
+  --bg-sidebar: #171a20;
+  --bg-surface: #1d2128;
+  --bg-subtle: #242933;
+  --bg-elevated: #262b36;
+  --bg-canvas: #15181e;
+
+  --border-subtle: #2b313d;
+  --border-strong: #3d4556;
+  --border-focus: #4d8eff;
+
+  --text-primary: #eceff4;
+  --text-secondary: #adb5c4;
+  --text-muted: #7d8698;
+  --text-inverse: #111318;
+
+  --accent: #4d8eff;
+  --accent-hover: #6aa1ff;
+  --accent-soft: rgba(77, 142, 255, 0.14);
+  --accent-text: #8bb5ff;
+
+  --cut: #e5943c;
+  --cut-soft: rgba(229, 148, 60, 0.14);
+  --cut-border: rgba(229, 148, 60, 0.35);
+
+  --drill: #2dd4bf;
+  --drill-soft: rgba(45, 212, 191, 0.14);
+
+  --saw: #f87171;
+  --saw-soft: rgba(248, 113, 113, 0.14);
+
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.13);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.13);
+  --err: #f87171;
+  --err-soft: rgba(248, 113, 113, 0.13);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.36);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ---------- App Shell ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  transition: transform 0.2s ease;
+}
+
+.brand {
+  height: var(--topbar-h);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.sidebar-nav {
+  padding: 14px 10px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-section-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 10px 10px 4px;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.nav-item:hover {
+  background: rgba(128, 128, 128, 0.1);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+.nav-item.active .nav-icon {
+  color: var(--accent);
+}
+
+.nav-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.sidebar-footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.active-macro-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.active-macro-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.active-macro-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.sidebar-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---------- Main Area ---------- */
+.main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  height: var(--topbar-h);
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobile-menu-btn {
+  display: none;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-subtitle {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.page-view {
+  display: none;
+  max-width: 1540px;
+  margin: 0 auto;
+}
+
+.page-view.active {
+  display: block;
+}
+
+/* ---------- Buttons & Inputs ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.btn:hover {
+  background: var(--bg-subtle);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-cut {
+  background: var(--cut);
+  border-color: var(--cut);
+  color: #ffffff;
+}
+
+.btn-cut:hover {
+  filter: brightness(0.93);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  color: var(--err);
+  border-color: var(--border-subtle);
+}
+
+.btn-danger:hover {
+  background: var(--err-soft);
+  border-color: var(--err);
+}
+
+.btn-sm {
+  height: 29px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.btn-icon {
+  width: 34px;
+  padding: 0;
+}
+
+.input, .select, .textarea {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.input-mono {
+  font-family: var(--font-mono);
+}
+
+.input-sm {
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
+.label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+/* ---------- Cards & Panels ---------- */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.panel-body {
+  padding: 16px;
+}
+
+/* ---------- Badges & Tags ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+}
+
+.tag-pocket { background: var(--cut-soft); color: var(--cut); border-color: var(--cut-border); }
+.tag-drill { background: var(--drill-soft); color: var(--drill); }
+.tag-saw { background: var(--saw-soft); color: var(--saw); }
+.tag-formula { background: var(--accent-soft); color: var(--accent-text); }
+.tag-neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-subtle); }
+
+/* ---------- Segmented Control ---------- */
+.segmented {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.seg-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   PAGE 1: BIBLIOTEKA MAKR
+   ========================================================================== */
+.library-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.library-search-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 560px;
+}
+
+.dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+  cursor: pointer;
+}
+
+.dropzone:hover, .dropzone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dropzone-title {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.dropzone-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+
+.macro-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.macro-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.macro-card.is-active {
+  border-color: var(--accent);
+}
+
+.macro-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.macro-card-title {
+  font-weight: 700;
+  font-size: 14px;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.macro-card-file {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.macro-card-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 0;
+  min-height: 36px;
+}
+
+.macro-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.macro-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: auto;
+}
+
+/* ==========================================================================
+   PAGE 2: EDYTOR .CMK
+   ========================================================================== */
+.editor-layout {
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.editor-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.editor-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.board-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.chip {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.var-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.var-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding-top: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 4px;
+}
+
+.var-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.var-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.var-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.var-code-name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.var-control-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.var-range {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.var-num-input {
+  width: 78px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formula-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.formula-expr {
+  color: var(--text-muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.formula-val {
+  font-weight: 700;
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.canvas-stage {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  background: var(--bg-canvas);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  overflow: hidden;
+}
+
+.canvas-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.canvas-hint {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 3px 8px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.code-editor {
+  width: 100%;
+  min-height: 230px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  resize: vertical;
+  tab-size: 2;
+}
+
+.code-editor:focus {
+  outline: none;
+}
+
+.diag-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diag-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.diag-ok { background: var(--ok-soft); color: var(--ok); }
+.diag-warn { background: var(--warn-soft); color: var(--warn); }
+.diag-err { background: var(--err-soft); color: var(--err); }
+
+.ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.ops-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ops-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.ops-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================================================
+   PAGE 3: KREATOR MAKR
+   ========================================================================== */
+.builder-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.builder-op-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.builder-op-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   PAGE 4: KONFIGURATOR OKUĆ
+   ========================================================================== */
+.hardware-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 14px;
+}
+
+.hw-spec-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 12px;
+}
+
+.hw-spec-key {
+  color: var(--text-muted);
+}
+
+.hw-spec-val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ==========================================================================
+   PAGE 5: ŚCIĄGAWKA & TESTER FORMUŁ
+   ========================================================================== */
+.ref-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ref-table th, .ref-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ref-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.code-inline {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.sandbox-result {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sandbox-result-num {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+/* ==========================================================================
+   PAGE 6: STUDIO 3D -> MAKRO
+   ========================================================================== */
+.s3d-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.s3d-viewports {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.s3d-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.s3d-feature-row {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.s3d-feature-row.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@media (max-width: 1180px) {
+  .s3d-layout, .s3d-viewports {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Toast Notification ---------- */
+.toast-container {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 999;
+}
+
+.toast {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  animation: toastIn 0.18s ease;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Responsive ---------- */
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .editor-layout, .builder-layout, .ref-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 15;
+  }
+  .page-subtitle {
+    display: none;
+  }
+  .page-scroll {
+    padding: 14px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu główne">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <rect x="7" y="9" width="10" height="6" rx="2.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Corpus Studio</span>
+          <span class="brand-sub">Warsztat CNC • v1.2</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Praca z makrami</div>
+        <button id="nav-library" class="nav-item active" data-page="library">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Biblioteka Makr</span>
+          <span id="navCountLibrary" class="nav-badge">6</span>
+        </button>
+
+        <button id="nav-editor" class="nav-item" data-page="editor">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Edytor .CMK</span>
+        </button>
+
+        <button id="nav-builder" class="nav-item" data-page="builder">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Kreator od zera</span>
+        </button>
+
+        <button id="nav-studio3d" class="nav-item" data-page="studio3d">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Studio 3D → Makro</span>
+          <span class="nav-badge">3D</span>
+        </button>
+
+        <div class="nav-section-label">Katalog i Wiedza</div>
+        <button id="nav-hardware" class="nav-item" data-page="hardware">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Konfigurator Okuć</span>
+        </button>
+
+        <button id="nav-reference" class="nav-item" data-page="reference">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Ściągawka & Formuły</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-macro-pill">
+          <div class="active-macro-label">Aktywny plik</div>
+          <div id="sidebarActiveMacro" class="active-macro-name">ZAM_AUTO_SZYFROWY_LEHMANN.CMK</div>
+        </div>
+        <div class="sidebar-footer-row">
+          <button id="themeToggleBtn" class="btn btn-sm" style="flex:1;">Tryb ciemny</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="btn btn-icon mobile-menu-btn" aria-label="Otwórz menu">☰</button>
+          <div style="min-width:0;">
+            <h1 id="topbarTitle" class="page-title">Biblioteka Makr .CMK</h1>
+            <div id="topbarSubtitle" class="page-subtitle">Twoje makra zapisane lokalnie w przeglądarce</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="topQuickNewBtn" class="btn btn-sm">+ Nowe makro</button>
+          <button id="topQuickExportBtn" class="btn btn-primary btn-sm">Pobierz aktywne .CMK</button>
+        </div>
+      </header>
+
+      <main class="page-scroll">
+        <!-- ================================================================
+             PAGE 1: BIBLIOTEKA MAKR
+             ================================================================ -->
+        <section id="page-library" class="page-view active" aria-label="Biblioteka Makr">
+          <div id="libDropzone" class="dropzone" role="button" tabindex="0">
+            <div>
+              <div class="dropzone-title">Wrzuć tutaj swoje pliki .CMK z Corpusa (lub kliknij, aby wybrać)</div>
+              <div class="dropzone-sub">Obsługuje wiele plików naraz — automatycznie trafiają do Twojej lokalnej biblioteki</div>
+            </div>
+            <span class="btn btn-sm">Wybierz pliki .CMK</span>
+            <input id="libFileInput" type="file" accept=".cmk,.CMK,.txt" multiple hidden />
+          </div>
+
+          <div class="library-toolbar">
+            <div class="library-search-group">
+              <input id="libSearchInput" class="input" type="search" placeholder="Szukaj po nazwie, pliku lub opisie..." />
+            </div>
+            <div class="segmented" role="tablist" aria-label="Filtr kategorii">
+              <button class="seg-btn active" data-lib-cat="all">Wszystkie</button>
+              <button class="seg-btn" data-lib-cat="zamki">Zamki</button>
+              <button class="seg-btn" data-lib-cat="nawierty">Nawierty</button>
+              <button class="seg-btn" data-lib-cat="pila">Piła</button>
+              <button class="seg-btn" data-lib-cat="wlasne">Własne</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="libExportJsonBtn" class="btn btn-sm" title="Zapisz całą bibliotekę do pliku JSON">Kopia (.json)</button>
+              <button id="libImportJsonBtn" class="btn btn-sm" title="Wczytaj bibliotekę z pliku JSON">Wczytaj kopię</button>
+              <input id="libJsonInput" type="file" accept=".json" hidden />
+            </div>
+          </div>
+
+          <div id="libraryGrid" class="macro-grid"></div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 2: EDYTOR .CMK
+             ================================================================ -->
+        <section id="page-editor" class="page-view" aria-label="Edytor CMK">
+          <div class="editor-layout">
+            <!-- Left Controls Column -->
+            <div class="editor-left">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Formatka testowa (obj1)</h2>
+                </div>
+                <div class="panel-body">
+                  <div class="board-inputs">
+                    <div>
+                      <label class="label" for="edBoardW">visina X (mm)</label>
+                      <input id="edBoardW" class="input input-sm input-mono" type="number" value="396" />
+                    </div>
+                    <div>
+                      <label class="label" for="edBoardH">sirina Y (mm)</label>
+                      <input id="edBoardH" class="input input-sm input-mono" type="number" value="470" />
+                    </div>
+                    <div>
+                      <label class="label" for="edBoardT">debljina (mm)</label>
+                      <input id="edBoardT" class="input input-sm input-mono" type="number" value="18" />
+                    </div>
+                  </div>
+                  <div class="quick-chips">
+                    <button class="chip" data-board-preset="396,470,18">396×470</button>
+                    <button class="chip" data-board-preset="296,600,18">296×600</button>
+                    <button class="chip" data-board-preset="496,716,18">496×716</button>
+                    <button class="chip" data-board-preset="596,900,19">596×900 (19)</button>
+                    <button class="chip" data-board-preset="560,720,18">560×720 (bok)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Zmienne [VARIJABLE]</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="edVarList" class="var-list"></div>
+                </div>
+              </div>
+
+              <div id="edFormulasPanel" class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Obliczone na żywo z [FORMULE]</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="edFormulasList" class="formula-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Canvas + Diagnostics + Code Column -->
+            <div class="editor-right">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="segmented">
+                    <button class="seg-btn active" data-view-mode="2d">Rysunek 2D</button>
+                    <button class="seg-btn" data-view-mode="section">Przekrój</button>
+                    <button class="seg-btn" data-view-mode="3d">Widok 3D</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <input id="edFilenameInput" class="input input-sm input-mono" style="width:220px;" aria-label="Nazwa pliku .CMK" />
+                    <button id="edSaveLibBtn" class="btn btn-sm">Zapisz w Bibliotece</button>
+                    <button id="edDownloadCmkBtn" class="btn btn-primary btn-sm">Pobierz .CMK</button>
+                    <button id="edDownloadDxfBtn" class="btn btn-sm">Eksport .DXF</button>
+                  </div>
+                </div>
+                <div class="canvas-stage">
+                  <canvas id="editorCanvas"></canvas>
+                  <div id="edCanvasHint" class="canvas-hint">Rysunek 2D</div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Kontrola kolizji i lista obróbek CNC</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
+                  <div id="edDiagList" class="diag-strip"></div>
+                  <div style="overflow-x:auto;">
+                    <table class="ops-table">
+                      <thead>
+                        <tr>
+                          <th>Typ</th>
+                          <th>Nazwa</th>
+                          <th>Pozycja</th>
+                          <th>Wymiar</th>
+                          <th>Głębokość / Strona</th>
+                        </tr>
+                      </thead>
+                      <tbody id="edOpsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Kod źródłowy .CMK (synchronizowany na żywo)</h2>
+                </div>
+                <textarea id="edRawCode" class="code-editor" spellcheck="false" aria-label="Kod źródłowy makra CMK"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 3: KREATOR MAKR OD ZERA
+             ================================================================ -->
+        <section id="page-builder" class="page-view" aria-label="Kreator Makr">
+          <div class="builder-layout">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">1. Podstawowe dane makra</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="grid-2">
+                    <div>
+                      <label class="label" for="bldName">Nazwa w bibliotece</label>
+                      <input id="bldName" class="input input-sm" type="text" />
+                    </div>
+                    <div>
+                      <label class="label" for="bldFilename">Nazwa pliku .CMK</label>
+                      <input id="bldFilename" class="input input-sm input-mono" type="text" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="label" for="bldHardware">Opcjonalny Kod Corpus okucia ([POTROSNI1], np. ZAMEK_SZYFROWY_L)</label>
+                    <input id="bldHardware" class="input input-sm input-mono" type="text" placeholder="Zostaw puste, jeśli bez okucia na liście" />
+                  </div>
+                  <div class="grid-3">
+                    <div>
+                      <label class="label" for="bldBoardW">Podgląd X (mm)</label>
+                      <input id="bldBoardW" class="input input-sm input-mono" type="number" value="396" />
+                    </div>
+                    <div>
+                      <label class="label" for="bldBoardH">Podgląd Y (mm)</label>
+                      <input id="bldBoardH" class="input input-sm input-mono" type="number" value="470" />
+                    </div>
+                    <div>
+                      <label class="label" for="bldBoardT">Grubość (mm)</label>
+                      <input id="bldBoardT" class="input input-sm input-mono" type="number" value="18" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">2. Obróbki na formatce</h2>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button id="bldAddPocketBtn" class="btn btn-sm">+ Kieszeń</button>
+                    <button id="bldAddDrillBtn" class="btn btn-sm">+ Wiercenie</button>
+                    <button id="bldAddSawBtn" class="btn btn-sm">+ Piła / Nuta</button>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div id="builderOpsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Podgląd 2D na żywo</h2>
+                  <div style="display:flex;gap:6px;">
+                    <button id="bldSaveOpenBtn" class="btn btn-primary btn-sm">Zapisz i otwórz w Edytorze</button>
+                    <button id="bldDownloadBtn" class="btn btn-sm">Pobierz .CMK</button>
+                  </div>
+                </div>
+                <div class="canvas-stage" style="height:360px;">
+                  <canvas id="builderCanvas"></canvas>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Wygenerowany kod Corpus 2026 (.CMK)</h2>
+                </div>
+                <pre id="builderCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:220px;max-height:360px;overflow:auto;"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 4: KONFIGURATOR OKUĆ
+             ================================================================ -->
+        <section id="page-hardware" class="page-view" aria-label="Konfigurator Okuć">
+          <div class="panel" style="margin-bottom:16px;">
+            <div class="panel-header">
+              <h2 class="panel-title">Domyślne parametry generowanego makra</h2>
+            </div>
+            <div class="panel-body">
+              <div class="grid-3" style="grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));">
+                <div>
+                  <label class="label" for="hwFrontType">Domyślny typ frontu</label>
+                  <select id="hwFrontType" class="select input-sm">
+                    <option value="0">0 — Nakładany</option>
+                    <option value="1">1 — Bliźniaczy</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="hwEdge">Krawędź montażu</label>
+                  <select id="hwEdge" class="select input-sm">
+                    <option value="1">1 — Prawa krawędź</option>
+                    <option value="0">0 — Lewa krawędź</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="hwGapNak">Odsadzenie nakładany (mm)</label>
+                  <input id="hwGapNak" class="input input-sm input-mono" type="number" step="0.5" value="37" />
+                </div>
+                <div>
+                  <label class="label" for="hwGapBlizn">Odsadzenie bliźniaczy (mm)</label>
+                  <input id="hwGapBlizn" class="input input-sm input-mono" type="number" step="0.5" value="27" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="hardwareGrid" class="hardware-grid"></div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 5: ŚCIĄGAWKA & TESTER FORMUŁ
+             ================================================================ -->
+        <section id="page-reference" class="page-view" aria-label="Ściągawka Corpus">
+          <div class="ref-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Słownik składni Corpus 2026 (.CMK)</h2>
+              </div>
+              <div class="panel-body" style="padding:0;overflow-x:auto;">
+                <table class="ref-table">
+                  <thead>
+                    <tr>
+                      <th>Zapis</th>
+                      <th>Typ</th>
+                      <th>Jak to działa w Corpusie</th>
+                    </tr>
+                  </thead>
+                  <tbody id="refTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Tester Formuł Corpus (na żywo)</h2>
+              </div>
+              <div class="panel-body">
+                <label class="label" for="sbExpr">Wpisz dowolną formułę Corpus</label>
+                <input id="sbExpr" class="input input-mono" type="text" />
+
+                <div class="quick-chips">
+                  <button class="chip" data-sb-sample="obj1.sirina/2">Połowa wysokości</button>
+                  <button class="chip" data-sb-sample="IF(typ_frontu=0; obj1.visina-37-79.5/2; obj1.visina-27-79.5/2)">Lehmann 37/27</button>
+                  <button class="chip" data-sb-sample="obj1.debljina+0.5">Przelot +0.5</button>
+                  <button class="chip" data-sb-sample="IF(krawedz=0; 22.5; obj1.visina-22.5)">Zawias L/P</button>
+                </div>
+
+                <div class="grid-3" style="margin-top:14px;">
+                  <div>
+                    <label class="label" for="sbW">obj1.visina</label>
+                    <input id="sbW" class="input input-sm input-mono" type="number" value="396" />
+                  </div>
+                  <div>
+                    <label class="label" for="sbH">obj1.sirina</label>
+                    <input id="sbH" class="input input-sm input-mono" type="number" value="470" />
+                  </div>
+                  <div>
+                    <label class="label" for="sbT">obj1.debljina</label>
+                    <input id="sbT" class="input input-sm input-mono" type="number" value="18" />
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top:10px;">
+                  <div>
+                    <label class="label" for="sbFront">typ_frontu</label>
+                    <select id="sbFront" class="select input-sm">
+                      <option value="0">0 (nakładany)</option>
+                      <option value="1">1 (bliźniaczy)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="sbEdge">krawedz</label>
+                    <select id="sbEdge" class="select input-sm">
+                      <option value="0">0 (lewa)</option>
+                      <option value="1" selected>1 (prawa)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sandbox-result">
+                  <span style="font-size:12.5px;color:var(--text-secondary);">Wynik formuły</span>
+                  <span id="sbResult" class="sandbox-result-num">319.25 mm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 6: STUDIO 3D -> MAKRO
+             ================================================================ -->
+        <section id="page-studio3d" class="page-view" aria-label="Studio 3D do Makra">
+          <div id="s3dDropzone" class="dropzone" role="button" tabindex="0">
+            <div>
+              <div class="dropzone-title">Wrzuć dowolny model 3D okucia (.OBJ, .STL, .DAE) — lub wybierz demo poniżej</div>
+              <div class="dropzone-sub">Klikniesz miejsca wierceń i kieszeni prosto na obrysie 3D, a aplikacja wygeneruje gotowe .CMK ([GRUPA1]/[POCKET]/[JOINT]) oraz obrócone .DAE do Corpusa</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="s3dDemoLegBtn" class="btn btn-sm" type="button">Demo: Nóżka 60×60</button>
+              <button id="s3dDemoLockBtn" class="btn btn-sm" type="button">Demo: Zamek Lehmann</button>
+              <span class="btn btn-primary btn-sm">Wczytaj plik 3D</span>
+            </div>
+            <input id="s3dFileInput" type="file" accept=".obj,.stl,.dae,.OBJ,.STL,.DAE" hidden />
+          </div>
+
+          <div class="s3d-layout">
+            <!-- Left: Viewports + Generated Code -->
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="panel-title" id="s3dMeshTitle">Model: Nozka_Podstawa_60x60_DEMO</span>
+                    <span class="tag tag-neutral" id="s3dMeshDims">60.0 × 60.0 × 100.0 mm</span>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button id="s3dRotXBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi X">Obróć X 90°</button>
+                    <button id="s3dRotYBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi Y">Obróć Y 90°</button>
+                    <button id="s3dRotZBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi Z">Obróć Z 90°</button>
+                    <button id="s3dScale10Btn" class="btn btn-sm" title="Przelicz cm na mm (×10)">×10 (cm→mm)</button>
+                    <button id="s3dScale1000Btn" class="btn btn-sm" title="Przelicz m na mm (×1000)">×1000 (m→mm)</button>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="s3d-viewports">
+                    <div class="panel" style="overflow:hidden;">
+                      <div class="panel-header" style="padding:9px 12px;">
+                        <span class="panel-title">Rzut płaszczyzny styku (KLIKNIJ, ABY DODAĆ)</span>
+                        <select id="s3dSnapSelect" class="select input-sm" style="width:110px;" aria-label="Przyciąganie siatki">
+                          <option value="0.5">Siatka 0.5 mm</option>
+                          <option value="1" selected>Siatka 1 mm</option>
+                          <option value="2">Siatka 2 mm</option>
+                          <option value="5">Siatka 5 mm</option>
+                        </select>
+                      </div>
+                      <div class="canvas-stage" style="height:340px;">
+                        <canvas id="s3dCanvas2D" style="cursor:crosshair;"></canvas>
+                        <div class="canvas-hint">Kliknij na obrysie 3D, aby dodać obróbkę (0,0 = środek okucia)</div>
+                      </div>
+                    </div>
+
+                    <div class="panel" style="overflow:hidden;">
+                      <div class="panel-header" style="padding:9px 12px;">
+                        <span class="panel-title">Podgląd 3D + wiercenia w płycie</span>
+                      </div>
+                      <div class="canvas-stage" style="height:340px;">
+                        <canvas id="s3dCanvas3D" style="cursor:grab;"></canvas>
+                        <div class="canvas-hint">Przeciągnij myszką, aby obrócić model 3D</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Wygenerowane makro Corpus (.CMK)</h2>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="s3dSaveOpenBtn" class="btn btn-primary btn-sm">Zapisz i otwórz w Edytorze</button>
+                    <button id="s3dDownloadCmkBtn" class="btn btn-sm">Pobierz .CMK</button>
+                    <button id="s3dDownloadDaeBtn" class="btn btn-sm">Pobierz .DAE (Corpus 3D)</button>
+                    <button id="s3dDownloadDxfBtn" class="btn btn-sm">Pobierz .DXF</button>
+                  </div>
+                </div>
+                <pre id="s3dCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:210px;max-height:320px;overflow:auto;"></pre>
+              </div>
+            </div>
+
+            <!-- Right: Tool Settings & Placed Features -->
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">1. Tryb działania w Corpus 2026</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+                  <div>
+                    <label class="label" for="s3dMacroName">Nazwa elementu / makra</label>
+                    <input id="s3dMacroName" class="input input-sm" type="text" value="NOZKA_NIESTANDARDOWA" />
+                  </div>
+                  <div>
+                    <label class="label" for="s3dMode">Jak Corpus ma używać tego makra?</label>
+                    <select id="s3dMode" class="select input-sm">
+                      <option value="joint" selected>Okucie stykowe ([JOINT] J=1) — wierci w sąsiedniej płycie po dostawieniu (nóżka, kątownik, kółko)</option>
+                      <option value="board">Obróbka na płycie (J=0) — zamek / uchwyt / kratka (środek wysokości + odsadzenie od brzegu)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="s3dHardwareCode">Opcjonalny Kod Corpus okucia ([POTROSNI1])</label>
+                    <input id="s3dHardwareCode" class="input input-sm input-mono" type="text" placeholder="np. NOZKA_DREKO_100" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">2. Narzędzie klikania na rzucie 2D</h2>
+                </div>
+                <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="segmented" style="width:100%;">
+                    <button id="s3dToolDrillBtn" class="seg-btn active" style="flex:1;" data-s3d-tool="DRILL">+ Wiercenie Ø ([GRUPA1])</button>
+                    <button id="s3dToolPocketBtn" class="seg-btn" style="flex:1;" data-s3d-tool="POCKET">+ Kieszeń ([POCKET])</button>
+                  </div>
+
+                  <div id="s3dDrillParams" class="grid-2">
+                    <div>
+                      <label class="label" for="s3dToolDia">Średnica Ø (mm)</label>
+                      <input id="s3dToolDia" class="input input-sm input-mono" type="number" step="0.5" value="5" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolDepth">Głębokość (mm)</label>
+                      <input id="s3dToolDepth" class="input input-sm input-mono" type="number" step="0.5" value="12" />
+                    </div>
+                  </div>
+
+                  <div id="s3dPocketParams" class="grid-2" style="display:none;">
+                    <div>
+                      <label class="label" for="s3dToolPW">Szer. kieszeni (mm)</label>
+                      <input id="s3dToolPW" class="input input-sm input-mono" type="number" step="0.5" value="16" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPH">Wys. kieszeni (mm)</label>
+                      <input id="s3dToolPH" class="input input-sm input-mono" type="number" step="0.5" value="16" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPR">Promień R (mm)</label>
+                      <input id="s3dToolPR" class="input input-sm input-mono" type="number" step="0.5" value="8" />
+                    </div>
+                    <div>
+                      <label class="label" for="s3dToolPD">Głębokość (mm)</label>
+                      <input id="s3dToolPD" class="input input-sm input-mono" type="number" step="0.5" value="13" />
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button id="s3dAddCenterBtn" class="btn btn-sm">+ Dodaj w środku (0,0)</button>
+                    <button id="s3dMirrorXBtn" class="btn btn-sm" title="Odbij zaznaczony otwór symetrycznie względem osi Y">Odbij L/P</button>
+                    <button id="s3dMirrorYBtn" class="btn btn-sm" title="Odbij zaznaczony otwór symetrycznie względem osi X">Odbij Góra/Dół</button>
+                    <button id="s3dClearBtn" class="btn btn-sm btn-danger" style="margin-left:auto;">Wyczyść</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">3. Lista obróbek (<span id="s3dFeatureCount">0</span>)</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="s3dFeatureList" class="s3d-feature-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+// === cmk-engine.js ===
+/* ==========================================================================
+   Corpus 2026 .CMK Engine
+   Parses [VARIJABLE], [FORMULE], [JOINT], [POCKET*], [GRUPA*], [RASTER*],
+   [DRILL*], [PILA*], [POTROSNI*]
+   Evaluates Corpus IF(cond; true; false), ROUND, ABS, MIN, MAX, obj1.*, pmaxx/y
+   Exports CRLF .CMK and R12 .DXF
+   ========================================================================== */
+
+const CmkEngine = (() => {
+  function splitTopLevel(str, delim = ";") {
+    const parts = [];
+    let depth = 0;
+    let cur = "";
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === "(") depth++;
+      else if (ch === ")") depth--;
+      if (ch === delim && depth === 0) {
+        parts.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim() !== "" || parts.length > 0) parts.push(cur.trim());
+    return parts;
+  }
+
+  function evalCondition(condStr, env) {
+    const ops = ["<=", ">=", "<>", "!=", "=", "<", ">"];
+    for (const op of ops) {
+      let depth = 0;
+      for (let i = 0; i <= condStr.length - op.length; i++) {
+        const ch = condStr[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        if (depth === 0 && condStr.slice(i, i + op.length) === op) {
+          const left = evalExpr(condStr.slice(0, i), env);
+          const right = evalExpr(condStr.slice(i + op.length), env);
+          switch (op) {
+            case "<=": return left <= right + 1e-9;
+            case ">=": return left >= right - 1e-9;
+            case "<>":
+            case "!=": return Math.abs(left - right) > 1e-9;
+            case "=":  return Math.abs(left - right) <= 1e-9;
+            case "<":  return left < right - 1e-9;
+            case ">":  return left > right + 1e-9;
+          }
+        }
+      }
+    }
+    return evalExpr(condStr, env) !== 0;
+  }
+
+  function resolveFunctions(expr, env) {
+    let s = expr;
+    const fnRe = /\b(IF|ROUND|ABS|MIN|MAX|FLOOR|CEIL)\s*\(/i;
+    let guard = 0;
+    while (guard++ < 48) {
+      const m = fnRe.exec(s);
+      if (!m) break;
+      const fnName = m[1].toUpperCase();
+      const openIdx = m.index + m[0].length - 1;
+      let depth = 0;
+      let closeIdx = -1;
+      for (let i = openIdx; i < s.length; i++) {
+        if (s[i] === "(") depth++;
+        else if (s[i] === ")") {
+          depth--;
+          if (depth === 0) {
+            closeIdx = i;
+            break;
+          }
+        }
+      }
+      if (closeIdx === -1) break;
+      const inner = s.slice(openIdx + 1, closeIdx);
+      const args = splitTopLevel(inner, ";");
+      let result = 0;
+      if (fnName === "IF" && args.length >= 3) {
+        result = evalCondition(args[0], env) ? evalExpr(args[1], env) : evalExpr(args[2], env);
+      } else if (fnName === "ROUND" && args.length >= 1) {
+        result = Math.round(evalExpr(args[0], env));
+      } else if (fnName === "ABS" && args.length >= 1) {
+        result = Math.abs(evalExpr(args[0], env));
+      } else if (fnName === "FLOOR" && args.length >= 1) {
+        result = Math.floor(evalExpr(args[0], env));
+      } else if (fnName === "CEIL" && args.length >= 1) {
+        result = Math.ceil(evalExpr(args[0], env));
+      } else if (fnName === "MIN" && args.length >= 2) {
+        result = Math.min(...args.map(a => evalExpr(a, env)));
+      } else if (fnName === "MAX" && args.length >= 2) {
+        result = Math.max(...args.map(a => evalExpr(a, env)));
+      }
+      s = s.slice(0, m.index) + "(" + String(result) + ")" + s.slice(closeIdx + 1);
+    }
+    return s;
+  }
+
+  function evalExpr(raw, env) {
+    if (raw === undefined || raw === null) return 0;
+    const str = String(raw).trim();
+    if (str === "") return 0;
+    if (!isNaN(Number(str.replace(",", "."))) && /^[+-]?\d+([.,]\d+)?$/.test(str)) {
+      return parseFloat(str.replace(",", "."));
+    }
+
+    let s = resolveFunctions(str, env);
+
+    const keys = Object.keys(env).sort((a, b) => b.length - a.length);
+    for (const k of keys) {
+      const esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`(?<![A-Za-z0-9_.])${esc}(?![A-Za-z0-9_.])`, "gi");
+      s = s.replace(re, `(${Number(env[k]) || 0})`);
+    }
+
+    s = s.replace(/,/g, ".").replace(/\s+/g, "");
+    if (!/^[0-9eE.+\-*/()]+$/.test(s)) return 0;
+
+    let pos = 0;
+    function parseAdd() {
+      let val = parseMul();
+      while (pos < s.length && (s[pos] === "+" || s[pos] === "-")) {
+        const op = s[pos++];
+        const r = parseMul();
+        val = op === "+" ? val + r : val - r;
+      }
+      return val;
+    }
+    function parseMul() {
+      let val = parseUnary();
+      while (pos < s.length && (s[pos] === "*" || s[pos] === "/")) {
+        const op = s[pos++];
+        const r = parseUnary();
+        val = op === "*" ? val * r : (Math.abs(r) < 1e-12 ? 0 : val / r);
+      }
+      return val;
+    }
+    function parseUnary() {
+      if (s[pos] === "+") { pos++; return parseUnary(); }
+      if (s[pos] === "-") { pos++; return -parseUnary(); }
+      if (s[pos] === "(") {
+        pos++;
+        const v = parseAdd();
+        if (s[pos] === ")") pos++;
+        return v;
+      }
+      const start = pos;
+      while (pos < s.length && /[0-9.]/.test(s[pos])) pos++;
+      if (pos === start) return 0;
+      const num = parseFloat(s.slice(start, pos));
+      return isNaN(num) ? 0 : num;
+    }
+
+    const out = parseAdd();
+    return Number.isFinite(out) ? Math.round(out * 10000) / 10000 : 0;
+  }
+
+  function parseCmk(text) {
+    const normalized = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const lines = normalized.split("\n");
+    const vars = [];
+    const formulas = [];
+    const sections = [];
+
+    let currentSection = null;
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      const secMatch = trimmed.match(/^\[([^\]]+)\]$/);
+      if (secMatch) {
+        currentSection = { name: secMatch[1].trim(), entries: {}, lineIdx: idx };
+        sections.push(currentSection);
+        return;
+      }
+      if (!currentSection || trimmed === "" || trimmed.startsWith(";") || trimmed.startsWith("//") || trimmed.startsWith("#")) {
+        return;
+      }
+      const eqIdx = line.indexOf("=");
+      if (eqIdx === -1) return;
+      const rawKey = line.slice(0, eqIdx).trim();
+      const rawVal = line.slice(eqIdx + 1).trim();
+      const secUpper = currentSection.name.toUpperCase();
+
+      if (secUpper === "VARIJABLE") {
+        if (rawKey.startsWith("_@")) {
+          vars.push({
+            lineIdx: idx,
+            isHeader: true,
+            label: rawKey.slice(2).replace(/^=+|=+$/g, "").trim(),
+          });
+        } else {
+          const cleanName = rawKey.startsWith("_") ? rawKey.slice(1) : rawKey;
+          vars.push({
+            lineIdx: idx,
+            isHeader: false,
+            rawKey,
+            name: cleanName,
+            value: rawVal,
+          });
+        }
+      } else if (secUpper === "FORMULE") {
+        formulas.push({ lineIdx: idx, name: rawKey, expr: rawVal });
+      } else {
+        currentSection.entries[rawKey.toUpperCase()] = rawVal;
+      }
+    });
+
+    return { lines, vars, formulas, sections };
+  }
+
+  function serializeCmk(doc) {
+    const out = [...doc.lines];
+    for (const v of doc.vars) {
+      if (!v.isHeader && v.lineIdx >= 0 && v.lineIdx < out.length) {
+        out[v.lineIdx] = `${v.rawKey}=${v.value}`;
+      }
+    }
+    return out.join("\r\n");
+  }
+
+  function buildEnv(doc, board) {
+    const bw = Number(board.w) || 396;
+    const bh = Number(board.h) || 470;
+    const bt = Number(board.t) || 18;
+    const env = {
+      "obj1.visina": bw,
+      "obj1.sirina": bh,
+      "obj1.debljina": bt,
+      "obj1.v": bw,
+      "obj1.s": bh,
+      "obj1.d": bt,
+      "obj1.autost": 0,
+      "obj2.visina": bw,
+      "obj2.sirina": bh,
+      "obj2.debljina": bt,
+      "obj2.autost": 1,
+      "pminx": 0,
+      "pminy": 0,
+      "pmaxx": bw,
+      "pmaxy": bh,
+      "DX": bw,
+      "DY": bh,
+      "DZ": bt,
+    };
+    for (const v of doc.vars) {
+      if (!v.isHeader) {
+        const num = parseFloat(String(v.value).replace(",", "."));
+        env[v.name] = isNaN(num) ? 0 : num;
+      }
+    }
+    const evaluatedFormulas = [];
+    for (const f of doc.formulas) {
+      const val = evalExpr(f.expr, env);
+      env[f.name] = val;
+      evaluatedFormulas.push({ name: f.name, expr: f.expr, val });
+    }
+    return { env, evaluatedFormulas };
+  }
+
+  function extractOperations(doc, board) {
+    const { env, evaluatedFormulas } = buildEnv(doc, board);
+    const ops = [];
+    const hardware = [];
+    const hasJoint = doc.sections.some(s => s.name.toUpperCase() === "JOINT");
+
+    for (const sec of doc.sections) {
+      const up = sec.name.toUpperCase();
+      const e = sec.entries;
+
+      if (up.startsWith("POCKET")) {
+        const gb = e.GB !== undefined ? evalExpr(e.GB, env) : 1;
+        if (gb <= 0) continue;
+        ops.push({
+          type: "POCKET",
+          section: sec.name,
+          target: Math.round(evalExpr(e.J || "0", env)),
+          name: e.GN || sec.name,
+          x: evalExpr(e.GX, env),
+          y: evalExpr(e.GY, env),
+          w: evalExpr(e.GW, env),
+          h: evalExpr(e.GH, env),
+          d: evalExpr(e.GD, env),
+          r: evalExpr(e.GCR, env),
+          angle: evalExpr(e.GK, env),
+          side: Math.round(evalExpr(e.GS, env)),
+          cut: Math.round(evalExpr(e.CUT, env)),
+          tool: e.PMT ? evalExpr(e.PMT, env) : 1,
+        });
+      } else if (up.startsWith("GRUPA")) {
+        // Official Corpus [GRUPA1] multi-hole drill group (RXn, RYn, RFn, RDn relative to GX, GY)
+        const count = Math.max(0, Math.round(evalExpr(e.GB || "0", env)));
+        const gx = evalExpr(e.GX || "0", env);
+        const gy = evalExpr(e.GY || "0", env);
+        const gk = (evalExpr(e.GK || "0", env) * Math.PI) / 180;
+        const side = Math.round(evalExpr(e.GS || "0", env));
+        const target = Math.round(evalExpr(e.J || "0", env));
+        const cosK = Math.cos(gk), sinK = Math.sin(gk);
+        for (let i = 1; i <= count; i++) {
+          const rx = evalExpr(e[`RX${i}`] || "0", env);
+          const ry = evalExpr(e[`RY${i}`] || "0", env);
+          const rf = evalExpr(e[`RF${i}`] || "8", env);
+          const rd = evalExpr(e[`RD${i}`] || "12", env);
+          const wx = gx + rx * cosK - ry * sinK;
+          const wy = gy + rx * sinK + ry * cosK;
+          ops.push({
+            type: "DRILL",
+            section: sec.name,
+            target,
+            name: `${e.GN || sec.name} #${i}`,
+            x: wx,
+            y: wy,
+            d: rd,
+            dia: rf,
+            side,
+          });
+        }
+      } else if (up.startsWith("DRILL") || up.startsWith("RUPA") || up.startsWith("BORE")) {
+        ops.push({
+          type: "DRILL",
+          section: sec.name,
+          target: Math.round(evalExpr(e.J || "0", env)),
+          name: e.GN || sec.name,
+          x: evalExpr(e.GX || e.X, env),
+          y: evalExpr(e.GY || e.Y, env),
+          d: evalExpr(e.GD || e.D || e.DEPTH || "12", env),
+          dia: evalExpr(e.DIA || e.GF || e.GR || e.PR || "8", env),
+          side: Math.round(evalExpr(e.GS || "0", env)),
+        });
+      } else if (up.startsWith("RASTER")) {
+        const x0 = evalExpr(e.GX || e.X || "0", env);
+        const y0 = evalExpr(e.GY || e.Y || "0", env);
+        const dia = evalExpr(e.GF || e.DIA || e.PR || "8", env);
+        const depth = evalExpr(e.GD || e.D || "12", env);
+        const count = Math.max(0, Math.round(evalExpr(e.GB || e.COUNT || "1", env)));
+        const angle = (evalExpr(e.GK || "0", env) * Math.PI) / 180;
+        const gr = evalExpr(e.GR || "0", env);
+        const stepX = e.GKX !== undefined ? evalExpr(e.GKX, env) : gr * Math.sin(angle);
+        const stepY = e.GKY !== undefined ? evalExpr(e.GKY, env) : gr * Math.cos(angle);
+        const side = Math.round(evalExpr(e.GS || "0", env));
+        const target = Math.round(evalExpr(e.J || "0", env));
+        for (let i = 0; i < count; i++) {
+          ops.push({
+            type: "DRILL",
+            section: sec.name,
+            target,
+            name: count > 1 ? `${e.GN || sec.name} #${i + 1}` : (e.GN || sec.name),
+            x: x0 + i * stepX,
+            y: y0 + i * stepY,
+            d: depth,
+            dia,
+            side,
+          });
+        }
+      } else if (up.startsWith("PILA") || up.startsWith("SAW") || up.startsWith("GROOVE")) {
+        // Supports both Corpus official [PILA1] (GX, GY, PX, PY, PSP) and GX1/GY1/GX2/GY2/GW
+        ops.push({
+          type: "SAW",
+          section: sec.name,
+          target: Math.round(evalExpr(e.J || "0", env)),
+          name: e.GN || sec.name,
+          x1: evalExpr(e.GX1 || e.X1 || e.GX || "0", env),
+          y1: evalExpr(e.GY1 || e.Y1 || e.GY || "0", env),
+          x2: evalExpr(e.GX2 || e.X2 || e.PX || "obj1.visina", env),
+          y2: evalExpr(e.GY2 || e.Y2 || e.PY || e.GY || "0", env),
+          w: evalExpr(e.PSP || e.GW || e.W || "4", env),
+          d: evalExpr(e.GD || e.D || "8", env),
+          side: Math.round(evalExpr(e.GS || "0", env)),
+        });
+      } else if (up.startsWith("POTROSNI")) {
+        if (e.PS1) {
+          hardware.push({
+            code: e.PS1,
+            qty: evalExpr(e.PK1 || "1", env),
+          });
+        }
+      }
+    }
+
+    return { env, evaluatedFormulas, ops, hardware, hasJoint };
+  }
+
+  function diagnose(ops, board, hasJoint = false) {
+    const items = [];
+    if (hasJoint) {
+      items.push({
+        level: "ok",
+        msg: "Tryb stykowy [JOINT] (J=1): obróbki automatycznie przenoszą się na sąsiednią płytę (obj2) w miejscu styku.",
+      });
+    }
+    if (ops.length === 0) {
+      items.push({ level: "warn", msg: "Brak rozpoznanych operacji ([POCKET], [GRUPA], [RASTER], [DRILL], [PILA])." });
+      return items;
+    }
+
+    ops.forEach(op => {
+      if (op.type === "POCKET") {
+        const halfW = op.w / 2;
+        const halfH = op.h / 2;
+        const leftGap = op.x - halfW;
+        const rightGap = board.w - (op.x + halfW);
+        const bottomGap = op.y - halfH;
+        const topGap = board.h - (op.y + halfH);
+
+        if (leftGap < 0 || rightGap < 0 || bottomGap < 0 || topGap < 0) {
+          items.push({ level: "err", msg: `${op.section} (${op.name}): kieszeń wychodzi poza formatkę!` });
+        } else if (Math.min(leftGap, rightGap, bottomGap, topGap) < 10) {
+          items.push({ level: "warn", msg: `${op.section}: mały margines od krawędzi (${Math.min(leftGap, rightGap, bottomGap, topGap).toFixed(1)} mm).` });
+        } else {
+          items.push({
+            level: "ok",
+            msg: `${op.section}: OK — od lewej ${leftGap.toFixed(1)} mm, od prawej ${rightGap.toFixed(1)} mm, od dołu/góry ${bottomGap.toFixed(1)}/${topGap.toFixed(1)} mm.`
+          });
+        }
+
+        if (op.r > Math.min(op.w, op.h) / 2 + 0.01) {
+          items.push({ level: "err", msg: `${op.section}: promień R${op.r} przekracza połowę mniejszego wymiaru.` });
+        }
+      } else if (op.type === "DRILL") {
+        const r = op.dia / 2;
+        if (op.x - r < -0.01 || op.x + r > board.w + 0.01 || op.y - r < -0.01 || op.y + r > board.h + 0.01) {
+          items.push({ level: "err", msg: `${op.section} (${op.name}): wiercenie Ø${op.dia} poza obrysem formatki.` });
+        }
+      } else if (op.type === "SAW") {
+        if (op.d >= board.t) {
+          items.push({ level: "warn", msg: `${op.section}: głębokość nacięcia (${op.d} mm) przecina płytę na wylot!` });
+        }
+      }
+    });
+
+    return items;
+  }
+
+  function summarizeMacro(text) {
+    const doc = parseCmk(text);
+    const hasPocket = doc.sections.some(s => s.name.toUpperCase().startsWith("POCKET"));
+    const hasDrill = doc.sections.some(s => /^(DRILL|RASTER|GRUPA|RUPA|BORE)/i.test(s.name));
+    const hasSaw = doc.sections.some(s => /^(PILA|SAW|GROOVE)/i.test(s.name));
+    const hasFormulas = doc.formulas.length > 0;
+    const hasJoint = doc.sections.some(s => s.name.toUpperCase() === "JOINT");
+    const hasHardware = doc.sections.some(s => s.name.toUpperCase().startsWith("POTROSNI"));
+    const varCount = doc.vars.filter(v => !v.isHeader).length;
+    return { hasPocket, hasDrill, hasSaw, hasFormulas, hasJoint, hasHardware, varCount };
+  }
+
+  function buildDxf(ops, board) {
+    const lines = [
+      "0", "SECTION", "2", "HEADER",
+      "9", "$ACADVER", "1", "AC1009",
+      "9", "$INSUNITS", "70", "4",
+      "0", "ENDSEC",
+      "0", "SECTION", "2", "ENTITIES",
+    ];
+
+    const addLine = (layer, x1, y1, x2, y2) => {
+      lines.push("0", "LINE", "8", layer, "10", x1.toFixed(4), "20", y1.toFixed(4), "30", "0.0", "11", x2.toFixed(4), "21", y2.toFixed(4), "31", "0.0");
+    };
+    const addArc = (layer, cx, cy, r, a1, a2) => {
+      lines.push("0", "ARC", "8", layer, "10", cx.toFixed(4), "20", cy.toFixed(4), "30", "0.0", "40", r.toFixed(4), "50", a1.toFixed(4), "51", a2.toFixed(4));
+    };
+    const addCircle = (layer, cx, cy, r) => {
+      lines.push("0", "CIRCLE", "8", layer, "10", cx.toFixed(4), "20", cy.toFixed(4), "30", "0.0", "40", r.toFixed(4));
+    };
+
+    addLine("FORMATKA", 0, 0, board.w, 0);
+    addLine("FORMATKA", board.w, 0, board.w, board.h);
+    addLine("FORMATKA", board.w, board.h, 0, board.h);
+    addLine("FORMATKA", 0, board.h, 0, 0);
+
+    for (const op of ops) {
+      if (op.type === "POCKET") {
+        const hw = op.w / 2;
+        const hh = op.h / 2;
+        const r = Math.min(Math.max(0, op.r), hw, hh);
+        const cx = op.x;
+        const cy = op.y;
+        addLine("POCKET", cx - hw + r, cy - hh, cx + hw - r, cy - hh);
+        addLine("POCKET", cx + hw, cy - hh + r, cx + hw, cy + hh - r);
+        addLine("POCKET", cx + hw - r, cy + hh, cx - hw + r, cy + hh);
+        addLine("POCKET", cx - hw, cy + hh - r, cx - hw, cy - hh + r);
+        if (r > 0.001) {
+          addArc("POCKET", cx + hw - r, cy - hh + r, r, 270, 360);
+          addArc("POCKET", cx + hw - r, cy + hh - r, r, 0, 90);
+          addArc("POCKET", cx - hw + r, cy + hh - r, r, 90, 180);
+          addArc("POCKET", cx - hw + r, cy - hh + r, r, 180, 270);
+        }
+      } else if (op.type === "DRILL") {
+        addCircle("DRILL", op.x, op.y, op.dia / 2);
+      } else if (op.type === "SAW") {
+        addLine("PILA", op.x1, op.y1, op.x2, op.y2);
+      }
+    }
+
+    lines.push("0", "ENDSEC", "0", "EOF");
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  return {
+    evalExpr,
+    parseCmk,
+    serializeCmk,
+    buildEnv,
+    extractOperations,
+    diagnose,
+    summarizeMacro,
+    buildDxf,
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = CmkEngine;
+}
+
+
+// === presets.js ===
+/* ==========================================================================
+   Corpus Studio — Built-in Presets, Hardware Templates & Corpus Reference
+   ========================================================================== */
+
+const CorpusPresets = (() => {
+  const STARTER_LIBRARY = [
+    {
+      id: "nozka-wieniec-joint",
+      name: "Nóżka Dreko → Poket w wieńcu ([JOINT] J=1)",
+      filename: "POKET_NOZKA_WIENIEC.CMK",
+      category: "zamki",
+      description: "Makro stykowe [JOINT] na górną blaszkę nóżki (60×60). Po dostawieniu do wieńca dolnego samo frezuje otwór Ø16×13 (lub dowolny) w wieńcu (J=1).",
+      board: { w: 60, h: 60, t: 18 },
+      code: `[VARIJABLE]
+_@Ustawienia Poketu Nozki==
+_szer_otworu=16
+_wys_otworu=16
+_promien_zaoblenia=8
+_glebokosc_otworu=13
+_przesuniecie_x=0
+_przesuniecie_y=0
+_rodzaj_kieszeni=1
+_numer_narzedzia=1
+_posuw=2000
+
+[FORMULE]
+poz_x=pmaxx/2+przesuniecie_x
+poz_y=pmaxy/2+przesuniecie_y
+
+[JOINT]
+JX=obj1.visina/2
+JY=obj1.debljina+5
+JZ=-obj1.sirina/2
+AutoOn=1
+
+[POCKET1]
+J=1
+GB=1
+GN=Poket_nozka_wieniec
+GD=glebokosc_otworu
+GX=poz_x
+GY=poz_y
+GS=obj2.autost
+GK=0
+GH=wys_otworu
+GW=szer_otworu
+GCR=promien_zaoblenia
+GSD=1
+GXY=80
+GFE=posuw
+PMT=numer_narzedzia
+CUT=rodzaj_kieszeni`
+    },
+    {
+      id: "lehmann-auto",
+      name: "Lehmann 57/58/59 — Auto (37/27 mm)",
+      filename: "ZAM_AUTO_SZYFROWY_LEHMANN.CMK",
+      category: "zamki",
+      description: "Parametryczne makro zamka szyfrowego Lehmann. Automatycznie centruje otwór na wysokości i ustawia odsadzenie 37 mm (nakładany) lub 27 mm (bliźniaczy).",
+      board: { w: 396, h: 470, t: 18 },
+      code: `[VARIJABLE]
+_@Ustawienia Zamka Lehmann==
+_typ_frontu=0
+_krawedz=1
+_odmak_nakladany=37
+_odmak_blizniaczy=27
+_szer_otworu=79.5
+_wys_otworu=27.5
+_promien_zaoblenia=7
+_zapas_przelotu=0.5
+_rodzaj_kieszeni=1
+_Podaj_Numer_Narzedzia=1
+_kat=0
+_strona_wiercenia=0
+
+[FORMULE]
+odmak=IF(typ_frontu=0;odmak_nakladany;odmak_blizniaczy)
+glebokosc_otworu=obj1.debljina+zapas_przelotu
+poz_x=IF(krawedz=0;odmak+szer_otworu/2;obj1.visina-odmak-szer_otworu/2)
+poz_y=obj1.sirina/2
+
+[POCKET1]
+J=0
+GB=1
+GN=Kieszen
+GD=glebokosc_otworu
+GX=poz_x
+GY=poz_y
+GS=strona_wiercenia
+GK=kat
+GH=wys_otworu
+GW=szer_otworu
+GCR=promien_zaoblenia
+GSD=0
+GXY=80
+GFE=5
+PMT=Podaj_Numer_Narzedzia
+CUT=rodzaj_kieszeni
+
+[POTROSNI1]
+GB=1
+PP1=1
+PK1=1
+PS1=ZAMEK_SZYFROWY_L`
+    },
+    {
+      id: "lehmann-nak-v2",
+      name: "Lehmann — Front Nakładany (statyczny)",
+      filename: "ZAM_NAK_SZYFROWY_LEHMANN_v2.CMK",
+      category: "zamki",
+      description: "Poprawiona wersja statyczna pod front 396×470 mm (otwór 79.5×27.5 mm R7, przelot 18.5 mm, pozycja 319×235).",
+      board: { w: 396, h: 470, t: 18 },
+      code: `[VARIJABLE]
+_@Ustawienia kieszeni==
+_poz_x=319
+_poz_y=235
+_glebokosc_otworu=18.5
+_szer_otworu=79.5
+_wys_otworu=27.5
+_promien_zaoblenia=7
+_rodzaj_kieszeni=1
+_Podaj_Numer_Narzedzia=1
+_kat=0
+_strona_wiercenia=0
+
+[POCKET1]
+J=0
+GB=1
+GN=Kieszen
+GD=glebokosc_otworu
+GX=poz_x
+GY=poz_y
+GS=strona_wiercenia
+GK=kat
+GH=wys_otworu
+GW=szer_otworu
+GCR=promien_zaoblenia
+GSD=0
+GXY=80
+GFE=5
+PMT=Podaj_Numer_Narzedzia
+CUT=rodzaj_kieszeni`
+    },
+    {
+      id: "lehmann-blizn",
+      name: "Lehmann — Front Bliźniaczy (statyczny)",
+      filename: "ZAM_BLIZN_SZYFROWY_LEHMANN.CMK",
+      category: "zamki",
+      description: "Statyczne makro dla frontu bliźniaczego (odsadzenie 27 mm od krawędzi, pozycja X=329, Y=235).",
+      board: { w: 396, h: 470, t: 18 },
+      code: `[VARIJABLE]
+_@Ustawienia kieszeni==
+_poz_x=329
+_poz_y=235
+_glebokosc_otworu=18.5
+_szer_otworu=79.5
+_wys_otworu=27.5
+_promien_zaoblenia=7
+_rodzaj_kieszeni=1
+_Podaj_Numer_Narzedzia=1
+_kat=0
+_strona_wiercenia=0
+
+[POCKET1]
+J=0
+GB=1
+GN=Kieszen
+GD=glebokosc_otworu
+GX=poz_x
+GY=poz_y
+GS=strona_wiercenia
+GK=kat
+GH=wys_otworu
+GW=szer_otworu
+GCR=promien_zaoblenia
+GSD=0
+GXY=80
+GFE=5
+PMT=Podaj_Numer_Narzedzia
+CUT=rodzaj_kieszeni`
+    },
+    {
+      id: "zawias-35-auto",
+      name: "Zawias Puszkowy Ø35 (2 szt. Auto)",
+      filename: "ZAWIAS_PUSZKA_35_AUTO.CMK",
+      category: "nawierty",
+      description: "Dwie puszki Ø35 + nawierty montażowe Ø8 (rozstaw 45 mm, odsadzenie 9.5 mm) automatycznie pozycjonowane od dołu i góry frontu.",
+      board: { w: 396, h: 716, t: 18 },
+      code: `[VARIJABLE]
+_@Ustawienia Zawiasu 35==
+_krawedz=0
+_odsuniecie_puszki=22.5
+_od_gory_dolu=100
+_glebokosc_puszki=13
+_rozstaw_wkr=45
+_przesuniecie_wkr=9.5
+_strona_wiercenia=1
+
+[FORMULE]
+x_puszka=IF(krawedz=0;odsuniecie_puszki;obj1.visina-odsuniecie_puszki)
+x_wkr=IF(krawedz=0;odsuniecie_puszki+przesuniecie_wkr;obj1.visina-odsuniecie_puszki-przesuniecie_wkr)
+y_dol=od_gory_dolu
+y_gora=obj1.sirina-od_gory_dolu
+
+[DRILL1]
+GN=Puszka_dol
+GX=x_puszka
+GY=y_dol
+DIA=35
+GD=glebokosc_puszki
+GS=strona_wiercenia
+
+[DRILL2]
+GN=Wkr_dol_1
+GX=x_wkr
+GY=y_dol-rozstaw_wkr/2
+DIA=8
+GD=11
+GS=strona_wiercenia
+
+[DRILL3]
+GN=Wkr_dol_2
+GX=x_wkr
+GY=y_dol+rozstaw_wkr/2
+DIA=8
+GD=11
+GS=strona_wiercenia
+
+[DRILL4]
+GN=Puszka_gora
+GX=x_puszka
+GY=y_gora
+DIA=35
+GD=glebokosc_puszki
+GS=strona_wiercenia
+
+[DRILL5]
+GN=Wkr_gora_1
+GX=x_wkr
+GY=y_gora-rozstaw_wkr/2
+DIA=8
+GD=11
+GS=strona_wiercenia
+
+[DRILL6]
+GN=Wkr_gora_2
+GX=x_wkr
+GY=y_gora+rozstaw_wkr/2
+DIA=8
+GD=11
+GS=strona_wiercenia`
+    },
+    {
+      id: "nuta-hdf-auto",
+      name: "Nuta na plecy HDF 4 mm (Auto)",
+      filename: "NUTA_PLECY_HDF_AUTO.CMK",
+      category: "pila",
+      description: "Parametryczne nacięcie piłą po całej długości boku lub wieńca w zadanej odległości od tylnej krawędzi.",
+      board: { w: 560, h: 720, t: 18 },
+      code: `[VARIJABLE]
+_@Ustawienia Nuty HDF==
+_od_tylu=16
+_szerokosc_nuty=4
+_glebokosc_nuty=8
+_strona_wiercenia=1
+
+[FORMULE]
+os_nuty=od_tylu+szerokosc_nuty/2
+
+[PILA1]
+GN=Nuta_HDF
+GX1=os_nuty
+GY1=0
+GX2=os_nuty
+GY2=obj1.sirina
+GW=szerokosc_nuty
+GD=glebokosc_nuty
+GS=strona_wiercenia`
+    }
+  ];
+
+  const HARDWARE_CATALOG = [
+    {
+      id: "hw-lehmann-wood",
+      title: "LEHMANN Dial Lock 57 / 58 / 59 (Drewno / Płyta 16–21 mm)",
+      code: "ZAMEK_SZYFROWY_L",
+      category: "Zamki szyfrowe",
+      description: "Oficjalny wykrojnik katalogowy LEHMANN (kod Démos 385503) do płyt meblowych i HPL 16–21 mm. Otwór przelotowy zaokrąglony R7.",
+      specs: [
+        ["Otwór montażowy", "79.5 × 27.5 mm"],
+        ["Promień narożników", "R 7 mm"],
+        ["Odsadzenie nakł./bliźn.", "37 / 27 mm"],
+        ["Oś obrotu od krawędzi", "14 mm"],
+      ],
+      presetId: "lehmann-auto",
+      generate(opts) {
+        return `[VARIJABLE]
+_@Ustawienia Zamka Lehmann==
+_typ_frontu=${opts.frontType}
+_krawedz=${opts.edge}
+_odmak_nakladany=${opts.gapNak}
+_odmak_blizniaczy=${opts.gapBlizn}
+_szer_otworu=79.5
+_wys_otworu=27.5
+_promien_zaoblenia=7
+_zapas_przelotu=0.5
+_rodzaj_kieszeni=1
+_Podaj_Numer_Narzedzia=1
+_kat=0
+_strona_wiercenia=0
+
+[FORMULE]
+odmak=IF(typ_frontu=0;odmak_nakladany;odmak_blizniaczy)
+glebokosc_otworu=obj1.debljina+zapas_przelotu
+poz_x=IF(krawedz=0;odmak+szer_otworu/2;obj1.visina-odmak-szer_otworu/2)
+poz_y=obj1.sirina/2
+
+[POCKET1]
+J=0
+GB=1
+GN=Kieszen_Lehmann
+GD=glebokosc_otworu
+GX=poz_x
+GY=poz_y
+GS=strona_wiercenia
+GK=kat
+GH=wys_otworu
+GW=szer_otworu
+GCR=promien_zaoblenia
+GSD=0
+GXY=80
+GFE=5
+PMT=Podaj_Numer_Narzedzia
+CUT=rodzaj_kieszeni
+
+[POTROSNI1]
+GB=1
+PP1=1
+PK1=1
+PS1=ZAMEK_SZYFROWY_L`;
+      }
+    },
+    {
+      id: "hw-uchwyt-wpuszczany",
+      title: "Uchwyt wpuszczany prostokątny (Kieszeń nieprzelotowa)",
+      code: "UCHWYT_WPUSZCZANY",
+      category: "Uchwyty",
+      description: "Parametryczna kieszeń nieprzelotowa pod uchwyt krawędziowy lub wpuszczany (domyślnie 120 × 35 mm, R6, głębokość 12 mm).",
+      specs: [
+        ["Domyślny wymiar", "120 × 35 mm"],
+        ["Promień", "R 6 mm"],
+        ["Głębokość", "12 mm (nieprzelot)"],
+        ["Pozycja Y", "Po środku wysokości"],
+      ],
+      generate(opts) {
+        return `[VARIJABLE]
+_@Uchwyt Wpuszczany==
+_krawedz=${opts.edge}
+_od_krawedzi=40
+_szer_otworu=35
+_wys_otworu=120
+_promien_zaoblenia=6
+_glebokosc_otworu=12
+_rodzaj_kieszeni=0
+_Podaj_Numer_Narzedzia=1
+_kat=0
+_strona_wiercenia=0
+
+[FORMULE]
+poz_x=IF(krawedz=0;od_krawedzi+szer_otworu/2;obj1.visina-od_krawedzi-szer_otworu/2)
+poz_y=obj1.sirina/2
+
+[POCKET1]
+J=0
+GB=1
+GN=Kieszen_Uchwyt
+GD=glebokosc_otworu
+GX=poz_x
+GY=poz_y
+GS=strona_wiercenia
+GK=kat
+GH=wys_otworu
+GW=szer_otworu
+GCR=promien_zaoblenia
+GSD=0
+GXY=80
+GFE=5
+PMT=Podaj_Numer_Narzedzia
+CUT=rodzaj_kieszeni`;
+      }
+    },
+    {
+      id: "hw-zawias-35",
+      title: "Zawias puszkowy Ø35 (Blum / Hettich / GTV — 45 / 9.5)",
+      code: "ZAWIAS_35_STD",
+      category: "Zawiasy",
+      description: "Komplet nawiertów na dwie puszki Ø35 (głęb. 13 mm) wraz z otworami pod kołki/wkręty Ø8 w standardzie 45 / 9.5 mm.",
+      specs: [
+        ["Puszka", "Ø35 × 13 mm"],
+        ["Odsunięcie osi (K+17.5)", "22.5 mm"],
+        ["Wkręty / kołki", "2×Ø8, rozstaw 45 mm"],
+        ["Od dołu / góry", "100 mm"],
+      ],
+      generate(opts) {
+        return STARTER_LIBRARY.find(m => m.id === "zawias-35-auto").code.replace(/_krawedz=\d+/, `_krawedz=${opts.edge}`);
+      }
+    },
+    {
+      id: "hw-nuta-hdf",
+      title: "Nuta piłą pod plecy HDF 4 mm / Profil LED",
+      code: "NUTA_PILA",
+      category: "Piła / Nuty",
+      description: "Automatyczne nacięcie piłą przez całą długość boku/wieńca. Łatwa zmiana szerokości (np. 4 mm pod HDF lub 12 mm pod profil LED).",
+      specs: [
+        ["Szerokość rzazu", "4 mm (regulowana)"],
+        ["Głębokość", "8 mm"],
+        ["Od tylnej krawędzi", "16 mm"],
+        ["Długość", "Pełna (obj1.sirina)"],
+      ],
+      generate() {
+        return STARTER_LIBRARY.find(m => m.id === "nuta-hdf-auto").code;
+      }
+    }
+  ];
+
+  const CORPUS_REFERENCE = [
+    { token: "obj1.visina", group: "Wymiar formatki", desc: "Wymiar formatki wzdłuż osi X (GX). Uwaga: przy obrocie usłojenia w Corpusie może odpowiadać wysokości." },
+    { token: "obj1.sirina", group: "Wymiar formatki", desc: "Wymiar formatki wzdłuż osi Y (GY). Połowa wysokości to: obj1.sirina/2." },
+    { token: "obj1.debljina", group: "Wymiar formatki", desc: "Grubość płyty (np. 18 lub 19 mm). Przelot z zapasem: obj1.debljina+0.5." },
+    { token: "IF(warunek; A; B)", group: "Funkcja", desc: "Jeśli warunek prawdziwy, zwraca A, inaczej B. Separatory to zawsze średniki (;), a równość to jedno '='." },
+    { token: "ROUND(x) / ABS(x)", group: "Funkcja", desc: "Zaokrąglenie do liczby całkowitej lub wartość bezwzględna." },
+    { token: "MIN(a;b) / MAX(a;b)", group: "Funkcja", desc: "Mniejsza lub większa z podanych wartości." },
+    { token: "[VARIJABLE]", group: "Sekcja", desc: "Zmienne widoczne dla użytkownika w oknie elementu. Nazwy zaczynają się od '_' (np. _odmak=37), ale w formułach używasz bez '_' (odmak)." },
+    { token: "[FORMULE]", group: "Sekcja", desc: "Wyliczenia wykonywane po kolei z góry na dół przed uruchomieniem obróbek CNC." },
+    { token: "[POCKET1]", group: "Obróbka", desc: "Kieszeń/wycięcie: GX, GY (środek), GW (szer.), GH (wys.), GD (głęb.), GCR (promień), CUT (0=kieszeń, 1=kontur)." },
+    { token: "[DRILL1] / [RASTER1]", group: "Obróbka", desc: "Wiercenie pojedyncze lub rząd otworów: GX, GY, DIA/GF (średnica), GD (głęb.), GB (liczba), GKX/GKY (skok)." },
+    { token: "[PILA1]", group: "Obróbka", desc: "Nacięcie piłą / nuta od punktu (GX1, GY1) do (GX2, GY2), szerokość GW, głębokość GD." },
+    { token: "[POTROSNI1]", group: "Lista okuć", desc: "Automatycznie dodaje artykuł do zestawienia okuć w Corpusie (PS1=Kod_Corpus, PK1=ilość)." },
+  ];
+
+  const VAR_META = {
+    typ_frontu: { label: "Typ frontu", type: "select", options: [["0", "Nakładany (37 mm)"], ["1", "Bliźniaczy (27 mm)"]] },
+    krawedz: { label: "Krawędź odniesienia", type: "select", options: [["0", "Lewa krawędź (od 0)"], ["1", "Prawa krawędź (od szer.)"]] },
+    rodzaj_kieszeni: { label: "Tryb frezowania (CUT)", type: "select", options: [["0", "0 — Wybieranie kieszeni"], ["1", "1 — Kontur / przelot"]] },
+    strona_wiercenia: { label: "Strona obróbki (GS)", type: "select", options: [["0", "0 — Góra / Front"], ["1", "1 — Dół / Lewa strona płyty"]] },
+    odmak_nakladany: { label: "Odsadzenie — nakładany (mm)", min: 5, max: 120, step: 0.5 },
+    odmak_blizniaczy: { label: "Odsadzenie — bliźniaczy (mm)", min: 5, max: 120, step: 0.5 },
+    szer_otworu: { label: "Szerokość otworu GW (mm)", min: 10, max: 300, step: 0.5 },
+    wys_otworu: { label: "Wysokość otworu GH (mm)", min: 10, max: 300, step: 0.5 },
+    promien_zaoblenia: { label: "Promień narożników R (mm)", min: 0, max: 40, step: 0.5 },
+    glebokosc_otworu: { label: "Głębokość GD (mm)", min: 1, max: 40, step: 0.5 },
+    zapas_przelotu: { label: "Zapas przelotu (mm)", min: 0, max: 5, step: 0.1 },
+    poz_x: { label: "Pozycja X środka (mm)", min: 0, max: 1200, step: 0.5 },
+    poz_y: { label: "Pozycja Y środka (mm)", min: 0, max: 1200, step: 0.5 },
+    kat: { label: "Obrót GK (°)", min: 0, max: 360, step: 15 },
+    Podaj_Numer_Narzedzia: { label: "Numer narzędzia (PMT)", min: 1, max: 20, step: 1 },
+    odsuniecie_puszki: { label: "Odsunięcie osi puszki (mm)", min: 18, max: 35, step: 0.5 },
+    od_gory_dolu: { label: "Odległość od góry/dołu (mm)", min: 50, max: 250, step: 1 },
+    glebokosc_puszki: { label: "Głębokość puszki (mm)", min: 10, max: 16, step: 0.5 },
+    rozstaw_wkr: { label: "Rozstaw otworów wkrętów (mm)", min: 32, max: 60, step: 1 },
+    przesuniecie_wkr: { label: "Przesunięcie wkrętów (mm)", min: 5, max: 15, step: 0.5 },
+    od_tylu: { label: "Odległość od krawędzi (mm)", min: 4, max: 80, step: 0.5 },
+    szerokosc_nuty: { label: "Szerokość nuty (mm)", min: 2, max: 24, step: 0.5 },
+    glebokosc_nuty: { label: "Głębokość nuty (mm)", min: 2, max: 16, step: 0.5 },
+  };
+
+  return {
+    STARTER_LIBRARY,
+    HARDWARE_CATALOG,
+    CORPUS_REFERENCE,
+    VAR_META,
+  };
+})();
+
+
+// === canvas-renderer.js ===
+/* ==========================================================================
+   Corpus Studio — High-DPI 2D Drafting, Cross-Section & Interactive 3D Canvas
+   Supports [POCKET], [DRILL]/[RASTER], and [PILA] operations
+   ========================================================================== */
+
+const CanvasRenderer = (() => {
+  function getColors() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    return dark
+      ? {
+          bg: "#15181e",
+          boardFill: "#252a34",
+          boardStroke: "#6d778c",
+          grid: "rgba(255,255,255,0.04)",
+          dim: "#8c96ab",
+          accent: "#5e9bff",
+          pocketFill: "rgba(229, 148, 60, 0.24)",
+          pocketStroke: "#e5943c",
+          drillFill: "rgba(45, 212, 191, 0.24)",
+          drillStroke: "#2dd4bf",
+          sawFill: "rgba(248, 113, 113, 0.26)",
+          sawStroke: "#f87171",
+          centerline: "rgba(94, 155, 255, 0.55)",
+          text: "#e5e9f2",
+          woodSide: "#343b49",
+          woodTop: "#2b313e",
+          woodCut: "#111419",
+        }
+      : {
+          bg: "#faf9f6",
+          boardFill: "#ede6d6",
+          boardStroke: "#5c5548",
+          grid: "rgba(24,26,31,0.045)",
+          dim: "#5d6473",
+          accent: "#1d5fd6",
+          pocketFill: "rgba(184, 102, 20, 0.18)",
+          pocketStroke: "#b86614",
+          drillFill: "rgba(15, 118, 110, 0.20)",
+          drillStroke: "#0f766e",
+          sawFill: "rgba(161, 58, 45, 0.22)",
+          sawStroke: "#a13a2d",
+          centerline: "rgba(29, 95, 214, 0.48)",
+          text: "#181a1f",
+          woodSide: "#d4c7ae",
+          woodTop: "#efe8d8",
+          woodCut: "#b5a68c",
+        };
+  }
+
+  function prepCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function roundedRectPath(ctx, x, y, w, h, r) {
+    const cr = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + cr, y);
+    ctx.lineTo(x + w - cr, y);
+    ctx.arcTo(x + w, y, x + w, y + cr, cr);
+    ctx.lineTo(x + w, y + h - cr);
+    ctx.arcTo(x + w, y + h, x + w - cr, y + h, cr);
+    ctx.lineTo(x + cr, y + h);
+    ctx.arcTo(x, y + h, x, y + h - cr, cr);
+    ctx.lineTo(x, y + cr);
+    ctx.arcTo(x, y, x + cr, y, cr);
+    ctx.closePath();
+  }
+
+  function drawDimLine(ctx, x1, y1, x2, y2, label, color, offset = 0) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const tick = 5;
+    for (const [px, py, dir] of [[x1, y1, 1], [x2, y2, -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(px + Math.cos(angle + 0.4) * tick * dir, py + Math.sin(angle + 0.4) * tick * dir);
+      ctx.lineTo(px, py);
+      ctx.lineTo(px + Math.cos(angle - 0.4) * tick * dir, py + Math.sin(angle - 0.4) * tick * dir);
+      ctx.stroke();
+    }
+
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const textW = ctx.measureText(label).width + 8;
+    ctx.fillStyle = getColors().bg;
+    ctx.fillRect(mx - textW / 2, my - 8 + offset, textW, 16);
+    ctx.fillStyle = color;
+    ctx.fillText(label, mx, my + offset);
+    ctx.restore();
+  }
+
+  function draw2D(canvas, board, ops) {
+    const { ctx, w, h } = prepCanvas(canvas);
+    const C = getColors();
+
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 68, padR = 52, padT = 46, padB = 56;
+    const scale = Math.min((w - padL - padR) / Math.max(board.w, 1), (h - padT - padB) / Math.max(board.h, 1));
+    const bw = board.w * scale;
+    const bh = board.h * scale;
+    const ox = padL + (w - padL - padR - bw) / 2;
+    const oy = padT + (h - padT - padB - bh) / 2;
+
+    // Board coordinate helpers (origin bottom-left like Corpus GX/GY)
+    const tx = x => ox + x * scale;
+    const ty = y => oy + bh - y * scale;
+
+    // Subtle 50mm drafting grid inside board
+    ctx.fillStyle = C.boardFill;
+    ctx.fillRect(ox, oy, bw, bh);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ox, oy, bw, bh);
+    ctx.clip();
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    for (let gx = 50; gx < board.w; gx += 50) {
+      ctx.beginPath(); ctx.moveTo(tx(gx), oy); ctx.lineTo(tx(gx), oy + bh); ctx.stroke();
+    }
+    for (let gy = 50; gy < board.h; gy += 50) {
+      ctx.beginPath(); ctx.moveTo(ox, ty(gy)); ctx.lineTo(ox + bw, ty(gy)); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Board outline
+    ctx.strokeStyle = C.boardStroke;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(ox, oy, bw, bh);
+
+    // Origin marker (0,0)
+    ctx.fillStyle = C.accent;
+    ctx.beginPath();
+    ctx.arc(ox, oy + bh, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "600 10.5px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillStyle = C.dim;
+    ctx.textAlign = "right";
+    ctx.fillText("(0,0)", ox - 6, oy + bh + 12);
+
+    // Overall board dimensions
+    drawDimLine(ctx, ox, oy + bh + 26, ox + bw, oy + bh + 26, `visina (X) = ${board.w} mm`, C.dim);
+    ctx.save();
+    ctx.strokeStyle = C.dim;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ox - 24, oy);
+    ctx.lineTo(ox - 24, oy + bh);
+    ctx.stroke();
+    ctx.translate(ox - 34, oy + bh / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = "600 11px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillStyle = C.dim;
+    ctx.textAlign = "center";
+    ctx.fillText(`sirina (Y) = ${board.h} mm`, 0, 0);
+    ctx.restore();
+
+    // Board vertical midpoint hairline
+    ctx.save();
+    ctx.strokeStyle = C.centerline;
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ox, ty(board.h / 2));
+    ctx.lineTo(ox + bw, ty(board.h / 2));
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw operations
+    ops.forEach((op, idx) => {
+      if (op.type === "SAW") {
+        const x1 = tx(op.x1), y1 = ty(op.y1);
+        const x2 = tx(op.x2), y2 = ty(op.y2);
+        const lw = Math.max(2.5, op.w * scale);
+        ctx.save();
+        ctx.strokeStyle = C.sawFill;
+        ctx.lineWidth = lw;
+        ctx.lineCap = "butt";
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+        ctx.strokeStyle = C.sawStroke;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.restore();
+      } else if (op.type === "POCKET") {
+        const cx = tx(op.x);
+        const cy = ty(op.y);
+        const pw = op.w * scale;
+        const ph = op.h * scale;
+        const pr = op.r * scale;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (op.angle) ctx.rotate((-op.angle * Math.PI) / 180);
+        roundedRectPath(ctx, -pw / 2, -ph / 2, pw, ph, pr);
+        ctx.fillStyle = C.pocketFill;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = C.pocketStroke;
+        ctx.stroke();
+
+        // Crosshair at pocket center
+        ctx.strokeStyle = C.accent;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-8, 0); ctx.lineTo(8, 0);
+        ctx.moveTo(0, -8); ctx.lineTo(0, 8);
+        ctx.stroke();
+        ctx.restore();
+
+        // Label and nearest-edge gap dimension for first pocket
+        if (idx === 0) {
+          const leftGap = op.x - op.w / 2;
+          const rightGap = board.w - (op.x + op.w / 2);
+          const nearRight = rightGap <= leftGap;
+          const dimY = Math.max(oy + 18, cy - ph / 2 - 18);
+          if (nearRight && rightGap >= 0) {
+            drawDimLine(ctx, tx(op.x + op.w / 2), dimY, ox + bw, dimY, `${rightGap.toFixed(1)} mm`, C.accent);
+          } else if (!nearRight && leftGap >= 0) {
+            drawDimLine(ctx, ox, dimY, tx(op.x - op.w / 2), dimY, `${leftGap.toFixed(1)} mm`, C.accent);
+          }
+          ctx.font = "600 11px ui-monospace, SFMono-Regular, monospace";
+          ctx.fillStyle = C.pocketStroke;
+          ctx.textAlign = "center";
+          ctx.fillText(`${op.w}×${op.h} R${op.r}`, cx, cy + ph / 2 + 15);
+        }
+      } else if (op.type === "DRILL") {
+        const cx = tx(op.x);
+        const cy = ty(op.y);
+        const rad = Math.max(3, (op.dia / 2) * scale);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fillStyle = C.drillFill;
+        ctx.fill();
+        ctx.strokeStyle = C.drillStroke;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Center cross
+        ctx.beginPath();
+        ctx.moveTo(cx - rad - 3, cy); ctx.lineTo(cx + rad + 3, cy);
+        ctx.moveTo(cx, cy - rad - 3); ctx.lineTo(cx, cy + rad + 3);
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+  }
+
+  function drawSection(canvas, board, ops) {
+    const { ctx, w, h } = prepCanvas(canvas);
+    const C = getColors();
+
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const padX = 56;
+    const scaleX = (w - padX * 2) / Math.max(board.w, 1);
+    const scaleZ = Math.min(6.5, (h - 140) / Math.max(board.t, 1));
+    const bw = board.w * scaleX;
+    const bt = board.t * scaleZ;
+    const ox = (w - bw) / 2;
+    const oy = (h - bt) / 2;
+
+    // Board cross-section body
+    ctx.fillStyle = C.boardFill;
+    ctx.fillRect(ox, oy, bw, bt);
+    ctx.strokeStyle = C.boardStroke;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(ox, oy, bw, bt);
+
+    // Draw cut profiles along X
+    for (const op of ops) {
+      let xStart = 0, cutW = 0, fill = C.pocketFill, stroke = C.pocketStroke;
+      if (op.type === "POCKET") {
+        xStart = op.x - op.w / 2;
+        cutW = op.w;
+      } else if (op.type === "DRILL") {
+        xStart = op.x - op.dia / 2;
+        cutW = op.dia;
+        fill = C.drillFill;
+        stroke = C.drillStroke;
+      } else if (op.type === "SAW") {
+        const minX = Math.min(op.x1, op.x2);
+        const maxX = Math.max(op.x1, op.x2);
+        xStart = minX - op.w / 2;
+        cutW = Math.max(op.w, maxX - minX + op.w);
+        fill = C.sawFill;
+        stroke = C.sawStroke;
+      }
+
+      const cx = ox + xStart * scaleX;
+      const cw = Math.max(3, cutW * scaleX);
+      const cd = Math.min(op.d, board.t + 4) * scaleZ;
+      const fromBottom = op.side === 1;
+      const cy = fromBottom ? oy + bt - cd : oy;
+
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(cx, cy, cw, cd);
+      ctx.fillStyle = fill;
+      ctx.fillRect(cx, cy, cw, cd);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(cx, cy, cw, cd);
+    }
+
+    // Labels
+    ctx.font = "600 12px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillStyle = C.text;
+    ctx.textAlign = "left";
+    ctx.fillText(`Przekrój wzdłuż osi X — płyta ${board.w} × ${board.t} mm`, ox, oy - 24);
+    ctx.fillStyle = C.dim;
+    ctx.font = "500 11px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("Strona 0 (Góra / Front)", ox, oy - 7);
+    ctx.fillText("Strona 1 (Dół / Tył płyty)", ox, oy + bt + 18);
+  }
+
+  function draw3D(canvas, board, ops, cam) {
+    const { ctx, w, h } = prepCanvas(canvas);
+    const C = getColors();
+
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const yaw = cam.yaw;
+    const pitch = cam.pitch;
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+    const maxDim = Math.max(board.w, board.h, 200);
+    const scale = (Math.min(w, h) * 0.62) / maxDim;
+
+    function proj(x, y, z) {
+      const rx = x - board.w / 2;
+      const ry = y - board.h / 2;
+      const rz = z - board.t / 2;
+      const x1 = rx * cyaw - ry * syaw;
+      const y1 = rx * syaw + ry * cyaw;
+      const z2 = rz * cp - y1 * sp;
+      return [w / 2 + x1 * scale, h / 2 - z2 * scale];
+    }
+
+    function poly(pts, fill, stroke, lw = 1.2) {
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    const W = board.w, H = board.h, T = board.t;
+    const b0 = proj(0, 0, 0), b1 = proj(W, 0, 0), b2 = proj(W, H, 0), b3 = proj(0, H, 0);
+    const t0 = proj(0, 0, T), t1 = proj(W, 0, T), t2 = proj(W, H, T), t3 = proj(0, H, T);
+
+    // Draw side faces & top face
+    poly([b0, b1, t1, t0], C.woodSide, C.boardStroke);
+    poly([b1, b2, t2, t1], C.woodSide, C.boardStroke);
+    poly([b2, b3, t3, t2], C.woodSide, C.boardStroke);
+    poly([b3, b0, t0, t3], C.woodSide, C.boardStroke);
+    poly([t0, t1, t2, t3], C.woodTop, C.boardStroke, 1.5);
+
+    // Operations projected onto top surface + depth walls
+    for (const op of ops) {
+      const cutD = Math.min(op.d, T);
+      const zTop = T;
+      const zBot = Math.max(0, T - cutD);
+
+      if (op.type === "POCKET") {
+        const loop = [];
+        const hw = op.w / 2, hh = op.h / 2, r = Math.min(op.r, hw, hh);
+        const corners = [
+          [hw - r, hh - r, 0, Math.PI / 2],
+          [-hw + r, hh - r, Math.PI / 2, Math.PI],
+          [-hw + r, -hh + r, Math.PI, 1.5 * Math.PI],
+          [hw - r, -hh + r, 1.5 * Math.PI, 2 * Math.PI],
+        ];
+        for (const [cx, cy, a0, a1] of corners) {
+          for (let s = 0; s <= 5; s++) {
+            const a = a0 + ((a1 - a0) * s) / 5;
+            loop.push([op.x + cx + Math.cos(a) * r, op.y + cy + Math.sin(a) * r]);
+          }
+        }
+        const topPts = loop.map(([x, y]) => proj(x, y, zTop));
+        const botPts = loop.map(([x, y]) => proj(x, y, zBot));
+        poly(botPts, C.woodCut, C.pocketStroke, 1);
+        poly(topPts, C.pocketFill, C.pocketStroke, 1.8);
+      } else if (op.type === "DRILL") {
+        const segs = 16;
+        const rad = op.dia / 2;
+        const topPts = [];
+        const botPts = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const px = op.x + Math.cos(a) * rad;
+          const py = op.y + Math.sin(a) * rad;
+          topPts.push(proj(px, py, zTop));
+          botPts.push(proj(px, py, zBot));
+        }
+        poly(botPts, C.woodCut, C.drillStroke, 1);
+        poly(topPts, C.drillFill, C.drillStroke, 1.6);
+      } else if (op.type === "SAW") {
+        const dx = op.x2 - op.x1, dy = op.y2 - op.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = (-dy / len) * (op.w / 2);
+        const ny = (dx / len) * (op.w / 2);
+        const pts = [
+          proj(op.x1 + nx, op.y1 + ny, zTop),
+          proj(op.x2 + nx, op.y2 + ny, zTop),
+          proj(op.x2 - nx, op.y2 - ny, zTop),
+          proj(op.x1 - nx, op.y1 - ny, zTop),
+        ];
+        poly(pts, C.sawFill, C.sawStroke, 1.6);
+      }
+    }
+  }
+
+  return { draw2D, drawSection, draw3D };
+})();
+
+
+// === studio3d.js ===
+/* ==========================================================================
+   Corpus Studio — Studio 3D → Makro (.OBJ / .STL / .DAE Importer & Hole Placer)
+   100% Pure Offline JS: parses 3D meshes, lets user click holes & pockets
+   directly on the contact plane, exports Corpus .CMK ([GRUPA1]/[POCKET]/[JOINT])
+   and Corpus-oriented COLLADA .DAE (mm, Z_UP)
+   ========================================================================== */
+
+const Studio3D = (() => {
+  // ---------- Geometry Helpers ----------
+  function computeBounds(verts) {
+    if (!verts.length) return { minX: 0, maxX: 60, minY: 0, maxY: 60, minZ: 0, maxZ: 20, sx: 60, sy: 60, sz: 20 };
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let i = 0; i < verts.length; i++) {
+      const [x, y, z] = verts[i];
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    return {
+      minX, maxX, minY, maxY, minZ, maxZ,
+      sx: Math.max(0.1, maxX - minX),
+      sy: Math.max(0.1, maxY - minY),
+      sz: Math.max(0.1, maxZ - minZ),
+    };
+  }
+
+  function normalizeMesh(name, verts, tris) {
+    // Center X, Y at 0 and place contact bottom at Z = 0
+    const b = computeBounds(verts);
+    const cx = (b.minX + b.maxX) / 2;
+    const cy = (b.minY + b.maxY) / 2;
+    const outV = verts.map(([x, y, z]) => [x - cx, y - cy, z - b.minZ]);
+    return { name, verts: outV, tris, bounds: computeBounds(outV) };
+  }
+
+  function rotateMesh(mesh, axis) {
+    const outV = mesh.verts.map(([x, y, z]) => {
+      if (axis === "x") return [x, -z, y];
+      if (axis === "y") return [z, y, -x];
+      return [-y, x, z];
+    });
+    return normalizeMesh(mesh.name, outV, mesh.tris);
+  }
+
+  function scaleMesh(mesh, factor) {
+    if (!factor || factor <= 0) return mesh;
+    const outV = mesh.verts.map(([x, y, z]) => [x * factor, y * factor, z * factor]);
+    return normalizeMesh(mesh.name, outV, mesh.tris);
+  }
+
+  // ---------- 3D File Parsers (OBJ, STL ASCII/Binary, DAE) ----------
+  function parseOBJ(text, name = "Model.obj") {
+    const verts = [];
+    const tris = [];
+    const lines = text.split(/\r?\n/);
+    for (const line of lines) {
+      const t = line.trim();
+      if (t.startsWith("v ")) {
+        const p = t.split(/\s+/);
+        if (p.length >= 4) {
+          verts.push([parseFloat(p[1]) || 0, parseFloat(p[2]) || 0, parseFloat(p[3]) || 0]);
+        }
+      } else if (t.startsWith("f ")) {
+        const p = t.split(/\s+/).slice(1);
+        const idx = p.map(tok => {
+          const v = parseInt(tok.split("/")[0], 10);
+          return v < 0 ? verts.length + v : v - 1;
+        }).filter(i => i >= 0 && i < verts.length);
+        for (let i = 1; i + 1 < idx.length; i++) {
+          tris.push([idx[0], idx[i], idx[i + 1]]);
+        }
+      }
+    }
+    if (!verts.length) throw new Error("Plik .OBJ nie zawiera wierzchołków.");
+    return normalizeMesh(name, verts, tris);
+  }
+
+  function parseSTL(arrayBuffer, name = "Model.stl") {
+    const bytes = new Uint8Array(arrayBuffer);
+    const header = new TextDecoder("ascii").decode(bytes.slice(0, Math.min(256, bytes.length)));
+    const isBinary = (() => {
+      if (bytes.length < 84) return false;
+      const view = new DataView(arrayBuffer);
+      const triCount = view.getUint32(80, true);
+      if (84 + triCount * 50 === bytes.length) return true;
+      return !header.trimStart().startsWith("solid");
+    })();
+
+    const verts = [];
+    const tris = [];
+    if (isBinary) {
+      const view = new DataView(arrayBuffer);
+      const triCount = Math.min(view.getUint32(80, true), Math.floor((bytes.length - 84) / 50));
+      let offset = 84;
+      for (let i = 0; i < triCount; i++) {
+        offset += 12; // normal
+        const base = verts.length;
+        for (let k = 0; k < 3; k++) {
+          const x = view.getFloat32(offset, true);
+          const y = view.getFloat32(offset + 4, true);
+          const z = view.getFloat32(offset + 8, true);
+          verts.push([x, y, z]);
+          offset += 12;
+        }
+        tris.push([base, base + 1, base + 2]);
+        offset += 2; // attr
+      }
+    } else {
+      const text = new TextDecoder("utf-8").decode(bytes);
+      const re = /vertex\s+([+-]?[\d.eE+-]+)\s+([+-]?[\d.eE+-]+)\s+([+-]?[\d.eE+-]+)/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        verts.push([parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])]);
+      }
+      for (let i = 0; i + 2 < verts.length; i += 3) {
+        tris.push([i, i + 1, i + 2]);
+      }
+    }
+    if (!verts.length) throw new Error("Plik .STL jest pusty lub uszkodzony.");
+    return normalizeMesh(name, verts, tris);
+  }
+
+  function parseDAE(xmlText, name = "Model.dae") {
+    // Works both in browser (DOMParser) and Node tests (regex fallback)
+    let unitScale = 1000; // default COLLADA meters -> mm
+    const unitMatch = xmlText.match(/<unit[^>]*meter="([^"]+)"/i);
+    if (unitMatch) {
+      const mVal = parseFloat(unitMatch[1]);
+      if (mVal > 0) unitScale = mVal * 1000;
+    }
+
+    const verts = [];
+    const tris = [];
+
+    // Extract position float arrays & triangles
+    const floatArrays = {};
+    for (const m of xmlText.matchAll(/<float_array[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/float_array>/gi)) {
+      floatArrays[m[1]] = m[2].trim().split(/\s+/).map(Number);
+    }
+
+    const sourceToArray = {};
+    for (const m of xmlText.matchAll(/<source[^>]*id="([^"]+)"[^>]*>[\s\S]*?<accessor[^>]*source="#([^"]+)"/gi)) {
+      sourceToArray[m[1]] = m[2];
+    }
+
+    const vertToSource = {};
+    for (const m of xmlText.matchAll(/<vertices[^>]*id="([^"]+)"[^>]*>[\s\S]*?semantic="POSITION"[^>]*source="#([^"]+)"/gi)) {
+      vertToSource[m[1]] = m[2];
+    }
+
+    const meshBlocks = [...xmlText.matchAll(/<mesh>([\s\S]*?)<\/mesh>/gi)];
+    for (const mb of meshBlocks) {
+      const block = mb[1];
+      const prims = [...block.matchAll(/<(triangles|polylist)[^>]*>([\s\S]*?)<\/\1>/gi)];
+      for (const pr of prims) {
+        const pBody = pr[2];
+        const vInput = pBody.match(/<input[^>]*semantic="VERTEX"[^>]*source="#([^"]+)"[^>]*offset="(\d+)"/i)
+          || pBody.match(/<input[^>]*offset="(\d+)"[^>]*semantic="VERTEX"[^>]*source="#([^"]+)"/i);
+        const inputs = [...pBody.matchAll(/<input[^>]*offset="(\d+)"/gi)];
+        const stride = inputs.length ? Math.max(...inputs.map(x => parseInt(x[1], 10))) + 1 : 1;
+
+        let vertId = null, vOff = 0;
+        if (vInput) {
+          if (/^\d+$/.test(vInput[1])) { vOff = parseInt(vInput[1], 10); vertId = vInput[2]; }
+          else { vertId = vInput[1]; vOff = parseInt(vInput[2], 10); }
+        }
+        const srcId = vertId ? vertToSource[vertId] : null;
+        const arrId = srcId ? sourceToArray[srcId] : Object.keys(floatArrays)[0];
+        const arr = floatArrays[arrId];
+        const pMatch = pBody.match(/<p>([\s\S]*?)<\/p>/i);
+        if (!arr || !pMatch) continue;
+
+        const base = verts.length;
+        for (let i = 0; i + 2 < arr.length; i += 3) {
+          verts.push([arr[i] * unitScale, arr[i + 1] * unitScale, arr[i + 2] * unitScale]);
+        }
+
+        const pNums = pMatch[1].trim().split(/\s+/).map(Number);
+        const vcountMatch = pBody.match(/<vcount>([\s\S]*?)<\/vcount>/i);
+        if (vcountMatch) {
+          const vcounts = vcountMatch[1].trim().split(/\s+/).map(Number);
+          let cursor = 0;
+          for (const vc of vcounts) {
+            const polyIdx = [];
+            for (let k = 0; k < vc; k++) {
+              polyIdx.push(base + pNums[(cursor + k) * stride + vOff]);
+            }
+            for (let k = 1; k + 1 < polyIdx.length; k++) {
+              tris.push([polyIdx[0], polyIdx[k], polyIdx[k + 1]]);
+            }
+            cursor += vc;
+          }
+        } else {
+          const triCount = Math.floor(pNums.length / (stride * 3));
+          for (let t = 0; t < triCount; t++) {
+            const i0 = base + pNums[(t * 3) * stride + vOff];
+            const i1 = base + pNums[(t * 3 + 1) * stride + vOff];
+            const i2 = base + pNums[(t * 3 + 2) * stride + vOff];
+            tris.push([i0, i1, i2]);
+          }
+        }
+      }
+    }
+
+    if (!verts.length) throw new Error("Nie znaleziono geometrii w pliku .DAE.");
+    return normalizeMesh(name, verts, tris);
+  }
+
+  // ---------- Built-in Demo Meshes (so user can test immediately) ----------
+  function makeBoxMesh(cx, cy, z0, sx, sy, sz, verts, tris) {
+    const b = verts.length;
+    const x0 = cx - sx / 2, x1 = cx + sx / 2;
+    const y0 = cy - sy / 2, y1 = cy + sy / 2;
+    const z1 = z0 + sz;
+    verts.push(
+      [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+      [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+    );
+    const f = [
+      [0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7],
+      [0, 1, 5], [0, 5, 4], [2, 3, 7], [2, 7, 6],
+      [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5],
+    ];
+    f.forEach(([a, c, d]) => tris.push([b + a, b + c, b + d]));
+  }
+
+  function makeCylinderMesh(cx, cy, z0, r, h, segs, verts, tris) {
+    const b = verts.length;
+    const botCenter = b;
+    const topCenter = b + 1;
+    verts.push([cx, cy, z0], [cx, cy, z0 + h]);
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      verts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z0]);
+      verts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z0 + h]);
+    }
+    for (let i = 0; i < segs; i++) {
+      const n = (i + 1) % segs;
+      const b0 = b + 2 + i * 2, t0 = b0 + 1;
+      const b1 = b + 2 + n * 2, t1 = b1 + 1;
+      tris.push([botCenter, b1, b0], [topCenter, t0, t1]);
+      tris.push([b0, b1, t1], [b0, t1, t0]);
+    }
+  }
+
+  function createDemoLegMesh() {
+    const verts = [], tris = [];
+    // Mounting flange 60x60x4 at Z=0..4 (contact plane at Z=0!)
+    makeBoxMesh(0, 0, 0, 60, 60, 4, verts, tris);
+    // Collar + leg tube extending +Z (or up)
+    makeCylinderMesh(0, 0, 4, 24, 20, 18, verts, tris);
+    makeCylinderMesh(0, 0, 24, 15, 58, 16, verts, tris);
+    makeCylinderMesh(0, 0, 82, 24, 18, 18, verts, tris);
+    return normalizeMesh("Nozka_Podstawa_60x60_DEMO", verts, tris);
+  }
+
+  function createDemoLockMesh() {
+    const verts = [], tris = [];
+    // Faceplate 82.5 x 33 x 4 mm + rear body + front dial
+    makeBoxMesh(0, 0, 0, 82.5, 33, 5, verts, tris);
+    makeBoxMesh(0, 0, 5, 78, 26, 20, verts, tris);
+    makeCylinderMesh(25, 0, -18, 11.5, 18, 18, verts, tris);
+    return normalizeMesh("Zamek_Lehmann_82.5x33_DEMO", verts, tris);
+  }
+
+  // ---------- Corpus .CMK Code Generator from 3D Features ----------
+  function generateCmkFromFeatures(cfg, mesh, features) {
+    const safeName = (cfg.name || "OKUCIE_3D").trim();
+    const bw = Math.round(mesh.bounds.sx * 10) / 10;
+    const bh = Math.round(mesh.bounds.sy * 10) / 10;
+
+    const varLines = [
+      "[VARIJABLE]",
+      `_@${safeName} (${bw}x${bh} mm)==`,
+    ];
+    const formLines = ["[FORMULE]"];
+    const opBlocks = [];
+
+    if (cfg.mode === "joint") {
+      // Contact hardware mode: attaches to element plate obj1 and drills/mills touching board obj2
+      varLines.push("_przesuniecie_x=0");
+      varLines.push("_przesuniecie_y=0");
+      varLines.push("_kat_obrotu=0");
+      formLines.push("srodek_x=pmaxx/2+przesuniecie_x");
+      formLines.push("srodek_y=pmaxy/2+przesuniecie_y");
+      opBlocks.push(
+`[JOINT]
+JX=obj1.visina/2
+JY=obj1.debljina+5
+JZ=-obj1.sirina/2
+AutoOn=1`
+      );
+    } else {
+      // Board-mounted mode (J=0): centers on height and offsets from edge
+      varLines.push("_krawedz=1");
+      varLines.push(`_od_krawedzi=${cfg.edgeGap ?? 37}`);
+      varLines.push("_przesuniecie_y=0");
+      varLines.push("_strona_obrobki=0");
+      formLines.push(`srodek_x=IF(krawedz=0;od_krawedzi+${(bw / 2).toFixed(1)};obj1.visina-od_krawedzi-${(bw / 2).toFixed(1)})`);
+      formLines.push("srodek_y=obj1.sirina/2+przesuniecie_y");
+    }
+
+    const drills = features.filter(f => f.type === "DRILL");
+    const pockets = features.filter(f => f.type === "POCKET");
+    const J = cfg.mode === "joint" ? 1 : 0;
+    const GS = cfg.mode === "joint" ? "obj2.autost" : "strona_obrobki";
+
+    if (drills.length > 0) {
+      const gLines = [
+        "[GRUPA1]",
+        `J=${J}`,
+        `GB=${drills.length}`,
+        `GN=${safeName.replace(/\s+/g, "_")}_Otwory`,
+        "GX=srodek_x",
+        "GY=srodek_y",
+        `GS=${GS}`,
+        `GK=${cfg.mode === "joint" ? "kat_obrotu" : "0"}`,
+        "GP=0",
+      ];
+      drills.forEach((d, idx) => {
+        const n = idx + 1;
+        gLines.push(`RX${n}=${d.x.toFixed(2)}`);
+        gLines.push(`RY${n}=${d.y.toFixed(2)}`);
+        gLines.push(`RF${n}=${d.dia}`);
+        gLines.push(`RD${n}=${d.depth}`);
+      });
+      opBlocks.push(gLines.join("\n"));
+    }
+
+    pockets.forEach((p, idx) => {
+      const n = idx + 1;
+      const gxExpr = p.x === 0 ? "srodek_x" : `srodek_x${p.x >= 0 ? "+" : ""}${p.x.toFixed(2)}`;
+      const gyExpr = p.y === 0 ? "srodek_y" : `srodek_y${p.y >= 0 ? "+" : ""}${p.y.toFixed(2)}`;
+      opBlocks.push(
+`[POCKET${n}]
+J=${J}
+GB=1
+GN=${(p.label || "Kieszen_" + n).replace(/\s+/g, "_")}
+GD=${p.depth}
+GX=${gxExpr}
+GY=${gyExpr}
+GS=${GS}
+GK=${cfg.mode === "joint" ? "kat_obrotu" : "0"}
+GH=${p.h}
+GW=${p.w}
+GCR=${p.r}
+GSD=1
+GXY=80
+GFE=2000
+PMT=1
+CUT=${p.cut ?? 1}`
+      );
+    });
+
+    if (cfg.hardwareCode && cfg.hardwareCode.trim()) {
+      opBlocks.push(`[POTROSNI1]\nGB=1\nPP1=1\nPK1=1\nPS1=${cfg.hardwareCode.trim()}`);
+    }
+
+    return [varLines.join("\n"), formLines.join("\n"), ...opBlocks].join("\n\n");
+  }
+
+  // ---------- Corpus-Oriented COLLADA .DAE Exporter ----------
+  function exportCorpusDae(mesh) {
+    // Apply Corpus Z_UP -> Y_UP pre-compensation (x, -z, y) so it imports upright in mm
+    const positions = [];
+    const indices = [];
+    for (const [x, y, z] of mesh.verts) {
+      positions.push(x.toFixed(3), (-z).toFixed(3), y.toFixed(3));
+    }
+    for (const [a, b, c] of mesh.tris) {
+      indices.push(a, b, c);
+    }
+    const now = new Date().toISOString();
+    return `<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor><authoring_tool>Corpus Studio 3D Exporter</authoring_tool></contributor>
+    <created>${now}</created>
+    <modified>${now}</modified>
+    <unit name="millimeter" meter="0.001"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_geometries>
+    <geometry id="mesh-geo" name="${mesh.name}">
+      <mesh>
+        <source id="mesh-pos">
+          <float_array id="mesh-pos-arr" count="${positions.length}">${positions.join(" ")}</float_array>
+          <technique_common>
+            <accessor source="#mesh-pos-arr" count="${mesh.verts.length}" stride="3">
+              <param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="mesh-verts"><input semantic="POSITION" source="#mesh-pos"/></vertices>
+        <triangles count="${mesh.tris.length}">
+          <input semantic="VERTEX" source="#mesh-verts" offset="0"/>
+          <p>${indices.join(" ")}</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="ModelNode" name="${mesh.name}">
+        <instance_geometry url="#mesh-geo"/>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene><instance_visual_scene url="#Scene"/></scene>
+</COLLADA>`;
+  }
+
+  // ---------- Canvas Renderers (2D Contact Plane + 3D Interactive Mesh) ----------
+  function drawContact2D(canvas, mesh, features, selectedIdx) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const bg = dark ? "#15181e" : "#faf9f6";
+    const gridCol = dark ? "rgba(255,255,255,0.06)" : "rgba(24,26,31,0.07)";
+    const meshStroke = dark ? "rgba(173,181,196,0.34)" : "rgba(44,50,62,0.32)";
+    const meshFill = dark ? "rgba(77,142,255,0.08)" : "rgba(29,95,214,0.06)";
+    const axisCol = dark ? "rgba(94,155,255,0.55)" : "rgba(29,95,214,0.5)";
+    const dimCol = dark ? "#9aa3b5" : "#5a6272";
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const b = mesh.bounds;
+    const spanX = Math.max(b.sx * 1.45, 50);
+    const spanY = Math.max(b.sy * 1.45, 50);
+    const scale = Math.min((w - 72) / spanX, (h - 72) / spanY);
+    const cx = w / 2;
+    const cy = h / 2;
+    const tx = x => cx + x * scale;
+    const ty = y => cy - y * scale;
+
+    // 10mm grid
+    ctx.strokeStyle = gridCol;
+    ctx.lineWidth = 1;
+    const step = spanX > 300 ? 25 : 10;
+    for (let gx = -Math.ceil(spanX / 2 / step) * step; gx <= spanX / 2; gx += step) {
+      ctx.beginPath(); ctx.moveTo(tx(gx), 14); ctx.lineTo(tx(gx), h - 14); ctx.stroke();
+    }
+    for (let gy = -Math.ceil(spanY / 2 / step) * step; gy <= spanY / 2; gy += step) {
+      ctx.beginPath(); ctx.moveTo(14, ty(gy)); ctx.lineTo(w - 14, ty(gy)); ctx.stroke();
+    }
+
+    // Draw 3D mesh orthographic XY projection (decimate if > 4000 tris for 60fps)
+    const stride = Math.max(1, Math.floor(mesh.tris.length / 2500));
+    ctx.fillStyle = meshFill;
+    ctx.strokeStyle = meshStroke;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    for (let i = 0; i < mesh.tris.length; i += stride) {
+      const [i0, i1, i2] = mesh.tris[i];
+      const v0 = mesh.verts[i0], v1 = mesh.verts[i1], v2 = mesh.verts[i2];
+      if (!v0 || !v1 || !v2) continue;
+      ctx.moveTo(tx(v0[0]), ty(v0[1]));
+      ctx.lineTo(tx(v1[0]), ty(v1[1]));
+      ctx.lineTo(tx(v2[0]), ty(v2[1]));
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Bounding box of 3D footprint
+    ctx.save();
+    ctx.strokeStyle = axisCol;
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(tx(b.minX), ty(b.maxY), b.sx * scale, b.sy * scale);
+    // Center crosshairs (0, 0)
+    ctx.beginPath();
+    ctx.moveTo(tx(b.minX) - 16, cy); ctx.lineTo(tx(b.maxX) + 16, cy);
+    ctx.moveTo(cx, ty(b.maxY) - 16); ctx.lineTo(cx, ty(b.minY) + 16);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw placed features
+    features.forEach((f, idx) => {
+      const fx = tx(f.x), fy = ty(f.y);
+      const sel = idx === selectedIdx;
+      if (f.type === "DRILL") {
+        const r = Math.max(4, (f.dia / 2) * scale);
+        ctx.beginPath();
+        ctx.arc(fx, fy, r, 0, Math.PI * 2);
+        ctx.fillStyle = sel ? "rgba(29,95,214,0.32)" : "rgba(15,118,110,0.28)";
+        ctx.fill();
+        ctx.strokeStyle = sel ? "#1d5fd6" : "#0f766e";
+        ctx.lineWidth = sel ? 2.4 : 1.7;
+        ctx.stroke();
+        ctx.font = "600 10.5px ui-monospace, monospace";
+        ctx.fillStyle = sel ? "#1d5fd6" : (dark ? "#2dd4bf" : "#0f766e");
+        ctx.textAlign = "center";
+        ctx.fillText(`Ø${f.dia}`, fx, fy - r - 4);
+      } else {
+        const pw = f.w * scale, ph = f.h * scale, pr = Math.min(f.r * scale, pw / 2, ph / 2);
+        ctx.beginPath();
+        const x0 = fx - pw / 2, y0 = fy - ph / 2;
+        ctx.moveTo(x0 + pr, y0);
+        ctx.lineTo(x0 + pw - pr, y0); ctx.arcTo(x0 + pw, y0, x0 + pw, y0 + pr, pr);
+        ctx.lineTo(x0 + pw, y0 + ph - pr); ctx.arcTo(x0 + pw, y0 + ph, x0 + pw - pr, y0 + ph, pr);
+        ctx.lineTo(x0 + pr, y0 + ph); ctx.arcTo(x0, y0 + ph, x0, y0 + ph - pr, pr);
+        ctx.lineTo(x0, y0 + pr); ctx.arcTo(x0, y0, x0 + pr, y0, pr);
+        ctx.closePath();
+        ctx.fillStyle = sel ? "rgba(29,95,214,0.28)" : "rgba(184,102,20,0.24)";
+        ctx.fill();
+        ctx.strokeStyle = sel ? "#1d5fd6" : "#b86614";
+        ctx.lineWidth = sel ? 2.4 : 1.8;
+        ctx.stroke();
+        ctx.font = "600 10.5px ui-monospace, monospace";
+        ctx.fillStyle = sel ? "#1d5fd6" : (dark ? "#e5943c" : "#b86614");
+        ctx.textAlign = "center";
+        ctx.fillText(`${f.w}×${f.h}`, fx, fy + ph / 2 + 12);
+      }
+    });
+
+    // Footprint header dimensions
+    ctx.font = "600 11px ui-monospace, monospace";
+    ctx.fillStyle = dimCol;
+    ctx.textAlign = "left";
+    ctx.fillText(`Obrys 3D (styk Z=0): ${b.sx.toFixed(1)} × ${b.sy.toFixed(1)} × ${b.sz.toFixed(1)} mm | Siatka: ${step} mm`, 12, 18);
+
+    return { cx, cy, scale };
+  }
+
+  function drawMesh3D(canvas, mesh, features, cam) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    ctx.fillStyle = dark ? "#15181e" : "#faf9f6";
+    ctx.fillRect(0, 0, w, h);
+
+    const b = mesh.bounds;
+    const maxDim = Math.max(b.sx, b.sy, b.sz, 40);
+    const scale = (Math.min(w, h) * 0.62) / maxDim;
+    const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const cz = b.sz / 2;
+
+    function proj(x, y, z) {
+      const rz = z - cz;
+      const x1 = x * cyaw - y * syaw;
+      const y1 = x * syaw + y * cyaw;
+      const z2 = rz * cp - y1 * sp;
+      const depth = y1 * cp + rz * sp;
+      return [w / 2 + x1 * scale, h / 2 - z2 * scale, depth];
+    }
+
+    // Contact plane reference plate at Z = 0
+    const pad = Math.max(b.sx, b.sy) * 0.65;
+    const p0 = proj(-pad, -pad, 0), p1 = proj(pad, -pad, 0), p2 = proj(pad, pad, 0), p3 = proj(-pad, pad, 0);
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+    ctx.closePath();
+    ctx.fillStyle = dark ? "rgba(235, 224, 200, 0.08)" : "rgba(180, 160, 125, 0.22)";
+    ctx.fill();
+    ctx.strokeStyle = dark ? "rgba(235,224,200,0.22)" : "rgba(120,104,76,0.4)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Painter-sorted 3D triangles (decimate huge meshes to stay snappy)
+    const stride = Math.max(1, Math.floor(mesh.tris.length / 2400));
+    const drawList = [];
+    for (let i = 0; i < mesh.tris.length; i += stride) {
+      const [i0, i1, i2] = mesh.tris[i];
+      const v0 = mesh.verts[i0], v1 = mesh.verts[i1], v2 = mesh.verts[i2];
+      if (!v0 || !v1 || !v2) continue;
+      const a = proj(v0[0], v0[1], v0[2]);
+      const bb = proj(v1[0], v1[1], v1[2]);
+      const c = proj(v2[0], v2[1], v2[2]);
+      // Simple directional shading
+      const ux = v1[0] - v0[0], uy = v1[1] - v0[1], uz = v1[2] - v0[2];
+      const vx = v2[0] - v0[0], vy = v2[1] - v0[1], vz = v2[2] - v0[2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const shade = 0.55 + 0.45 * Math.abs((nx * 0.4 + ny * 0.5 + nz * 0.76) / nl);
+      drawList.push({ a, b: bb, c, d: (a[2] + bb[2] + c[2]) / 3, shade });
+    }
+    drawList.sort((p, q) => p.d - q.d);
+
+    for (const t of drawList) {
+      const base = dark ? 115 : 155;
+      const v = Math.round(base * t.shade);
+      ctx.beginPath();
+      ctx.moveTo(t.a[0], t.a[1]);
+      ctx.lineTo(t.b[0], t.b[1]);
+      ctx.lineTo(t.c[0], t.c[1]);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${v}, ${v + 8}, ${v + 18}, 0.72)`;
+      ctx.fill();
+      ctx.strokeStyle = dark ? "rgba(255,255,255,0.12)" : "rgba(24,26,31,0.16)";
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+
+    // Draw drills & pockets going into the board below Z = 0
+    for (const f of features) {
+      if (f.type === "DRILL") {
+        const r = f.dia / 2;
+        const ptsTop = [], ptsBot = [];
+        for (let s = 0; s < 14; s++) {
+          const a = (s / 14) * Math.PI * 2;
+          ptsTop.push(proj(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r, 0));
+          ptsBot.push(proj(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r, -f.depth));
+        }
+        for (const pts of [ptsBot, ptsTop]) {
+          ctx.beginPath();
+          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1])));
+          ctx.closePath();
+          ctx.fillStyle = "rgba(15, 118, 110, 0.38)";
+          ctx.fill();
+          ctx.strokeStyle = "#0f766e";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      } else {
+        const hw = f.w / 2, hh = f.h / 2;
+        const corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+        for (const zVal of [-f.depth, 0]) {
+          ctx.beginPath();
+          corners.forEach(([dx, dy], idx) => {
+            const pt = proj(f.x + dx, f.y + dy, zVal);
+            if (idx === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+          });
+          ctx.closePath();
+          ctx.fillStyle = "rgba(184, 102, 20, 0.34)";
+          ctx.fill();
+          ctx.strokeStyle = "#b86614";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  return {
+    parseOBJ,
+    parseSTL,
+    parseDAE,
+    rotateMesh,
+    scaleMesh,
+    createDemoLegMesh,
+    createDemoLockMesh,
+    generateCmkFromFeatures,
+    exportCorpusDae,
+    drawContact2D,
+    drawMesh3D,
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = Studio3D;
+}
+
+
+// === app.js ===
+/* ==========================================================================
+   Corpus Studio — Application Controller & Multi-Page Views
+   ========================================================================== */
+
+const CorpusApp = (() => {
+  const STORAGE_KEY = "corpus_studio_library_v1";
+  const THEME_KEY = "corpus_studio_theme_v1";
+
+  const PAGE_META = {
+    library: {
+      title: "Biblioteka Makr .CMK",
+      subtitle: "Twoje makra zapisane lokalnie w przeglądarce — gotowe do pracy w biurze i przy CNC",
+    },
+    editor: {
+      title: "Edytor Makra .CMK",
+      subtitle: "Parametry na żywo, obliczanie [FORMULE], podgląd 2D / Przekrój / 3D i eksport .CMK / .DXF",
+    },
+    builder: {
+      title: "Kreator Makr od zera",
+      subtitle: "Wyklikaj kieszenie, nawierty i nacięcia — aplikacja sama napisze kod [VARIJABLE] i [FORMULE]",
+    },
+    hardware: {
+      title: "Konfigurator Gotowych Okuć",
+      subtitle: "Szybkie generowanie sprawdzonych makr katalogowych pod Twój front",
+    },
+    reference: {
+      title: "Ściągawka Corpus & Tester Formuł",
+      subtitle: "Składnia Corpus 2026 po polsku + piaskownica do testowania wzorów IF(...)",
+    },
+    studio3d: {
+      title: "Studio 3D → Makro (.OBJ / .STL / .DAE)",
+      subtitle: "Wrzuć obiekt 3D, kliknij miejsca wierceń i kieszeni na płaszczyźnie styku i wygeneruj .CMK + .DAE",
+    },
+  };
+
+  const state = {
+    page: "library",
+    library: [],
+    libFilter: "all",
+    libSearch: "",
+    activeMacroId: null,
+    editor: {
+      filename: "ZAM_AUTO_SZYFROWY_LEHMANN.CMK",
+      name: "Lehmann 57/58/59 — Auto (37/27 mm)",
+      code: "",
+      doc: null,
+      board: { w: 396, h: 470, t: 18 },
+      viewMode: "2d",
+      cam: { yaw: -0.62, pitch: 0.72 },
+      dirty: false,
+    },
+    builder: {
+      name: "Nowe Makro Parametryczne",
+      filename: "MOJE_MAKRO_AUTO.CMK",
+      hardwareCode: "",
+      board: { w: 396, h: 470, t: 18 },
+      ops: [
+        {
+          id: "op1",
+          type: "POCKET",
+          label: "Kieszen_1",
+          w: 79.5,
+          h: 27.5,
+          r: 7,
+          depthMode: "through",
+          depth: 12,
+          xRule: "edge_dual", // edge_dual (37/27), right, left, center, fixed
+          xOffset: 37,
+          xOffsetAlt: 27,
+          yRule: "center", // center, bottom, top, fixed
+          yOffset: 100,
+          side: 0,
+        }
+      ],
+    },
+    hwOpts: {
+      frontType: "0",
+      edge: "1",
+      gapNak: 37,
+      gapBlizn: 27,
+    },
+    sandbox: {
+      expr: "IF(typ_frontu=0; obj1.visina-37-79.5/2; obj1.visina-27-79.5/2)",
+      w: 396,
+      h: 470,
+      t: 18,
+      typ_frontu: 0,
+      krawedz: 1,
+    },
+    s3d: {
+      mesh: null,
+      name: "NOZKA_NIESTANDARDOWA",
+      mode: "joint",
+      hardwareCode: "",
+      tool: "DRILL",
+      snap: 1,
+      selectedIdx: 0,
+      cam: { yaw: -0.65, pitch: 0.58 },
+      view2dMeta: { cx: 200, cy: 170, scale: 3 },
+      features: [
+        { type: "POCKET", label: "Otwor_srodkowy", x: 0, y: 0, w: 16, h: 16, r: 8, depth: 13, cut: 1 },
+        { type: "DRILL", label: "Wkret_1", x: -18, y: -18, dia: 3, depth: 1.5 },
+        { type: "DRILL", label: "Wkret_2", x: 18, y: -18, dia: 3, depth: 1.5 },
+        { type: "DRILL", label: "Wkret_3", x: -18, y: 18, dia: 3, depth: 1.5 },
+        { type: "DRILL", label: "Wkret_4", x: 18, y: 18, dia: 3, depth: 1.5 },
+      ],
+    },
+  };
+
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+
+  function escHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg) {
+    const container = $("toastContainer");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 2900);
+  }
+
+  function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function safeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+  }
+
+  function safeSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (_) {}
+  }
+
+  function loadLibrary() {
+    try {
+      const raw = safeGet(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          state.library = parsed;
+          return;
+        }
+      }
+    } catch (_) {}
+    state.library = CorpusPresets.STARTER_LIBRARY.map(m => ({ ...m, board: { ...m.board } }));
+    saveLibrary();
+  }
+
+  function saveLibrary() {
+    try {
+      safeSet(STORAGE_KEY, JSON.stringify(state.library));
+    } catch (_) {}
+    updateSidebarBadges();
+  }
+
+  function updateSidebarBadges() {
+    const countEl = $("navCountLibrary");
+    if (countEl) countEl.textContent = String(state.library.length);
+    const activeName = $("sidebarActiveMacro");
+    if (activeName) activeName.textContent = state.editor.filename || "Brak";
+  }
+
+  // ---------- Navigation ----------
+  function navigate(page) {
+    if (!PAGE_META[page]) return;
+    state.page = page;
+    document.querySelectorAll(".nav-item[data-page]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.page === page);
+    });
+    document.querySelectorAll(".page-view").forEach(v => {
+      v.classList.toggle("active", v.id === `page-${page}`);
+    });
+    $("topbarTitle").textContent = PAGE_META[page].title;
+    $("topbarSubtitle").textContent = PAGE_META[page].subtitle;
+
+    // Close mobile sidebar if open
+    $("sidebar").classList.remove("open");
+    $("sidebarBackdrop").classList.remove("open");
+
+    if (page === "library") renderLibrary();
+    if (page === "editor") {
+      renderEditorAll();
+      requestAnimationFrame(drawEditorCanvas);
+    }
+    if (page === "builder") {
+      renderBuilder();
+      requestAnimationFrame(drawBuilderCanvas);
+    }
+    if (page === "hardware") renderHardware();
+    if (page === "reference") renderReference();
+    if (page === "studio3d") {
+      renderStudio3D();
+      requestAnimationFrame(drawStudio3D);
+    }
+  }
+
+  // ---------- PAGE 1: LIBRARY ----------
+  function renderLibrary() {
+    const grid = $("libraryGrid");
+    const q = state.libSearch.trim().toLowerCase();
+    const cat = state.libFilter;
+
+    const filtered = state.library.filter(m => {
+      const matchCat = cat === "all" || m.category === cat;
+      const matchQ = !q || m.name.toLowerCase().includes(q) || m.filename.toLowerCase().includes(q) || (m.description || "").toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="panel" style="grid-column:1/-1;"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:34px;">Brak makr pasujących do filtra. Wrzuć plik .CMK powyżej albo utwórz nowe makro w Kreatorze.</div></div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(m => {
+      const sum = CmkEngine.summarizeMacro(m.code);
+      const isAct = m.id === state.activeMacroId;
+      return `
+        <article class="macro-card ${isAct ? "is-active" : ""}">
+          <div class="macro-card-top">
+            <div>
+              <h3 class="macro-card-title">${escHtml(m.name)}</h3>
+              <div class="macro-card-file">${escHtml(m.filename)}</div>
+            </div>
+            ${isAct ? `<span class="tag tag-formula">Aktywne</span>` : ""}
+          </div>
+          <p class="macro-card-desc">${escHtml(m.description || "Własne makro Corpus .CMK")}</p>
+          <div class="macro-card-tags">
+            ${sum.hasPocket ? `<span class="tag tag-pocket">POCKET</span>` : ""}
+            ${sum.hasDrill ? `<span class="tag tag-drill">DRILL</span>` : ""}
+            ${sum.hasSaw ? `<span class="tag tag-saw">PILA</span>` : ""}
+            ${sum.hasFormulas ? `<span class="tag tag-formula">FORMULE</span>` : ""}
+            ${sum.hasHardware ? `<span class="tag tag-neutral">OKUCIE</span>` : ""}
+            <span class="tag tag-neutral">${sum.varCount} zm.</span>
+          </div>
+          <div class="macro-card-actions">
+            <button class="btn btn-primary btn-sm" data-lib-open="${escHtml(m.id)}">Otwórz w Edytorze</button>
+            <button class="btn btn-sm" data-lib-dl="${escHtml(m.id)}" title="Pobierz plik .CMK">.CMK</button>
+            <button class="btn btn-sm btn-ghost" data-lib-dup="${escHtml(m.id)}" title="Duplikuj">Kopia</button>
+            <button class="btn btn-sm btn-danger" style="margin-left:auto;" data-lib-del="${escHtml(m.id)}" title="Usuń z biblioteki">Usuń</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function openMacroInEditor(id) {
+    const m = state.library.find(x => x.id === id);
+    if (!m) return;
+    state.activeMacroId = m.id;
+    state.editor.name = m.name;
+    state.editor.filename = m.filename;
+    state.editor.board = { ...(m.board || { w: 396, h: 470, t: 18 }) };
+    loadCodeIntoEditor(m.code, false);
+    updateSidebarBadges();
+    navigate("editor");
+  }
+
+  function importCmkFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    let imported = 0;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        const sum = CmkEngine.summarizeMacro(text);
+        const category = sum.hasSaw ? "pila" : sum.hasDrill && !sum.hasPocket ? "nawierty" : "wlasne";
+        const newItem = {
+          id: "usr-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          name: file.name.replace(/\.cmk$/i, ""),
+          filename: file.name.toUpperCase().endsWith(".CMK") ? file.name : file.name + ".CMK",
+          category,
+          description: "Zaimportowany plik .CMK",
+          board: { w: 396, h: 470, t: 18 },
+          code: text,
+        };
+        state.library.unshift(newItem);
+        saveLibrary();
+        imported++;
+        if (imported === files.length) {
+          renderLibrary();
+          showToast(`Zaimportowano ${imported} plik(ów) .CMK do biblioteki.`);
+          if (imported === 1) openMacroInEditor(newItem.id);
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // ---------- PAGE 2: EDITOR ----------
+  function loadCodeIntoEditor(code, markDirty = true) {
+    state.editor.code = code;
+    state.editor.doc = CmkEngine.parseCmk(code);
+    state.editor.dirty = markDirty;
+    if (state.page === "editor") {
+      renderEditorAll();
+    }
+  }
+
+  function renderEditorAll() {
+    const ed = state.editor;
+    if (!ed.doc) ed.doc = CmkEngine.parseCmk(ed.code);
+
+    $("edFilenameInput").value = ed.filename;
+    $("edBoardW").value = ed.board.w;
+    $("edBoardH").value = ed.board.h;
+    $("edBoardT").value = ed.board.t;
+    $("edRawCode").value = CmkEngine.serializeCmk(ed.doc).replace(/\r\n/g, "\n");
+
+    renderEditorVars();
+    updateEditorComputed();
+  }
+
+  function renderEditorVars() {
+    const container = $("edVarList");
+    const vars = state.editor.doc.vars;
+    if (!vars.length) {
+      container.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);">Ten plik nie ma sekcji [VARIJABLE]. Możesz edytować kod bezpośrednio w panelu poniżej.</div>`;
+      return;
+    }
+
+    container.innerHTML = vars.map((v, idx) => {
+      if (v.isHeader) {
+        return `<div class="var-group-title">${escHtml(v.label)}</div>`;
+      }
+      const meta = CorpusPresets.VAR_META[v.name] || {};
+      const label = meta.label || v.name.replace(/_/g, " ");
+      if (meta.type === "select") {
+        const opts = meta.options.map(([val, text]) =>
+          `<option value="${escHtml(val)}" ${String(v.value) === String(val) ? "selected" : ""}>${escHtml(text)}</option>`
+        ).join("");
+        return `
+          <div class="var-row">
+            <div class="var-row-head">
+              <label class="var-label" for="edvar-${idx}">${escHtml(label)}</label>
+              <span class="var-code-name">${escHtml(v.rawKey)}</span>
+            </div>
+            <select class="select input-sm" id="edvar-${idx}" data-var-idx="${idx}">${opts}</select>
+          </div>
+        `;
+      }
+      const numVal = parseFloat(String(v.value).replace(",", "."));
+      const isNum = !isNaN(numVal);
+      const min = meta.min ?? 0;
+      const max = meta.max ?? Math.max(200, Math.ceil((isNum ? numVal : 50) * 2));
+      const step = meta.step ?? 0.5;
+      return `
+        <div class="var-row">
+          <div class="var-row-head">
+            <label class="var-label" for="edvar-${idx}">${escHtml(label)}</label>
+            <span class="var-code-name">${escHtml(v.rawKey)}</span>
+          </div>
+          <div class="var-control-row">
+            ${isNum ? `<input class="var-range" type="range" min="${min}" max="${max}" step="${step}" value="${numVal}" data-var-range="${idx}" aria-label="${escHtml(label)}" />` : ""}
+            <input class="input input-sm var-num-input" id="edvar-${idx}" type="text" value="${escHtml(v.value)}" data-var-idx="${idx}" />
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateEditorComputed() {
+    const ed = state.editor;
+    const { evaluatedFormulas, ops, hardware, hasJoint } = CmkEngine.extractOperations(ed.doc, ed.board);
+
+    // Formulas panel
+    const fWrap = $("edFormulasPanel");
+    const fList = $("edFormulasList");
+    if (evaluatedFormulas.length > 0) {
+      fWrap.style.display = "block";
+      fList.innerHTML = evaluatedFormulas.map(f => `
+        <div class="formula-item">
+          <div style="min-width:0;">
+            <div><strong>${escHtml(f.name)}</strong></div>
+            <div class="formula-expr" title="${escHtml(f.expr)}">= ${escHtml(f.expr)}</div>
+          </div>
+          <div class="formula-val">${Number(f.val).toFixed(2).replace(/\.00$/, "")} mm</div>
+        </div>
+      `).join("");
+    } else {
+      fWrap.style.display = "none";
+    }
+
+    // Diagnostics
+    const diags = CmkEngine.diagnose(ops, ed.board, hasJoint);
+    $("edDiagList").innerHTML = diags.map(d => `
+      <div class="diag-item diag-${d.level}">${escHtml(d.msg)}</div>
+    `).join("");
+
+    // Operations table
+    const tbody = $("edOpsBody");
+    const rows = ops.map(op => {
+      if (op.type === "POCKET") {
+        return `<tr>
+          <td><span class="tag tag-pocket">POCKET</span></td>
+          <td>${escHtml(op.name)}</td>
+          <td>X=${op.x.toFixed(1)}, Y=${op.y.toFixed(1)}</td>
+          <td>${op.w}×${op.h} R${op.r}</td>
+          <td>${op.d.toFixed(1)} mm (GS=${op.side})</td>
+        </tr>`;
+      }
+      if (op.type === "DRILL") {
+        return `<tr>
+          <td><span class="tag tag-drill">DRILL</span></td>
+          <td>${escHtml(op.name)}</td>
+          <td>X=${op.x.toFixed(1)}, Y=${op.y.toFixed(1)}</td>
+          <td>Ø${op.dia}</td>
+          <td>${op.d.toFixed(1)} mm (GS=${op.side})</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td><span class="tag tag-saw">PILA</span></td>
+        <td>${escHtml(op.name)}</td>
+        <td>(${op.x1.toFixed(1)},${op.y1.toFixed(1)})→(${op.x2.toFixed(1)},${op.y2.toFixed(1)})</td>
+        <td>szer. ${op.w}</td>
+        <td>${op.d.toFixed(1)} mm (GS=${op.side})</td>
+      </tr>`;
+    });
+
+    hardware.forEach(hw => {
+      rows.push(`<tr>
+        <td><span class="tag tag-neutral">OKUCIE</span></td>
+        <td colspan="3">Kod Corpus: <strong>${escHtml(hw.code)}</strong></td>
+        <td>Ilość: ${hw.qty} szt.</td>
+      </tr>`);
+    });
+
+    tbody.innerHTML = rows.length
+      ? rows.join("")
+      : `<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">Brak obróbek do wyświetlenia.</td></tr>`;
+
+    drawEditorCanvas();
+  }
+
+  function drawEditorCanvas() {
+    const canvas = $("editorCanvas");
+    if (!canvas || state.page !== "editor") return;
+    const { ops } = CmkEngine.extractOperations(state.editor.doc, state.editor.board);
+    const hint = $("edCanvasHint");
+    if (state.editor.viewMode === "2d") {
+      CanvasRenderer.draw2D(canvas, state.editor.board, ops);
+      hint.textContent = "Rysunek 2D • Układ Corpus: (0,0) w lewym dolnym rogu";
+    } else if (state.editor.viewMode === "section") {
+      CanvasRenderer.drawSection(canvas, state.editor.board, ops);
+      hint.textContent = "Przekrój poprzeczny • Podgląd głębokości i przelotu";
+    } else {
+      CanvasRenderer.draw3D(canvas, state.editor.board, ops, state.editor.cam);
+      hint.textContent = "Widok 3D • Przeciągnij myszką, aby obrócić płytę";
+    }
+  }
+
+  // ---------- PAGE 3: VISUAL BUILDER ----------
+  function generateBuilderCode() {
+    const b = state.builder;
+    const varLines = ["[VARIJABLE]", `_@${b.name || "Ustawienia Makra"}==`];
+    const formLines = ["[FORMULE]"];
+    const opSections = [];
+
+    let hasDual = false;
+    let hasEdge = false;
+    let hasThrough = false;
+
+    b.ops.forEach(op => {
+      if (op.xRule === "edge_dual") { hasDual = true; hasEdge = true; }
+      if (op.xRule === "right" || op.xRule === "left") hasEdge = true;
+      if (op.depthMode === "through") hasThrough = true;
+    });
+
+    if (hasDual) {
+      varLines.push("_typ_frontu=0");
+      varLines.push("_odmak_nakladany=37");
+      varLines.push("_odmak_blizniaczy=27");
+      formLines.push("odmak=IF(typ_frontu=0;odmak_nakladany;odmak_blizniaczy)");
+    }
+    if (hasEdge) {
+      varLines.push("_krawedz=1");
+    }
+    if (hasThrough) {
+      varLines.push("_zapas_przelotu=0.5");
+      formLines.push("gleb_przelot=obj1.debljina+zapas_przelotu");
+    }
+
+    let pocketIdx = 0, drillIdx = 0, sawIdx = 0;
+
+    b.ops.forEach((op, idx) => {
+      const n = idx + 1;
+      const halfSpan = op.type === "POCKET" ? `szer_${n}/2` : "0";
+
+      // X Formula
+      let xExpr = String(op.xOffset);
+      if (op.xRule === "edge_dual") {
+        xExpr = `IF(krawedz=0;odmak+${halfSpan};obj1.visina-odmak-${halfSpan})`;
+      } else if (op.xRule === "right") {
+        varLines.push(`_od_krawedzi_${n}=${op.xOffset}`);
+        xExpr = op.type === "POCKET" ? `obj1.visina-od_krawedzi_${n}-szer_${n}/2` : `obj1.visina-od_krawedzi_${n}`;
+      } else if (op.xRule === "left") {
+        varLines.push(`_od_krawedzi_${n}=${op.xOffset}`);
+        xExpr = op.type === "POCKET" ? `od_krawedzi_${n}+szer_${n}/2` : `od_krawedzi_${n}`;
+      } else if (op.xRule === "center") {
+        xExpr = "obj1.visina/2";
+      } else {
+        varLines.push(`_poz_x_${n}=${op.xOffset}`);
+        xExpr = `poz_x_${n}`;
+      }
+
+      // Y Formula
+      let yExpr = String(op.yOffset);
+      if (op.yRule === "center") {
+        yExpr = "obj1.sirina/2";
+      } else if (op.yRule === "bottom") {
+        varLines.push(`_od_dolu_${n}=${op.yOffset}`);
+        yExpr = `od_dolu_${n}`;
+      } else if (op.yRule === "top") {
+        varLines.push(`_od_gory_${n}=${op.yOffset}`);
+        yExpr = `obj1.sirina-od_gory_${n}`;
+      } else {
+        varLines.push(`_poz_y_${n}=${op.yOffset}`);
+        yExpr = `poz_y_${n}`;
+      }
+
+      const depthExpr = op.depthMode === "through" ? "gleb_przelot" : `gleb_${n}`;
+      if (op.depthMode !== "through") {
+        varLines.push(`_gleb_${n}=${op.depth}`);
+      }
+
+      if (op.type === "POCKET") {
+        pocketIdx++;
+        varLines.push(`_szer_${n}=${op.w}`);
+        varLines.push(`_wys_${n}=${op.h}`);
+        varLines.push(`_promien_${n}=${op.r}`);
+        formLines.push(`px_${n}=${xExpr}`);
+        formLines.push(`py_${n}=${yExpr}`);
+        opSections.push(
+`[POCKET${pocketIdx}]
+J=0
+GB=1
+GN=${op.label || "Kieszen_" + pocketIdx}
+GD=${depthExpr}
+GX=px_${n}
+GY=py_${n}
+GS=${op.side}
+GK=0
+GH=wys_${n}
+GW=szer_${n}
+GCR=promien_${n}
+GSD=0
+GXY=80
+GFE=5
+PMT=1
+CUT=${op.depthMode === "through" ? 1 : 0}`
+        );
+      } else if (op.type === "DRILL") {
+        drillIdx++;
+        varLines.push(`_srednica_${n}=${op.w}`);
+        formLines.push(`dx_${n}=${xExpr}`);
+        formLines.push(`dy_${n}=${yExpr}`);
+        opSections.push(
+`[DRILL${drillIdx}]
+GN=${op.label || "Wiercenie_" + drillIdx}
+GX=dx_${n}
+GY=dy_${n}
+DIA=srednica_${n}
+GD=${depthExpr}
+GS=${op.side}`
+        );
+      } else if (op.type === "SAW") {
+        sawIdx++;
+        varLines.push(`_szer_nuty_${n}=${op.w}`);
+        formLines.push(`sx_${n}=${xExpr}`);
+        opSections.push(
+`[PILA${sawIdx}]
+GN=${op.label || "Nuta_" + sawIdx}
+GX1=sx_${n}
+GY1=0
+GX2=sx_${n}
+GY2=obj1.sirina
+GW=szer_nuty_${n}
+GD=${depthExpr}
+GS=${op.side}`
+        );
+      }
+    });
+
+    const parts = [varLines.join("\n")];
+    if (formLines.length > 1) parts.push(formLines.join("\n"));
+    parts.push(...opSections);
+
+    if (b.hardwareCode.trim()) {
+      parts.push(`[POTROSNI1]\nGB=1\nPP1=1\nPK1=1\nPS1=${b.hardwareCode.trim()}`);
+    }
+
+    return parts.join("\n\n");
+  }
+
+  function renderBuilder() {
+    const b = state.builder;
+    $("bldName").value = b.name;
+    $("bldFilename").value = b.filename;
+    $("bldHardware").value = b.hardwareCode;
+    $("bldBoardW").value = b.board.w;
+    $("bldBoardH").value = b.board.h;
+    $("bldBoardT").value = b.board.t;
+
+    const list = $("builderOpsList");
+    list.innerHTML = b.ops.map((op, i) => {
+      const badge = op.type === "POCKET" ? "tag-pocket" : op.type === "DRILL" ? "tag-drill" : "tag-saw";
+      return `
+        <div class="builder-op-card" data-bop-idx="${i}">
+          <div class="builder-op-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="tag ${badge}">${op.type}</span>
+              <input class="input input-sm" style="width:150px;" value="${escHtml(op.label)}" data-bop-field="label" data-bop-idx="${i}" />
+            </div>
+            <button class="btn btn-sm btn-danger" data-bop-del="${i}">Usuń</button>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label class="label">${op.type === "DRILL" ? "Średnica Ø (mm)" : op.type === "SAW" ? "Szer. rzazu (mm)" : "Szerokość (mm)"}</label>
+              <input class="input input-sm input-mono" type="number" step="0.5" value="${op.w}" data-bop-field="w" data-bop-idx="${i}" />
+            </div>
+            ${op.type === "POCKET" ? `
+              <div>
+                <label class="label">Wysokość (mm)</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${op.h}" data-bop-field="h" data-bop-idx="${i}" />
+              </div>
+              <div>
+                <label class="label">Promień R (mm)</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${op.r}" data-bop-field="r" data-bop-idx="${i}" />
+              </div>
+            ` : `
+              <div>
+                <label class="label">Strona (GS)</label>
+                <select class="select input-sm" data-bop-field="side" data-bop-idx="${i}">
+                  <option value="0" ${op.side == 0 ? "selected" : ""}>0 — Front</option>
+                  <option value="1" ${op.side == 1 ? "selected" : ""}>1 — Tył</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Głębokość</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${op.depth}" data-bop-field="depth" data-bop-idx="${i}" ${op.depthMode === "through" ? "disabled" : ""} />
+              </div>
+            `}
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="label">Zależność osi X (od brzegu)</label>
+              <select class="select input-sm" data-bop-field="xRule" data-bop-idx="${i}">
+                <option value="edge_dual" ${op.xRule === "edge_dual" ? "selected" : ""}>Nakładany 37 / Bliźniaczy 27 (IF)</option>
+                <option value="right" ${op.xRule === "right" ? "selected" : ""}>Od prawej krawędzi</option>
+                <option value="left" ${op.xRule === "left" ? "selected" : ""}>Od lewej krawędzi</option>
+                <option value="center" ${op.xRule === "center" ? "selected" : ""}>Środek szerokości</option>
+                <option value="fixed" ${op.xRule === "fixed" ? "selected" : ""}>Stała współrzędna X</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Wartość X / odsadzenie (mm)</label>
+              <input class="input input-sm input-mono" type="number" step="0.5" value="${op.xOffset}" data-bop-field="xOffset" data-bop-idx="${i}" ${op.xRule === "center" || op.xRule === "edge_dual" ? "disabled" : ""} />
+            </div>
+          </div>
+
+          ${op.type !== "SAW" ? `
+            <div class="grid-2">
+              <div>
+                <label class="label">Zależność osi Y (wysokość)</label>
+                <select class="select input-sm" data-bop-field="yRule" data-bop-idx="${i}">
+                  <option value="center" ${op.yRule === "center" ? "selected" : ""}>Po środku wysokości (sirina/2)</option>
+                  <option value="bottom" ${op.yRule === "bottom" ? "selected" : ""}>Od dołu formatki</option>
+                  <option value="top" ${op.yRule === "top" ? "selected" : ""}>Od góry formatki</option>
+                  <option value="fixed" ${op.yRule === "fixed" ? "selected" : ""}>Stała współrzędna Y</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Wartość Y / odsadzenie (mm)</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${op.yOffset}" data-bop-field="yOffset" data-bop-idx="${i}" ${op.yRule === "center" ? "disabled" : ""} />
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="grid-2">
+            <div>
+              <label class="label">Tryb głębokości</label>
+              <select class="select input-sm" data-bop-field="depthMode" data-bop-idx="${i}">
+                <option value="through" ${op.depthMode === "through" ? "selected" : ""}>Przelot (obj1.debljina + 0.5)</option>
+                <option value="blind" ${op.depthMode === "blind" ? "selected" : ""}>Nieprzelot (stała mm)</option>
+              </select>
+            </div>
+            ${op.type === "POCKET" ? `
+              <div>
+                <label class="label">Głębokość nieprzelot. (mm)</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${op.depth}" data-bop-field="depth" data-bop-idx="${i}" ${op.depthMode === "through" ? "disabled" : ""} />
+              </div>
+            ` : `<div></div>`}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    updateBuilderOutput();
+  }
+
+  function updateBuilderOutput() {
+    const code = generateBuilderCode();
+    $("builderCodePreview").textContent = code;
+    drawBuilderCanvas();
+  }
+
+  function drawBuilderCanvas() {
+    const canvas = $("builderCanvas");
+    if (!canvas || state.page !== "builder") return;
+    const code = generateBuilderCode();
+    const doc = CmkEngine.parseCmk(code);
+    const { ops } = CmkEngine.extractOperations(doc, state.builder.board);
+    CanvasRenderer.draw2D(canvas, state.builder.board, ops);
+  }
+
+  // ---------- PAGE 4: HARDWARE CONFIGURATOR ----------
+  function renderHardware() {
+    $("hwFrontType").value = state.hwOpts.frontType;
+    $("hwEdge").value = state.hwOpts.edge;
+    $("hwGapNak").value = state.hwOpts.gapNak;
+    $("hwGapBlizn").value = state.hwOpts.gapBlizn;
+
+    const grid = $("hardwareGrid");
+    grid.innerHTML = CorpusPresets.HARDWARE_CATALOG.map(hw => `
+      <article class="macro-card">
+        <div class="macro-card-top">
+          <div>
+            <span class="tag tag-neutral" style="margin-bottom:6px;">${escHtml(hw.category)}</span>
+            <h3 class="macro-card-title">${escHtml(hw.title)}</h3>
+            <div class="macro-card-file">Kod: ${escHtml(hw.code)}</div>
+          </div>
+        </div>
+        <p class="macro-card-desc">${escHtml(hw.description)}</p>
+        <div class="hw-spec-list">
+          ${hw.specs.map(([k, v]) => `<div class="hw-spec-key">${escHtml(k)}</div><div class="hw-spec-val">${escHtml(v)}</div>`).join("")}
+        </div>
+        <div class="macro-card-actions">
+          <button class="btn btn-primary btn-sm" data-hw-open="${escHtml(hw.id)}">Otwórz w Edytorze</button>
+          <button class="btn btn-sm" data-hw-save="${escHtml(hw.id)}">+ Do Biblioteki</button>
+          <button class="btn btn-sm btn-ghost" data-hw-dl="${escHtml(hw.id)}">.CMK</button>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  // ---------- PAGE 5: REFERENCE & FORMULA SANDBOX ----------
+  function renderReference() {
+    $("refTableBody").innerHTML = CorpusPresets.CORPUS_REFERENCE.map(row => `
+      <tr>
+        <td><span class="code-inline">${escHtml(row.token)}</span></td>
+        <td><span class="tag tag-neutral">${escHtml(row.group)}</span></td>
+        <td>${escHtml(row.desc)}</td>
+      </tr>
+    `).join("");
+
+    $("sbExpr").value = state.sandbox.expr;
+    $("sbW").value = state.sandbox.w;
+    $("sbH").value = state.sandbox.h;
+    $("sbT").value = state.sandbox.t;
+    $("sbFront").value = state.sandbox.typ_frontu;
+    $("sbEdge").value = state.sandbox.krawedz;
+    evalSandbox();
+  }
+
+  function evalSandbox() {
+    const sb = state.sandbox;
+    const env = {
+      "obj1.visina": Number(sb.w) || 0,
+      "obj1.sirina": Number(sb.h) || 0,
+      "obj1.debljina": Number(sb.t) || 0,
+      "typ_frontu": Number(sb.typ_frontu) || 0,
+      "krawedz": Number(sb.krawedz) || 0,
+      "odmak_nakladany": 37,
+      "odmak_blizniaczy": 27,
+      "szer_otworu": 79.5,
+      "wys_otworu": 27.5,
+    };
+    const val = CmkEngine.evalExpr(sb.expr, env);
+    $("sbResult").textContent = `${val} mm`;
+  }
+
+  // ---------- PAGE 6: STUDIO 3D -> MAKRO ----------
+  function ensureS3DMesh() {
+    if (!state.s3d.mesh) {
+      state.s3d.mesh = Studio3D.createDemoLegMesh();
+    }
+  }
+
+  function renderStudio3D() {
+    ensureS3DMesh();
+    const s = state.s3d;
+    const b = s.mesh.bounds;
+
+    $("s3dMeshTitle").textContent = `Model: ${s.mesh.name}`;
+    $("s3dMeshDims").textContent = `${b.sx.toFixed(1)} × ${b.sy.toFixed(1)} × ${b.sz.toFixed(1)} mm (${s.mesh.tris.length} trójk.)`;
+    $("s3dMacroName").value = s.name;
+    $("s3dMode").value = s.mode;
+    $("s3dHardwareCode").value = s.hardwareCode;
+    $("s3dSnapSelect").value = String(s.snap);
+
+    $("s3dDrillParams").style.display = s.tool === "DRILL" ? "grid" : "none";
+    $("s3dPocketParams").style.display = s.tool === "POCKET" ? "grid" : "none";
+    $("s3dToolDrillBtn").classList.toggle("active", s.tool === "DRILL");
+    $("s3dToolPocketBtn").classList.toggle("active", s.tool === "POCKET");
+
+    $("s3dFeatureCount").textContent = String(s.features.length);
+    const list = $("s3dFeatureList");
+    if (!s.features.length) {
+      list.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);text-align:center;padding:16px;">Kliknij na rzucie 2D po lewej, aby postawić pierwszy otwór lub kieszeń.</div>`;
+    } else {
+      list.innerHTML = s.features.map((f, idx) => {
+        const sel = idx === s.selectedIdx;
+        return `
+          <div class="s3d-feature-row ${sel ? "selected" : ""}" data-s3d-select="${idx}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span class="tag ${f.type === "DRILL" ? "tag-drill" : "tag-pocket"}">${f.type === "DRILL" ? "WIERCENIE" : "POCKET"} #${idx + 1}</span>
+              <button class="btn btn-sm btn-danger" data-s3d-del="${idx}" style="height:24px;padding:0 8px;">Usuń</button>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label class="label">X od środka</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${f.x}" data-s3d-fidx="${idx}" data-s3d-field="x" />
+              </div>
+              <div>
+                <label class="label">Y od środka</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${f.y}" data-s3d-fidx="${idx}" data-s3d-field="y" />
+              </div>
+              <div>
+                <label class="label">Głęb. (mm)</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${f.depth}" data-s3d-fidx="${idx}" data-s3d-field="depth" />
+              </div>
+            </div>
+            ${f.type === "DRILL" ? `
+              <div class="grid-2">
+                <div>
+                  <label class="label">Średnica Ø (mm)</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.dia}" data-s3d-fidx="${idx}" data-s3d-field="dia" />
+                </div>
+                <div>
+                  <label class="label">Nazwa</label>
+                  <input class="input input-sm" type="text" value="${escHtml(f.label || "")}" data-s3d-fidx="${idx}" data-s3d-field="label" />
+                </div>
+              </div>
+            ` : `
+              <div class="grid-3">
+                <div>
+                  <label class="label">Szer. (mm)</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.w}" data-s3d-fidx="${idx}" data-s3d-field="w" />
+                </div>
+                <div>
+                  <label class="label">Wys. (mm)</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.h}" data-s3d-fidx="${idx}" data-s3d-field="h" />
+                </div>
+                <div>
+                  <label class="label">Promień R</label>
+                  <input class="input input-sm input-mono" type="number" step="0.5" value="${f.r}" data-s3d-fidx="${idx}" data-s3d-field="r" />
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }).join("");
+    }
+
+    updateStudio3DCode();
+    drawStudio3D();
+  }
+
+  function updateStudio3DCode() {
+    ensureS3DMesh();
+    const s = state.s3d;
+    const code = Studio3D.generateCmkFromFeatures(
+      { name: s.name, mode: s.mode, hardwareCode: s.hardwareCode },
+      s.mesh,
+      s.features
+    );
+    $("s3dCodePreview").textContent = code;
+  }
+
+  function drawStudio3D() {
+    if (state.page !== "studio3d") return;
+    ensureS3DMesh();
+    const c2 = $("s3dCanvas2D");
+    const c3 = $("s3dCanvas3D");
+    if (c2) {
+      state.s3d.view2dMeta = Studio3D.drawContact2D(c2, state.s3d.mesh, state.s3d.features, state.s3d.selectedIdx);
+    }
+    if (c3) {
+      Studio3D.drawMesh3D(c3, state.s3d.mesh, state.s3d.features, state.s3d.cam);
+    }
+  }
+
+  function load3DFile(file) {
+    if (!file) return;
+    const ext = file.name.split(".").pop().toLowerCase();
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        let mesh;
+        if (ext === "stl") {
+          mesh = Studio3D.parseSTL(reader.result, file.name);
+        } else if (ext === "dae") {
+          mesh = Studio3D.parseDAE(String(reader.result), file.name);
+        } else {
+          mesh = Studio3D.parseOBJ(String(reader.result), file.name);
+        }
+        state.s3d.mesh = mesh;
+        state.s3d.name = file.name.replace(/\.(obj|stl|dae)$/i, "").replace(/\s+/g, "_").toUpperCase();
+        state.s3d.features = [];
+        state.s3d.selectedIdx = -1;
+        renderStudio3D();
+        showToast(`Wczytano model 3D: ${file.name} (${mesh.bounds.sx.toFixed(1)}×${mesh.bounds.sy.toFixed(1)}×${mesh.bounds.sz.toFixed(1)} mm)`);
+      } catch (err) {
+        showToast(`Błąd wczytywania 3D: ${err.message || err}`);
+      }
+    };
+    if (ext === "stl") reader.readAsArrayBuffer(file);
+    else reader.readAsText(file);
+  }
+
+  // ---------- THEME ----------
+  function initTheme() {
+    const saved = safeGet(THEME_KEY) || "light";
+    document.documentElement.setAttribute("data-theme", saved);
+    updateThemeBtn();
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    safeSet(THEME_KEY, next);
+    updateThemeBtn();
+    drawEditorCanvas();
+    drawBuilderCanvas();
+    drawStudio3D();
+  }
+
+  function updateThemeBtn() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    $("themeToggleBtn").textContent = dark ? "Tryb jasny" : "Tryb ciemny";
+  }
+
+  // ---------- EVENTS ----------
+  function bindEvents() {
+    // Sidebar navigation
+    document.querySelectorAll(".nav-item[data-page]").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.dataset.page));
+    });
+    $("mobileMenuBtn").addEventListener("click", () => {
+      $("sidebar").classList.toggle("open");
+      $("sidebarBackdrop").classList.toggle("open");
+    });
+    $("sidebarBackdrop").addEventListener("click", () => {
+      $("sidebar").classList.remove("open");
+      $("sidebarBackdrop").classList.remove("open");
+    });
+    $("themeToggleBtn").addEventListener("click", toggleTheme);
+
+    // Topbar quick actions
+    $("topQuickNewBtn").addEventListener("click", () => navigate("builder"));
+    $("topQuickExportBtn").addEventListener("click", () => {
+      const content = CmkEngine.serializeCmk(state.editor.doc || CmkEngine.parseCmk(state.editor.code));
+      downloadFile(state.editor.filename || "MAKRO.CMK", content);
+      showToast(`Pobrano ${state.editor.filename}`);
+    });
+
+    // Library controls
+    $("libSearchInput").addEventListener("input", e => {
+      state.libSearch = e.target.value;
+      renderLibrary();
+    });
+    document.querySelectorAll("[data-lib-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-lib-cat]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.libFilter = btn.dataset.libCat;
+        renderLibrary();
+      });
+    });
+
+    const dz = $("libDropzone");
+    const fileInput = $("libFileInput");
+    dz.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", e => {
+      importCmkFiles(e.target.files);
+      e.target.value = "";
+    });
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag-over"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+    dz.addEventListener("drop", e => {
+      e.preventDefault();
+      dz.classList.remove("drag-over");
+      importCmkFiles(e.dataTransfer.files);
+    });
+
+    $("libExportJsonBtn").addEventListener("click", () => {
+      downloadFile("corpus_studio_biblioteka.json", JSON.stringify(state.library, null, 2), "application/json");
+      showToast("Wyeksportowano kopię zapasową biblioteki (.json).");
+    });
+    $("libImportJsonBtn").addEventListener("click", () => $("libJsonInput").click());
+    $("libJsonInput").addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const arr = JSON.parse(String(r.result));
+          if (!Array.isArray(arr)) throw new Error();
+          state.library = arr;
+          saveLibrary();
+          renderLibrary();
+          showToast(`Wczytano ${arr.length} makr z pliku kopii.`);
+        } catch (_) {
+          showToast("Nieprawidłowy plik kopii JSON.");
+        }
+      };
+      r.readAsText(f);
+      e.target.value = "";
+    });
+
+    $("libraryGrid").addEventListener("click", e => {
+      const openBtn = e.target.closest("[data-lib-open]");
+      if (openBtn) return openMacroInEditor(openBtn.dataset.libOpen);
+
+      const dlBtn = e.target.closest("[data-lib-dl]");
+      if (dlBtn) {
+        const m = state.library.find(x => x.id === dlBtn.dataset.libDl);
+        if (m) {
+          downloadFile(m.filename, m.code.replace(/\r?\n/g, "\r\n"));
+          showToast(`Pobrano ${m.filename}`);
+        }
+        return;
+      }
+
+      const dupBtn = e.target.closest("[data-lib-dup]");
+      if (dupBtn) {
+        const m = state.library.find(x => x.id === dupBtn.dataset.libDup);
+        if (m) {
+          const copy = {
+            ...m,
+            id: "dup-" + Date.now(),
+            name: m.name + " (Kopia)",
+            filename: m.filename.replace(/\.cmk$/i, "_KOPIA.CMK"),
+            category: "wlasne",
+            board: { ...(m.board || { w: 396, h: 470, t: 18 }) },
+          };
+          state.library.unshift(copy);
+          saveLibrary();
+          renderLibrary();
+          showToast("Utworzono kopię makra.");
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-lib-del]");
+      if (delBtn) {
+        state.library = state.library.filter(x => x.id !== delBtn.dataset.libDel);
+        saveLibrary();
+        renderLibrary();
+        showToast("Usunięto makro z biblioteki.");
+      }
+    });
+
+    // Editor board inputs
+    const onBoardChange = () => {
+      state.editor.board.w = Math.max(50, parseFloat($("edBoardW").value) || 396);
+      state.editor.board.h = Math.max(50, parseFloat($("edBoardH").value) || 470);
+      state.editor.board.t = Math.max(4, parseFloat($("edBoardT").value) || 18);
+      updateEditorComputed();
+    };
+    ["edBoardW", "edBoardH", "edBoardT"].forEach(id => $(id).addEventListener("input", onBoardChange));
+
+    document.querySelectorAll("[data-board-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [w, h, t] = btn.dataset.boardPreset.split(",").map(Number);
+        state.editor.board = { w, h, t };
+        $("edBoardW").value = w;
+        $("edBoardH").value = h;
+        $("edBoardT").value = t;
+        updateEditorComputed();
+      });
+    });
+
+    $("edFilenameInput").addEventListener("input", e => {
+      state.editor.filename = e.target.value;
+      updateSidebarBadges();
+    });
+
+    // Editor variables dynamic binding
+    $("edVarList").addEventListener("input", e => {
+      const rangeIdx = e.target.dataset.varRange;
+      const inputIdx = e.target.dataset.varIdx;
+      const idx = rangeIdx !== undefined ? Number(rangeIdx) : inputIdx !== undefined ? Number(inputIdx) : -1;
+      if (idx < 0 || !state.editor.doc.vars[idx]) return;
+      state.editor.doc.vars[idx].value = e.target.value;
+      if (rangeIdx !== undefined) {
+        const numInput = $(`edvar-${idx}`);
+        if (numInput) numInput.value = e.target.value;
+      } else {
+        const slider = $("edVarList").querySelector(`[data-var-range="${idx}"]`);
+        if (slider && !isNaN(parseFloat(e.target.value))) slider.value = parseFloat(e.target.value);
+      }
+      state.editor.code = CmkEngine.serializeCmk(state.editor.doc);
+      $("edRawCode").value = state.editor.code.replace(/\r\n/g, "\n");
+      updateEditorComputed();
+    });
+
+    $("edRawCode").addEventListener("input", e => {
+      state.editor.code = e.target.value;
+      state.editor.doc = CmkEngine.parseCmk(e.target.value);
+      renderEditorVars();
+      updateEditorComputed();
+    });
+
+    // View mode switch (2D / Section / 3D)
+    document.querySelectorAll("[data-view-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-view-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.editor.viewMode = btn.dataset.viewMode;
+        drawEditorCanvas();
+      });
+    });
+
+    // 3D drag orbit
+    let dragging = false, lastX = 0, lastY = 0;
+    const edCanvas = $("editorCanvas");
+    edCanvas.addEventListener("pointerdown", e => {
+      if (state.editor.viewMode !== "3d") return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      edCanvas.setPointerCapture(e.pointerId);
+    });
+    edCanvas.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      state.editor.cam.yaw += (e.clientX - lastX) * 0.01;
+      state.editor.cam.pitch = Math.max(0.15, Math.min(1.45, state.editor.cam.pitch + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX;
+      lastY = e.clientY;
+      drawEditorCanvas();
+    });
+    edCanvas.addEventListener("pointerup", () => { dragging = false; });
+
+    // Save / Export buttons in Editor
+    $("edSaveLibBtn").addEventListener("click", () => {
+      const code = CmkEngine.serializeCmk(state.editor.doc);
+      const existing = state.library.find(m => m.id === state.activeMacroId);
+      if (existing) {
+        existing.filename = state.editor.filename;
+        existing.code = code;
+        existing.board = { ...state.editor.board };
+      } else {
+        const newItem = {
+          id: "ed-" + Date.now(),
+          name: state.editor.filename.replace(/\.cmk$/i, ""),
+          filename: state.editor.filename,
+          category: "wlasne",
+          description: "Zapisane z Edytora .CMK",
+          board: { ...state.editor.board },
+          code,
+        };
+        state.library.unshift(newItem);
+        state.activeMacroId = newItem.id;
+      }
+      saveLibrary();
+      showToast("Zapisano zmiany w Bibliotece Makr.");
+    });
+
+    $("edDownloadCmkBtn").addEventListener("click", () => {
+      const code = CmkEngine.serializeCmk(state.editor.doc);
+      downloadFile(state.editor.filename || "MAKRO.CMK", code);
+      showToast(`Pobrano ${state.editor.filename} (CRLF)`);
+    });
+
+    $("edDownloadDxfBtn").addEventListener("click", () => {
+      const { ops } = CmkEngine.extractOperations(state.editor.doc, state.editor.board);
+      const dxf = CmkEngine.buildDxf(ops, state.editor.board);
+      const dxfName = (state.editor.filename || "MAKRO").replace(/\.cmk$/i, "") + ".dxf";
+      downloadFile(dxfName, dxf);
+      showToast(`Wyeksportowano ${dxfName} (R12 mm)`);
+    });
+
+    // Builder events
+    ["bldName", "bldFilename", "bldHardware"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        state.builder.name = $("bldName").value;
+        state.builder.filename = $("bldFilename").value;
+        state.builder.hardwareCode = $("bldHardware").value;
+        updateBuilderOutput();
+      });
+    });
+    ["bldBoardW", "bldBoardH", "bldBoardT"].forEach(id => {
+      $(id).addEventListener("input", () => {
+        state.builder.board.w = Math.max(50, parseFloat($("bldBoardW").value) || 396);
+        state.builder.board.h = Math.max(50, parseFloat($("bldBoardH").value) || 470);
+        state.builder.board.t = Math.max(4, parseFloat($("bldBoardT").value) || 18);
+        drawBuilderCanvas();
+      });
+    });
+
+    $("bldAddPocketBtn").addEventListener("click", () => {
+      state.builder.ops.push({
+        id: "op-" + Date.now(), type: "POCKET", label: "Kieszen_" + (state.builder.ops.length + 1),
+        w: 79.5, h: 27.5, r: 7, depthMode: "through", depth: 12,
+        xRule: "right", xOffset: 37, yRule: "center", yOffset: 100, side: 0,
+      });
+      renderBuilder();
+    });
+    $("bldAddDrillBtn").addEventListener("click", () => {
+      state.builder.ops.push({
+        id: "op-" + Date.now(), type: "DRILL", label: "Wiercenie_" + (state.builder.ops.length + 1),
+        w: 35, h: 35, r: 0, depthMode: "blind", depth: 13,
+        xRule: "left", xOffset: 22.5, yRule: "bottom", yOffset: 100, side: 1,
+      });
+      renderBuilder();
+    });
+    $("bldAddSawBtn").addEventListener("click", () => {
+      state.builder.ops.push({
+        id: "op-" + Date.now(), type: "SAW", label: "Nuta_" + (state.builder.ops.length + 1),
+        w: 4, h: 4, r: 0, depthMode: "blind", depth: 8,
+        xRule: "left", xOffset: 18, yRule: "bottom", yOffset: 0, side: 1,
+      });
+      renderBuilder();
+    });
+
+    $("builderOpsList").addEventListener("input", e => {
+      const idx = e.target.dataset.bopIdx;
+      const field = e.target.dataset.bopField;
+      if (idx === undefined || !field) return;
+      const op = state.builder.ops[Number(idx)];
+      if (!op) return;
+      const numFields = ["w", "h", "r", "depth", "xOffset", "yOffset", "side"];
+      op[field] = numFields.includes(field) ? (parseFloat(e.target.value) || 0) : e.target.value;
+      if (field === "xRule" || field === "yRule" || field === "depthMode") {
+        renderBuilder();
+      } else {
+        updateBuilderOutput();
+      }
+    });
+    $("builderOpsList").addEventListener("click", e => {
+      const del = e.target.closest("[data-bop-del]");
+      if (del) {
+        state.builder.ops.splice(Number(del.dataset.bopDel), 1);
+        renderBuilder();
+      }
+    });
+
+    $("bldSaveOpenBtn").addEventListener("click", () => {
+      const code = generateBuilderCode().replace(/\n/g, "\r\n");
+      const filename = (state.builder.filename || "NOWE_MAKRO.CMK").replace(/\s+/g, "_");
+      const item = {
+        id: "bld-" + Date.now(),
+        name: state.builder.name || "Nowe Makro",
+        filename: filename.toUpperCase().endsWith(".CMK") ? filename : filename + ".CMK",
+        category: "wlasne",
+        description: `Utworzone w Kreatorze (${state.builder.ops.length} operacji).`,
+        board: { ...state.builder.board },
+        code,
+      };
+      state.library.unshift(item);
+      saveLibrary();
+      showToast("Zapisano makro w Bibliotece i otwarto w Edytorze.");
+      openMacroInEditor(item.id);
+    });
+
+    $("bldDownloadBtn").addEventListener("click", () => {
+      const code = generateBuilderCode().replace(/\n/g, "\r\n");
+      const filename = state.builder.filename || "NOWE_MAKRO.CMK";
+      downloadFile(filename, code);
+      showToast(`Pobrano ${filename}`);
+    });
+
+    // Hardware Configurator
+    const syncHwOpts = () => {
+      state.hwOpts.frontType = $("hwFrontType").value;
+      state.hwOpts.edge = $("hwEdge").value;
+      state.hwOpts.gapNak = parseFloat($("hwGapNak").value) || 37;
+      state.hwOpts.gapBlizn = parseFloat($("hwGapBlizn").value) || 27;
+    };
+    ["hwFrontType", "hwEdge", "hwGapNak", "hwGapBlizn"].forEach(id => $(id).addEventListener("input", syncHwOpts));
+
+    $("hardwareGrid").addEventListener("click", e => {
+      const openBtn = e.target.closest("[data-hw-open]");
+      const saveBtn = e.target.closest("[data-hw-save]");
+      const dlBtn = e.target.closest("[data-hw-dl]");
+      const id = openBtn?.dataset.hwOpen || saveBtn?.dataset.hwSave || dlBtn?.dataset.hwDl;
+      if (!id) return;
+      const hw = CorpusPresets.HARDWARE_CATALOG.find(x => x.id === id);
+      if (!hw) return;
+      const code = hw.generate(state.hwOpts);
+      const fname = hw.code + "_AUTO.CMK";
+
+      if (dlBtn) {
+        downloadFile(fname, code.replace(/\n/g, "\r\n"));
+        showToast(`Pobrano ${fname}`);
+      } else if (saveBtn) {
+        state.library.unshift({
+          id: "hw-" + Date.now(),
+          name: hw.title,
+          filename: fname,
+          category: "wlasne",
+          description: hw.description,
+          board: { w: 396, h: 470, t: 18 },
+          code,
+        });
+        saveLibrary();
+        showToast(`Dodano ${fname} do Biblioteki.`);
+      } else if (openBtn) {
+        state.activeMacroId = null;
+        state.editor.name = hw.title;
+        state.editor.filename = fname;
+        state.editor.board = { w: 396, h: 470, t: 18 };
+        loadCodeIntoEditor(code, true);
+        updateSidebarBadges();
+        navigate("editor");
+      }
+    });
+
+    // Formula Sandbox
+    const syncSandbox = () => {
+      state.sandbox.expr = $("sbExpr").value;
+      state.sandbox.w = parseFloat($("sbW").value) || 0;
+      state.sandbox.h = parseFloat($("sbH").value) || 0;
+      state.sandbox.t = parseFloat($("sbT").value) || 0;
+      state.sandbox.typ_frontu = parseFloat($("sbFront").value) || 0;
+      state.sandbox.krawedz = parseFloat($("sbEdge").value) || 0;
+      evalSandbox();
+    };
+    ["sbExpr", "sbW", "sbH", "sbT", "sbFront", "sbEdge"].forEach(id => $(id).addEventListener("input", syncSandbox));
+    document.querySelectorAll("[data-sb-sample]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("sbExpr").value = btn.dataset.sbSample;
+        syncSandbox();
+      });
+    });
+
+    // Studio 3D -> Makro events
+    const s3dDz = $("s3dDropzone");
+    const s3dInput = $("s3dFileInput");
+    s3dDz.addEventListener("click", e => {
+      if (e.target.closest("button")) return;
+      s3dInput.click();
+    });
+    s3dInput.addEventListener("change", e => {
+      if (e.target.files?.[0]) load3DFile(e.target.files[0]);
+      e.target.value = "";
+    });
+    s3dDz.addEventListener("dragover", e => { e.preventDefault(); s3dDz.classList.add("drag-over"); });
+    s3dDz.addEventListener("dragleave", () => s3dDz.classList.remove("drag-over"));
+    s3dDz.addEventListener("drop", e => {
+      e.preventDefault();
+      s3dDz.classList.remove("drag-over");
+      if (e.dataTransfer.files?.[0]) load3DFile(e.dataTransfer.files[0]);
+    });
+
+    $("s3dDemoLegBtn").addEventListener("click", () => {
+      state.s3d.mesh = Studio3D.createDemoLegMesh();
+      state.s3d.name = "NOZKA_NIESTANDARDOWA";
+      state.s3d.mode = "joint";
+      state.s3d.features = [
+        { type: "POCKET", label: "Otwor_srodkowy", x: 0, y: 0, w: 16, h: 16, r: 8, depth: 13, cut: 1 },
+        { type: "DRILL", label: "Wkret_1", x: -18, y: -18, dia: 3, depth: 1.5 },
+        { type: "DRILL", label: "Wkret_2", x: 18, y: -18, dia: 3, depth: 1.5 },
+        { type: "DRILL", label: "Wkret_3", x: -18, y: 18, dia: 3, depth: 1.5 },
+        { type: "DRILL", label: "Wkret_4", x: 18, y: 18, dia: 3, depth: 1.5 },
+      ];
+      state.s3d.selectedIdx = 0;
+      renderStudio3D();
+    });
+
+    $("s3dDemoLockBtn").addEventListener("click", () => {
+      state.s3d.mesh = Studio3D.createDemoLockMesh();
+      state.s3d.name = "ZAMEK_LEHMANN_3D";
+      state.s3d.mode = "board";
+      state.s3d.hardwareCode = "ZAMEK_SZYFROWY_L";
+      state.s3d.features = [
+        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, cut: 1 },
+      ];
+      state.s3d.selectedIdx = 0;
+      renderStudio3D();
+    });
+
+    $("s3dRotXBtn").addEventListener("click", () => { ensureS3DMesh(); state.s3d.mesh = Studio3D.rotateMesh(state.s3d.mesh, "x"); renderStudio3D(); });
+    $("s3dRotYBtn").addEventListener("click", () => { ensureS3DMesh(); state.s3d.mesh = Studio3D.rotateMesh(state.s3d.mesh, "y"); renderStudio3D(); });
+    $("s3dRotZBtn").addEventListener("click", () => { ensureS3DMesh(); state.s3d.mesh = Studio3D.rotateMesh(state.s3d.mesh, "z"); renderStudio3D(); });
+    $("s3dScale10Btn").addEventListener("click", () => { ensureS3DMesh(); state.s3d.mesh = Studio3D.scaleMesh(state.s3d.mesh, 10); renderStudio3D(); showToast("Przeskalowano ×10 (cm → mm)"); });
+    $("s3dScale1000Btn").addEventListener("click", () => { ensureS3DMesh(); state.s3d.mesh = Studio3D.scaleMesh(state.s3d.mesh, 1000); renderStudio3D(); showToast("Przeskalowano ×1000 (m → mm)"); });
+
+    $("s3dSnapSelect").addEventListener("change", e => { state.s3d.snap = parseFloat(e.target.value) || 1; });
+    $("s3dMacroName").addEventListener("input", e => { state.s3d.name = e.target.value; updateStudio3DCode(); });
+    $("s3dMode").addEventListener("change", e => { state.s3d.mode = e.target.value; updateStudio3DCode(); });
+    $("s3dHardwareCode").addEventListener("input", e => { state.s3d.hardwareCode = e.target.value; updateStudio3DCode(); });
+
+    document.querySelectorAll("[data-s3d-tool]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.s3d.tool = btn.dataset.s3dTool;
+        renderStudio3D();
+      });
+    });
+
+    function addS3DFeatureAt(x, y) {
+      const snap = state.s3d.snap || 1;
+      const sx = Math.round(x / snap) * snap;
+      const sy = Math.round(y / snap) * snap;
+      if (state.s3d.tool === "DRILL") {
+        state.s3d.features.push({
+          type: "DRILL",
+          label: `Otwor_${state.s3d.features.length + 1}`,
+          x: sx,
+          y: sy,
+          dia: parseFloat($("s3dToolDia").value) || 5,
+          depth: parseFloat($("s3dToolDepth").value) || 12,
+        });
+      } else {
+        state.s3d.features.push({
+          type: "POCKET",
+          label: `Kieszen_${state.s3d.features.length + 1}`,
+          x: sx,
+          y: sy,
+          w: parseFloat($("s3dToolPW").value) || 16,
+          h: parseFloat($("s3dToolPH").value) || 16,
+          r: parseFloat($("s3dToolPR").value) || 8,
+          depth: parseFloat($("s3dToolPD").value) || 13,
+          cut: 1,
+        });
+      }
+      state.s3d.selectedIdx = state.s3d.features.length - 1;
+      renderStudio3D();
+    }
+
+    $("s3dCanvas2D").addEventListener("click", e => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const m = state.s3d.view2dMeta;
+      const wx = (px - m.cx) / m.scale;
+      const wy = (m.cy - py) / m.scale;
+      addS3DFeatureAt(wx, wy);
+    });
+
+    // 3D Orbit on Studio 3D canvas
+    let s3dDrag = false, s3dLX = 0, s3dLY = 0;
+    const s3dC3 = $("s3dCanvas3D");
+    s3dC3.addEventListener("pointerdown", e => {
+      s3dDrag = true; s3dLX = e.clientX; s3dLY = e.clientY;
+      s3dC3.setPointerCapture(e.pointerId);
+    });
+    s3dC3.addEventListener("pointermove", e => {
+      if (!s3dDrag) return;
+      state.s3d.cam.yaw += (e.clientX - s3dLX) * 0.01;
+      state.s3d.cam.pitch = Math.max(-1.2, Math.min(1.4, state.s3d.cam.pitch + (e.clientY - s3dLY) * 0.008));
+      s3dLX = e.clientX; s3dLY = e.clientY;
+      drawStudio3D();
+    });
+    s3dC3.addEventListener("pointerup", () => { s3dDrag = false; });
+
+    $("s3dAddCenterBtn").addEventListener("click", () => addS3DFeatureAt(0, 0));
+    $("s3dMirrorXBtn").addEventListener("click", () => {
+      const f = state.s3d.features[state.s3d.selectedIdx];
+      if (!f) return showToast("Najpierw zaznacz obróbkę z listy.");
+      state.s3d.features.push({ ...f, x: -f.x, label: (f.label || "Obr") + "_L/P" });
+      state.s3d.selectedIdx = state.s3d.features.length - 1;
+      renderStudio3D();
+    });
+    $("s3dMirrorYBtn").addEventListener("click", () => {
+      const f = state.s3d.features[state.s3d.selectedIdx];
+      if (!f) return showToast("Najpierw zaznacz obróbkę z listy.");
+      state.s3d.features.push({ ...f, y: -f.y, label: (f.label || "Obr") + "_G/D" });
+      state.s3d.selectedIdx = state.s3d.features.length - 1;
+      renderStudio3D();
+    });
+    $("s3dClearBtn").addEventListener("click", () => {
+      state.s3d.features = [];
+      state.s3d.selectedIdx = -1;
+      renderStudio3D();
+    });
+
+    $("s3dFeatureList").addEventListener("click", e => {
+      const del = e.target.closest("[data-s3d-del]");
+      if (del) {
+        state.s3d.features.splice(Number(del.dataset.s3dDel), 1);
+        state.s3d.selectedIdx = Math.min(state.s3d.selectedIdx, state.s3d.features.length - 1);
+        renderStudio3D();
+        return;
+      }
+      const row = e.target.closest("[data-s3d-select]");
+      if (row && !e.target.closest("input")) {
+        state.s3d.selectedIdx = Number(row.dataset.s3dSelect);
+        renderStudio3D();
+      }
+    });
+    $("s3dFeatureList").addEventListener("input", e => {
+      const idx = e.target.dataset.s3dFidx;
+      const field = e.target.dataset.s3dField;
+      if (idx === undefined || !field) return;
+      const f = state.s3d.features[Number(idx)];
+      if (!f) return;
+      f[field] = field === "label" ? e.target.value : (parseFloat(e.target.value) || 0);
+      updateStudio3DCode();
+      drawStudio3D();
+    });
+
+    $("s3dSaveOpenBtn").addEventListener("click", () => {
+      ensureS3DMesh();
+      const s = state.s3d;
+      const code = Studio3D.generateCmkFromFeatures({ name: s.name, mode: s.mode, hardwareCode: s.hardwareCode }, s.mesh, s.features);
+      const fname = (s.name || "OKUCIE_3D").replace(/\s+/g, "_").toUpperCase() + ".CMK";
+      const item = {
+        id: "s3d-" + Date.now(),
+        name: `${s.name} (z modelu 3D)`,
+        filename: fname,
+        category: "wlasne",
+        description: `Wygenerowane w Studio 3D z modelu ${s.mesh.name} (${s.features.length} obróbek).`,
+        board: s.mode === "joint"
+          ? { w: Math.max(60, Math.round(s.mesh.bounds.sx)), h: Math.max(60, Math.round(s.mesh.bounds.sy)), t: 18 }
+          : { w: 396, h: 470, t: 18 },
+        code: code.replace(/\n/g, "\r\n"),
+      };
+      state.library.unshift(item);
+      saveLibrary();
+      showToast(`Zapisano ${fname} w Bibliotece i otwarto w Edytorze.`);
+      openMacroInEditor(item.id);
+    });
+
+    $("s3dDownloadCmkBtn").addEventListener("click", () => {
+      ensureS3DMesh();
+      const s = state.s3d;
+      const code = Studio3D.generateCmkFromFeatures({ name: s.name, mode: s.mode, hardwareCode: s.hardwareCode }, s.mesh, s.features);
+      const fname = (s.name || "OKUCIE_3D").replace(/\s+/g, "_").toUpperCase() + ".CMK";
+      downloadFile(fname, code.replace(/\n/g, "\r\n"));
+      showToast(`Pobrano ${fname}`);
+    });
+
+    $("s3dDownloadDaeBtn").addEventListener("click", () => {
+      ensureS3DMesh();
+      const dae = Studio3D.exportCorpusDae(state.s3d.mesh);
+      const fname = (state.s3d.name || "MODEL_3D").replace(/\s+/g, "_").toUpperCase() + ".dae";
+      downloadFile(fname, dae, "model/vnd.collada+xml");
+      showToast(`Pobrano ${fname} (COLLADA mm dla Corpus 2026)`);
+    });
+
+    $("s3dDownloadDxfBtn").addEventListener("click", () => {
+      ensureS3DMesh();
+      const b = state.s3d.mesh.bounds;
+      const board = { w: Math.max(20, b.sx), h: Math.max(20, b.sy), t: 18 };
+      const ops = state.s3d.features.map(f =>
+        f.type === "DRILL"
+          ? { type: "DRILL", x: board.w / 2 + f.x, y: board.h / 2 + f.y, dia: f.dia, d: f.depth }
+          : { type: "POCKET", x: board.w / 2 + f.x, y: board.h / 2 + f.y, w: f.w, h: f.h, r: f.r, d: f.depth }
+      );
+      const dxf = CmkEngine.buildDxf(ops, board);
+      const fname = (state.s3d.name || "MODEL_3D").replace(/\s+/g, "_").toUpperCase() + ".dxf";
+      downloadFile(fname, dxf);
+      showToast(`Wyeksportowano ${fname}`);
+    });
+
+    window.addEventListener("resize", () => {
+      drawEditorCanvas();
+      drawBuilderCanvas();
+      drawStudio3D();
+    });
+  }
+
+  function init() {
+    initTheme();
+    loadLibrary();
+    const first = state.library[0];
+    if (first) {
+      state.activeMacroId = first.id;
+      state.editor.name = first.name;
+      state.editor.filename = first.filename;
+      state.editor.board = { ...(first.board || { w: 396, h: 470, t: 18 }) };
+      state.editor.code = first.code;
+      state.editor.doc = CmkEngine.parseCmk(first.code);
+    }
+    bindEvents();
+    updateSidebarBadges();
+    navigate("library");
+  }
+
+  return { init, navigate, state };
+})();
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => CorpusApp.init());
+} else {
+  CorpusApp.init();
+}
+
+  </script>
+</body>
+</html>
