@@ -263,11 +263,95 @@ const Studio3D = (() => {
     return normalizeMesh("Zamek_Lehmann_82.5x33_DEMO", verts, tris);
   }
 
-  // ---------- Corpus .CMK Code Generator from 3D Features ----------
+  // ---------- Pure-JS RFC 1950 / 1951 zlib Encoder (for .E3D C6DAT) ----------
+  function computeAdler32(bytes) {
+    let s1 = 1;
+    let s2 = 0;
+    for (let i = 0; i < bytes.length; i++) {
+      s1 = (s1 + bytes[i]) % 65521;
+      s2 = (s2 + s1) % 65521;
+    }
+    return ((s2 << 16) | s1) >>> 0;
+  }
+
+  function deflateZlib(inputBytes) {
+    const data = inputBytes instanceof Uint8Array ? inputBytes : new Uint8Array(inputBytes);
+    const adler = computeAdler32(data);
+    const chunks = [];
+    if (data.length === 0) {
+      chunks.push(new Uint8Array([0x01, 0x00, 0x00, 0xff, 0xff]));
+    } else {
+      let off = 0;
+      while (off < data.length) {
+        const len = Math.min(65535, data.length - off);
+        const isLast = off + len >= data.length;
+        const nlen = (~len) & 0xffff;
+        const block = new Uint8Array(5 + len);
+        block[0] = isLast ? 0x01 : 0x00;
+        block[1] = len & 0xff;
+        block[2] = (len >>> 8) & 0xff;
+        block[3] = nlen & 0xff;
+        block[4] = (nlen >>> 8) & 0xff;
+        block.set(data.subarray(off, off + len), 5);
+        chunks.push(block);
+        off += len;
+      }
+    }
+
+    let payloadLen = 0;
+    for (const c of chunks) payloadLen += c.length;
+    const out = new Uint8Array(2 + payloadLen + 4);
+    out[0] = 0x78;
+    out[1] = 0x01;
+    let pos = 2;
+    for (const c of chunks) {
+      out.set(c, pos);
+      pos += c.length;
+    }
+    out[pos] = (adler >>> 24) & 0xff;
+    out[pos + 1] = (adler >>> 16) & 0xff;
+    out[pos + 2] = (adler >>> 8) & 0xff;
+    out[pos + 3] = adler & 0xff;
+    return out;
+  }
+
+  function encodeBase64(bytes) {
+    if (typeof Buffer !== "undefined" && typeof btoa !== "function") {
+      return Buffer.from(bytes).toString("base64");
+    }
+    let bin = "";
+    const step = 0x8000;
+    for (let i = 0; i < bytes.length; i += step) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + step));
+    }
+    return btoa(bin);
+  }
+
+  function deflateZlibBase64(text) {
+    const utf8 = new TextEncoder().encode(String(text || ""));
+    return encodeBase64(deflateZlib(utf8));
+  }
+
+  function formatDelphiCommaText(lines) {
+    return lines
+      .map(item => {
+        const s = String(item ?? "");
+        if (s === "" || /[\s,"]/.test(s)) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      })
+      .join(",");
+  }
+
+  // ---------- Corpus .CMK Code Generator from 3D Features (All Parameters Editable) ----------
   function generateCmkFromFeatures(cfg, mesh, features) {
     const safeName = (cfg.name || "OKUCIE_3D").trim();
     const bw = Math.round(mesh.bounds.sx * 10) / 10;
     const bh = Math.round(mesh.bounds.sy * 10) / 10;
+    const drills = features.filter(f => f.type === "DRILL");
+    const pockets = features.filter(f => f.type === "POCKET");
+    const hasThrough = features.some(f => Boolean(f.through));
 
     const varLines = [
       "[VARIJABLE]",
@@ -291,17 +375,110 @@ JZ=-obj1.sirina/2
 AutoOn=1`
       );
     } else {
-      // Board-mounted mode (J=0): centers on height and offsets from edge
-      varLines.push("_krawedz=1");
-      varLines.push(`_od_krawedzi=${cfg.edgeGap ?? 37}`);
-      varLines.push("_przesuniecie_y=0");
-      varLines.push("_strona_obrobki=0");
-      formLines.push(`srodek_x=IF(krawedz=0;od_krawedzi+${(bw / 2).toFixed(1)};obj1.visina-od_krawedzi-${(bw / 2).toFixed(1)})`);
-      formLines.push("srodek_y=obj1.sirina/2+przesuniecie_y");
+      // Board-mounted mode (J=0): editable placement & edge offsets
+      const placement = cfg.placement || "edge_dual";
+      const halfSpanExpr = (pockets.length === 1 && drills.length === 0)
+        ? "szer_otworu/2"
+        : `${(bw / 2).toFixed(1)}`;
+      const offY = Number(cfg.offsetY ?? 0) || 0;
+
+      if (placement === "edge_dual") {
+        varLines.push(`_typ_frontu=${Number(cfg.frontType) === 1 ? 1 : 0}`);
+        varLines.push(`_krawedz=${Number(cfg.edge) === 0 ? 0 : 1}`);
+        varLines.push(`_odmak_nakladany=${Number(cfg.gapNak ?? 37)}`);
+        varLines.push(`_odmak_blizniaczy=${Number(cfg.gapBlizn ?? 27)}`);
+        varLines.push(`_przesuniecie_y=${offY}`);
+        varLines.push("_strona_obrobki=0");
+        varLines.push("_kat_obrotu=0");
+        formLines.push("odmak=IF(typ_frontu=0;odmak_nakladany;odmak_blizniaczy)");
+        formLines.push(`srodek_x=IF(krawedz=0;odmak+${halfSpanExpr};obj1.visina-odmak-${halfSpanExpr})`);
+        formLines.push("srodek_y=obj1.sirina/2+przesuniecie_y");
+      } else if (placement === "edge_left" || placement === "edge_right") {
+        const edgeVal = placement === "edge_left" ? 0 : 1;
+        varLines.push(`_krawedz=${edgeVal}`);
+        varLines.push(`_od_krawedzi=${Number(cfg.gapNak ?? 37)}`);
+        varLines.push(`_przesuniecie_y=${offY}`);
+        varLines.push("_strona_obrobki=0");
+        varLines.push("_kat_obrotu=0");
+        formLines.push(`srodek_x=IF(krawedz=0;od_krawedzi+${halfSpanExpr};obj1.visina-od_krawedzi-${halfSpanExpr})`);
+        formLines.push("srodek_y=obj1.sirina/2+przesuniecie_y");
+      } else if (placement === "center") {
+        varLines.push("_przesuniecie_x=0");
+        varLines.push(`_przesuniecie_y=${offY}`);
+        varLines.push("_strona_obrobki=0");
+        varLines.push("_kat_obrotu=0");
+        formLines.push("srodek_x=obj1.visina/2+przesuniecie_x");
+        formLines.push("srodek_y=obj1.sirina/2+przesuniecie_y");
+      } else {
+        varLines.push(`_poz_x=${Math.round((Number(cfg.customX ?? 198) || 0) * 100) / 100}`);
+        varLines.push(`_poz_y=${Math.round((Number(cfg.customY ?? 235) || 0) * 100) / 100}`);
+        varLines.push("_strona_obrobki=0");
+        varLines.push("_kat_obrotu=0");
+        formLines.push("srodek_x=poz_x");
+        formLines.push("srodek_y=poz_y");
+      }
     }
 
-    const drills = features.filter(f => f.type === "DRILL");
-    const pockets = features.filter(f => f.type === "POCKET");
+    if (hasThrough) {
+      varLines.push("_zapas_przelotu=0.5");
+      formLines.push("glebokosc_przelotu=obj1.debljina+zapas_przelotu");
+    }
+
+    // Pocket variables
+    if (pockets.length === 1) {
+      const p = pockets[0];
+      varLines.push(`_szer_otworu=${p.w}`);
+      varLines.push(`_wys_otworu=${p.h}`);
+      varLines.push(`_promien_zaoblenia=${p.r}`);
+      if (!p.through) varLines.push(`_glebokosc_otworu=${p.depth}`);
+      if (p.x !== 0 || p.y !== 0) {
+        varLines.push(`_kieszen_dx=${Math.round(p.x * 100) / 100 || 0}`);
+        varLines.push(`_kieszen_dy=${Math.round(p.y * 100) / 100 || 0}`);
+      }
+    } else if (pockets.length > 1) {
+      pockets.forEach((p, idx) => {
+        const n = idx + 1;
+        varLines.push(`_kieszen${n}_szer=${p.w}`);
+        varLines.push(`_kieszen${n}_wys=${p.h}`);
+        varLines.push(`_kieszen${n}_r=${p.r}`);
+        if (!p.through) varLines.push(`_kieszen${n}_gleb=${p.depth}`);
+        if (p.x !== 0 || p.y !== 0) {
+          varLines.push(`_kieszen${n}_dx=${Math.round(p.x * 100) / 100 || 0}`);
+          varLines.push(`_kieszen${n}_dy=${Math.round(p.y * 100) / 100 || 0}`);
+        }
+      });
+    }
+    if (pockets.length > 0) {
+      varLines.push("_rodzaj_kieszeni=1");
+      varLines.push("_numer_narzedzia=1");
+      varLines.push("_posuw=2000");
+    }
+
+    // Drill variables
+    let uniformDrills = false;
+    if (drills.length > 0) {
+      uniformDrills = drills.every(
+        d => d.dia === drills[0].dia && d.depth === drills[0].depth && Boolean(d.through) === Boolean(drills[0].through)
+      );
+      if (uniformDrills) {
+        varLines.push(`_srednica_otworu=${drills[0].dia}`);
+        if (!drills[0].through) varLines.push(`_glebokosc_wiercenia=${drills[0].depth}`);
+      } else {
+        drills.forEach((d, idx) => {
+          const n = idx + 1;
+          varLines.push(`_otwor${n}_fi=${d.dia}`);
+          if (!d.through) varLines.push(`_otwor${n}_gleb=${d.depth}`);
+        });
+      }
+      if (drills.length <= 8) {
+        drills.forEach((d, idx) => {
+          const n = idx + 1;
+          varLines.push(`_otwor${n}_x=${Math.round(d.x * 100) / 100 || 0}`);
+          varLines.push(`_otwor${n}_y=${Math.round(d.y * 100) / 100 || 0}`);
+        });
+      }
+    }
+
     const J = cfg.mode === "joint" ? 1 : 0;
     const GS = cfg.mode === "joint" ? "obj2.autost" : "strona_obrobki";
 
@@ -314,41 +491,53 @@ AutoOn=1`
         "GX=srodek_x",
         "GY=srodek_y",
         `GS=${GS}`,
-        `GK=${cfg.mode === "joint" ? "kat_obrotu" : "0"}`,
+        "GK=kat_obrotu",
         "GP=0",
       ];
       drills.forEach((d, idx) => {
         const n = idx + 1;
-        gLines.push(`RX${n}=${d.x.toFixed(2)}`);
-        gLines.push(`RY${n}=${d.y.toFixed(2)}`);
-        gLines.push(`RF${n}=${d.dia}`);
-        gLines.push(`RD${n}=${d.depth}`);
+        const rxExpr = drills.length <= 8 ? `otwor${n}_x` : d.x.toFixed(2);
+        const ryExpr = drills.length <= 8 ? `otwor${n}_y` : d.y.toFixed(2);
+        const rfExpr = uniformDrills ? "srednica_otworu" : `otwor${n}_fi`;
+        const rdExpr = d.through
+          ? "glebokosc_przelotu"
+          : (uniformDrills ? "glebokosc_wiercenia" : `otwor${n}_gleb`);
+        gLines.push(`RX${n}=${rxExpr}`);
+        gLines.push(`RY${n}=${ryExpr}`);
+        gLines.push(`RF${n}=${rfExpr}`);
+        gLines.push(`RD${n}=${rdExpr}`);
       });
       opBlocks.push(gLines.join("\n"));
     }
 
     pockets.forEach((p, idx) => {
       const n = idx + 1;
-      const gxExpr = p.x === 0 ? "srodek_x" : `srodek_x${p.x >= 0 ? "+" : ""}${p.x.toFixed(2)}`;
-      const gyExpr = p.y === 0 ? "srodek_y" : `srodek_y${p.y >= 0 ? "+" : ""}${p.y.toFixed(2)}`;
+      const single = pockets.length === 1;
+      const wVar = single ? "szer_otworu" : `kieszen${n}_szer`;
+      const hVar = single ? "wys_otworu" : `kieszen${n}_wys`;
+      const rVar = single ? "promien_zaoblenia" : `kieszen${n}_r`;
+      const dVar = p.through ? "glebokosc_przelotu" : (single ? "glebokosc_otworu" : `kieszen${n}_gleb`);
+      const hasOffset = p.x !== 0 || p.y !== 0;
+      const gxExpr = hasOffset ? `srodek_x+${single ? "kieszen_dx" : `kieszen${n}_dx`}` : "srodek_x";
+      const gyExpr = hasOffset ? `srodek_y+${single ? "kieszen_dy" : `kieszen${n}_dy`}` : "srodek_y";
       opBlocks.push(
 `[POCKET${n}]
 J=${J}
 GB=1
 GN=${(p.label || "Kieszen_" + n).replace(/\s+/g, "_")}
-GD=${p.depth}
+GD=${dVar}
 GX=${gxExpr}
 GY=${gyExpr}
 GS=${GS}
-GK=${cfg.mode === "joint" ? "kat_obrotu" : "0"}
-GH=${p.h}
-GW=${p.w}
-GCR=${p.r}
+GK=kat_obrotu
+GH=${hVar}
+GW=${wVar}
+GCR=${rVar}
 GSD=1
 GXY=80
-GFE=2000
-PMT=1
-CUT=${p.cut ?? 1}`
+GFE=posuw
+PMT=numer_narzedzia
+CUT=rodzaj_kieszeni`
       );
     });
 
@@ -357,6 +546,191 @@ CUT=${p.cut ?? 1}`
     }
 
     return [varLines.join("\n"), formLines.join("\n"), ...opBlocks].join("\n\n");
+  }
+
+  // ---------- Corpus .E3D Exporter (Element + Embedded Macro + 3D Contour Layers) ----------
+  function escXmlAttr(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function convexHull2D(pts) {
+    if (!pts.length) return [];
+    const unique = [];
+    const seen = new Set();
+    for (const [x, y] of pts) {
+      const rx = Math.round(x * 100) / 100;
+      const ry = Math.round(y * 100) / 100;
+      const key = `${rx},${ry}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push([rx, ry]);
+      }
+    }
+    if (unique.length <= 2) return unique;
+    unique.sort((a, b) => (a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]));
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lower = [];
+    for (const p of unique) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+      lower.push(p);
+    }
+    const upper = [];
+    for (let i = unique.length - 1; i >= 0; i--) {
+      const p = unique[i];
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+      upper.push(p);
+    }
+    lower.pop();
+    upper.pop();
+    return lower.concat(upper);
+  }
+
+  function buildKrivuljeData(polyXY, bw, bh) {
+    const pts = (polyXY && polyXY.length >= 3)
+      ? polyXY
+      : [[-bw / 2, -bh / 2], [bw / 2, -bh / 2], [bw / 2, bh / 2], [-bw / 2, bh / 2]];
+    const items = [
+      "0", "G",
+      "CUSYSMODE=2", "CUSTYPE=0", "CUSSPSEG=10", "CUSSPNULA=0",
+      "CUSSPSTART=0", "CUSSPEND=360", "CUSYROT=1", "CUSSPHERE=0",
+      "INFDEF=0", "CLR=160", "CLG=168", "CLB=182", "CLA=255",
+      "CUSVARS=B=VISINA,L=ŠIRINA,D=DEBLJINA",
+      "CURVE=-1", "CNNAME=c", "CNOPEN=0", "USEDINTES=1",
+      "ISCUTTER=0", "ISCUTTED=0", "CREATOR=0",
+    ];
+    pts.forEach(([x, y], idx) => {
+      const ptx = Math.max(0, (x + bw / 2) / 1000);
+      const ptz = Math.max(0, (bh / 2 - y) / 1000);
+      items.push(
+        `PTOCKA=${idx}`,
+        "PTSTYLE=0",
+        "PTANMODE=0",
+        "PTSEGCOUNT=1",
+        `PTX=${ptx.toFixed(6)}`,
+        `PTZ=${ptz.toFixed(6)}`,
+        "PTDEPTH=0",
+        `PTS=${idx}`
+      );
+    });
+    return formatDelphiCommaText(items);
+  }
+
+  function exportCorpusE3D(cfg, mesh, features, cmkCode, cmkEngineRef = null) {
+    const safeName = (cfg.name || mesh.name || "OKUCIE_3D").trim();
+    const bw = Math.max(1, Math.round(mesh.bounds.sx * 100) / 100);
+    const bh = Math.max(1, Math.round(mesh.bounds.sy * 100) / 100);
+    const bz = Math.max(1, Math.round(mesh.bounds.sz * 100) / 100);
+    const engine = cmkEngineRef || (typeof CmkEngine !== "undefined" ? CmkEngine : null);
+    const doc = engine ? engine.parseCmk(cmkCode) : { vars: [], formulas: [], sections: [] };
+
+    const evarAttrs = (doc.vars || [])
+      .filter(v => !v.isHeader)
+      .map((v, idx) => `VAR${idx}="${escXmlAttr(`${v.name}=${v.value}`)}"`)
+      .join(" ");
+
+    const hwCode = (cfg.hardwareCode || "").trim();
+    const potrosniXml = hwCode
+      ? `    <POTROSNI COUNT="1">
+      <POTITEM TIP="1" KOMADA="1" RAB="0" INDEX="1" OZN="${escXmlAttr(hwCode)}" NAZIV="${escXmlAttr(hwCode)}" CREATOR="0" NETPRICERAB="0" NETPRICEMAR="0" UID="${escXmlAttr(hwCode)}"/>
+    </POTROSNI>`
+      : `    <POTROSNI COUNT="0"/>`;
+
+    // Build up to 2 silhouette <AD> boards representing the 3D body inside Corpus
+    const baseThick = Math.min(5, bz);
+    const baseVerts = mesh.verts.filter(v => v[2] <= Math.max(baseThick + 0.5, bz * 0.25));
+    const baseHull = convexHull2D((baseVerts.length >= 3 ? baseVerts : mesh.verts).map(v => [v[0], v[1]]));
+    const adNodes = [];
+    adNodes.push(`      <AD DNAME="Nawierty" ROTGOD="false" DKUT="0" DXPOS="${(-bw / 2).toFixed(2)}" DYPOS="0" DZPOS="${(bh / 2).toFixed(2)}" VISINA="${bw}" DUBINA="${bh}" DEBLJINA="${baseThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="10066329" PROZIRNO="false" DSIFRA="${escXmlAttr(safeName)}" DANCH="7">
+        <KRIVULJE DATA="${escXmlAttr(buildKrivuljeData(baseHull, bw, bh))}"/>
+      </AD>`);
+
+    if (bz > baseThick + 0.5) {
+      const upperVerts = mesh.verts.filter(v => v[2] > baseThick - 0.1);
+      if (upperVerts.length >= 3) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const [x, y] of upperVerts) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+        const ubw = Math.max(1, Math.round((maxX - minX) * 100) / 100);
+        const ubh = Math.max(1, Math.round((maxY - minY) * 100) / 100);
+        const ucx = (minX + maxX) / 2;
+        const ucy = (minY + maxY) / 2;
+        const upperHull = convexHull2D(upperVerts.map(([x, y]) => [x - ucx, y - ucy]));
+        const upperThick = Math.round((bz - baseThick) * 100) / 100;
+        adNodes.push(`      <AD DNAME="Bryla_3D" ROTGOD="false" DKUT="0" DXPOS="${minX.toFixed(2)}" DYPOS="${baseThick}" DZPOS="${maxY.toFixed(2)}" VISINA="${ubw}" DUBINA="${ubh}" DEBLJINA="${upperThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="8421504" PROZIRNO="false" DSIFRA="${escXmlAttr(safeName)}_3D" DANCH="7">
+        <KRIVULJE DATA="${escXmlAttr(buildKrivuljeData(upperHull, ubw, ubh))}"/>
+      </AD>`);
+      }
+    }
+
+    // Encode .CMK sections as zlib C6DAT inside <MM1>
+    const mmChildren = [];
+    const blockMap = {
+      VARIJABLE: "MSVA",
+      FORMULE: "MSFO",
+      JOINT: "MSJO",
+    };
+    const secRe = /^\[([^\]]+)\]\s*$/gm;
+    const rawText = String(cmkCode || "").replace(/\r\n/g, "\n");
+    const matches = [...rawText.matchAll(secRe)];
+    for (let i = 0; i < matches.length; i++) {
+      const secName = matches[i][1].trim();
+      const start = matches[i].index + matches[i][0].length;
+      const end = i + 1 < matches.length ? matches[i + 1].index : rawText.length;
+      const lines = rawText
+        .slice(start, end)
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+      if (!lines.length) continue;
+
+      const up = secName.toUpperCase();
+      let tag = blockMap[up];
+      if (!tag) {
+        if (up.startsWith("GRUPA")) tag = "MSGR";
+        else if (up.startsWith("RASTER")) tag = "MSRA";
+        else if (up.startsWith("PILA") || up.startsWith("SAW")) tag = "MSPI";
+        else if (up.startsWith("POTROSNI")) tag = "MSPO";
+        else if (up.startsWith("POCKET")) tag = "MSPK";
+        else if (up.startsWith("RUPA") || up.startsWith("DRILL")) tag = "MSRU";
+        else tag = "MSPO";
+      }
+      const c6 = deflateZlibBase64(formatDelphiCommaText(lines));
+      mmChildren.push(`          <${tag} C6DAT="${c6}"/>`);
+    }
+    if (!mmChildren.some(x => x.includes("<MSVA"))) {
+      mmChildren.unshift(`          <MSVA C6DAT="${deflateZlibBase64("")}"/>`);
+    }
+
+    const xml = `<?xml version="1.0" encoding="utf-8"?>
+<!-- Ver=17-->
+<ELEMENTFILE FILE="${escXmlAttr(safeName)}" VER="17">
+  <ELEMENT ECLAS="TElement" ELVL="0" ENAME="${escXmlAttr(safeName)}" EKUT="0" EXPOX="0" EYPOS="0" EZPOS="0" EVISINA="${bz}" EDUBINA="${bh}" EDEBLJINA="${Number(cfg.board?.t || 18)}" ESIRINA="${bw}" ETIPE="16" EVISIBLE="true" EEDITABLE="true" ELOCKED="false" EANCH="7">
+${evarAttrs ? `    <EVAR ${evarAttrs}/>\n` : ""}${potrosniXml}
+    <SCMENU/>
+    <ACCGRP/>
+    <DASKE DCOUNT="${adNodes.length}">
+${adNodes.join("\n")}
+    </DASKE>
+    <ELINKS COUNT="1">
+      <MAKLINK OB1="0" OB2="-1" CSP="0">
+        <MM1 MN="${escXmlAttr(safeName)}">
+${mmChildren.join("\n")}
+        </MM1>
+        <MM2 MN="">
+          <MSVA C6DAT="${deflateZlibBase64("")}"/>
+        </MM2>
+      </MAKLINK>
+    </ELINKS>
+  </ELEMENT>
+</ELEMENTFILE>`;
+
+    return "\uFEFF" + xml;
   }
 
   // ---------- Corpus-Oriented COLLADA .DAE Exporter ----------
@@ -643,6 +1017,358 @@ CUT=${p.cut ?? 1}`
           });
           ctx.closePath();
           ctx.fillStyle = "rgba(184, 102, 20, 0.34)";
+          ctx.fill();
+          ctx.strokeStyle = "#b86614";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // ---------- Board-Context 2D & 3D Preview Renderers ----------
+  function computeMountPosition(cfg, mesh, features, board) {
+    const bw = mesh ? mesh.bounds.sx : 60;
+    const pockets = (features || []).filter(f => f.type === "POCKET");
+    const drills = (features || []).filter(f => f.type === "DRILL");
+    const halfSpanX = (pockets.length === 1 && drills.length === 0) ? pockets[0].w / 2 : bw / 2;
+
+    if (cfg.mode === "joint") {
+      return { mx: board.w / 2, my: board.h / 2, halfSpanX, gap: null, edgeSide: null };
+    }
+
+    const placement = cfg.placement || "edge_dual";
+    const offY = Number(cfg.offsetY ?? 0) || 0;
+    if (placement === "edge_dual") {
+      const gap = Number(cfg.frontType) === 1 ? (Number(cfg.gapBlizn ?? 27) || 0) : (Number(cfg.gapNak ?? 37) || 0);
+      const edge = Number(cfg.edge) === 0 ? 0 : 1;
+      const mx = edge === 0 ? gap + halfSpanX : board.w - gap - halfSpanX;
+      return { mx, my: board.h / 2 + offY, halfSpanX, gap, edgeSide: edge === 0 ? "left" : "right" };
+    }
+    if (placement === "edge_left") {
+      const gap = Number(cfg.gapNak ?? 37) || 0;
+      return { mx: gap + halfSpanX, my: board.h / 2 + offY, halfSpanX, gap, edgeSide: "left" };
+    }
+    if (placement === "edge_right") {
+      const gap = Number(cfg.gapNak ?? 37) || 0;
+      return { mx: board.w - gap - halfSpanX, my: board.h / 2 + offY, halfSpanX, gap, edgeSide: "right" };
+    }
+    if (placement === "center") {
+      return { mx: board.w / 2, my: board.h / 2 + offY, halfSpanX, gap: null, edgeSide: null };
+    }
+    return {
+      mx: Number(cfg.customX ?? board.w / 2),
+      my: Number(cfg.customY ?? board.h / 2),
+      halfSpanX,
+      gap: null,
+      edgeSide: null,
+    };
+  }
+
+  function drawOnBoard2D(canvas, board, mesh, features, selectedIdx, cfg) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const bg = dark ? "#15181e" : "#faf9f6";
+    const boardFill = dark ? "#252a34" : "#ede6d6";
+    const boardStroke = dark ? "#6d778c" : "#5c5548";
+    const gridCol = dark ? "rgba(255,255,255,0.045)" : "rgba(24,26,31,0.05)";
+    const dimCol = dark ? "#8c96ab" : "#5d6473";
+    const accent = dark ? "#5e9bff" : "#1d5fd6";
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 54, padR = 36, padT = 38, padB = 42;
+    const scale = Math.min((w - padL - padR) / Math.max(board.w, 1), (h - padT - padB) / Math.max(board.h, 1));
+    const bwPx = board.w * scale;
+    const bhPx = board.h * scale;
+    const ox = padL + (w - padL - padR - bwPx) / 2;
+    const oy = padT + (h - padT - padB - bhPx) / 2;
+    const tx = x => ox + x * scale;
+    const ty = y => oy + bhPx - y * scale;
+
+    ctx.fillStyle = boardFill;
+    ctx.fillRect(ox, oy, bwPx, bhPx);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ox, oy, bwPx, bhPx);
+    ctx.clip();
+    ctx.strokeStyle = gridCol;
+    ctx.lineWidth = 1;
+    for (let gx = 50; gx < board.w; gx += 50) {
+      ctx.beginPath(); ctx.moveTo(tx(gx), oy); ctx.lineTo(tx(gx), oy + bhPx); ctx.stroke();
+    }
+    for (let gy = 50; gy < board.h; gy += 50) {
+      ctx.beginPath(); ctx.moveTo(ox, ty(gy)); ctx.lineTo(ox + bwPx, ty(gy)); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = boardStroke;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(ox, oy, bwPx, bhPx);
+
+    // Midpoint hairline
+    ctx.save();
+    ctx.strokeStyle = dark ? "rgba(94,155,255,0.35)" : "rgba(29,95,214,0.3)";
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(ox, ty(board.h / 2));
+    ctx.lineTo(ox + bwPx, ty(board.h / 2));
+    ctx.stroke();
+    ctx.restore();
+
+    const pos = computeMountPosition(cfg, mesh, features, board);
+    const mb = mesh.bounds;
+
+    // Draw 3D mesh XY footprint at (pos.mx, pos.my)
+    const stride = Math.max(1, Math.floor(mesh.tris.length / 2000));
+    ctx.fillStyle = dark ? "rgba(94,155,255,0.14)" : "rgba(29,95,214,0.10)";
+    ctx.strokeStyle = dark ? "rgba(173,181,196,0.45)" : "rgba(44,50,62,0.42)";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    for (let i = 0; i < mesh.tris.length; i += stride) {
+      const [i0, i1, i2] = mesh.tris[i];
+      const v0 = mesh.verts[i0], v1 = mesh.verts[i1], v2 = mesh.verts[i2];
+      if (!v0 || !v1 || !v2) continue;
+      ctx.moveTo(tx(pos.mx + v0[0]), ty(pos.my + v0[1]));
+      ctx.lineTo(tx(pos.mx + v1[0]), ty(pos.my + v1[1]));
+      ctx.lineTo(tx(pos.mx + v2[0]), ty(pos.my + v2[1]));
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Hardware bounding box + crosshair
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(tx(pos.mx + mb.minX), ty(pos.my + mb.maxY), mb.sx * scale, mb.sy * scale);
+    ctx.restore();
+
+    // Draw features in board coords
+    features.forEach((f, idx) => {
+      const fxBoard = pos.mx + f.x;
+      const fyBoard = pos.my + f.y;
+      const fx = tx(fxBoard);
+      const fy = ty(fyBoard);
+      const sel = idx === selectedIdx;
+      const outOfBounds = fxBoard < 0 || fxBoard > board.w || fyBoard < 0 || fyBoard > board.h;
+      if (f.type === "DRILL") {
+        const r = Math.max(3.5, (f.dia / 2) * scale);
+        ctx.beginPath();
+        ctx.arc(fx, fy, r, 0, Math.PI * 2);
+        ctx.fillStyle = outOfBounds ? "rgba(220,38,38,0.28)" : (sel ? "rgba(29,95,214,0.34)" : "rgba(15,118,110,0.28)");
+        ctx.fill();
+        ctx.strokeStyle = outOfBounds ? "#dc2626" : (sel ? accent : "#0f766e");
+        ctx.lineWidth = sel ? 2.2 : 1.5;
+        ctx.stroke();
+      } else {
+        const pw = f.w * scale, ph = f.h * scale, pr = Math.min(f.r * scale, pw / 2, ph / 2);
+        const x0 = fx - pw / 2, y0 = fy - ph / 2;
+        ctx.beginPath();
+        ctx.moveTo(x0 + pr, y0);
+        ctx.lineTo(x0 + pw - pr, y0); ctx.arcTo(x0 + pw, y0, x0 + pw, y0 + pr, pr);
+        ctx.lineTo(x0 + pw, y0 + ph - pr); ctx.arcTo(x0 + pw, y0 + ph, x0 + pw - pr, y0 + ph, pr);
+        ctx.lineTo(x0 + pr, y0 + ph); ctx.arcTo(x0, y0 + ph, x0, y0 + ph - pr, pr);
+        ctx.lineTo(x0, y0 + pr); ctx.arcTo(x0, y0, x0 + pr, y0, pr);
+        ctx.closePath();
+        ctx.fillStyle = outOfBounds ? "rgba(220,38,38,0.26)" : (sel ? "rgba(29,95,214,0.30)" : "rgba(184,102,20,0.24)");
+        ctx.fill();
+        ctx.strokeStyle = outOfBounds ? "#dc2626" : (sel ? accent : "#b86614");
+        ctx.lineWidth = sel ? 2.2 : 1.7;
+        ctx.stroke();
+      }
+    });
+
+    // Edge-gap readout line
+    if (pos.edgeSide === "right" || pos.edgeSide === "left") {
+      const gapX0 = pos.edgeSide === "right" ? tx(pos.mx + pos.halfSpanX) : ox;
+      const gapX1 = pos.edgeSide === "right" ? ox + bwPx : tx(pos.mx - pos.halfSpanX);
+      const dimY = Math.max(oy + 12, ty(pos.my + mb.maxY) - 14);
+      ctx.save();
+      ctx.strokeStyle = accent;
+      ctx.fillStyle = accent;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(gapX0, dimY);
+      ctx.lineTo(gapX1, dimY);
+      ctx.stroke();
+      ctx.font = "600 10.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${pos.gap.toFixed(1)} mm`, (gapX0 + gapX1) / 2, dimY - 5);
+      ctx.restore();
+    }
+
+    // Labels
+    ctx.font = "600 11px ui-monospace, monospace";
+    ctx.fillStyle = dimCol;
+    ctx.textAlign = "left";
+    ctx.fillText(`Formatka ${board.w}×${board.h}×${board.t} mm | Pozycja: X=${pos.mx.toFixed(1)}, Y=${pos.my.toFixed(1)}`, 12, 18);
+    ctx.textAlign = "center";
+    ctx.fillText(`visina (X) = ${board.w} mm`, ox + bwPx / 2, oy + bhPx + 20);
+    ctx.save();
+    ctx.translate(ox - 20, oy + bhPx / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(`sirina (Y) = ${board.h} mm`, 0, 0);
+    ctx.restore();
+
+    return { ox, oy, bh: bhPx, scale, bw: board.w, boardH: board.h, mx: pos.mx, my: pos.my };
+  }
+
+  function drawOnBoard3D(canvas, board, mesh, features, cam, cfg) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    ctx.fillStyle = dark ? "#15181e" : "#faf9f6";
+    ctx.fillRect(0, 0, w, h);
+
+    const mb = mesh.bounds;
+    const maxDim = Math.max(board.w, board.h, mb.sz + board.t, 120);
+    const scale = (Math.min(w, h) * 0.70) / maxDim;
+    const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const cz = (mb.sz - board.t) * 0.25;
+
+    function proj(x, y, z) {
+      const rz = z - cz;
+      const x1 = x * cyaw - y * syaw;
+      const y1 = x * syaw + y * cyaw;
+      const z2 = rz * cp - y1 * sp;
+      const depth = y1 * cp + rz * sp;
+      return [w / 2 + x1 * scale, h / 2 - z2 * scale, depth];
+    }
+
+    // Board slab: [-bw/2..bw/2] x [-bh/2..bh/2] x [-bt..0]
+    const hx = board.w / 2, hy = board.h / 2, bt = board.t;
+    const bv = [
+      [-hx, -hy, -bt], [hx, -hy, -bt], [hx, hy, -bt], [-hx, hy, -bt],
+      [-hx, -hy, 0], [hx, -hy, 0], [hx, hy, 0], [-hx, hy, 0],
+    ];
+    const bProj = bv.map(v => proj(v[0], v[1], v[2]));
+    const bFaces = [
+      { idx: [0, 1, 2, 3], shade: 0.72 },
+      { idx: [0, 1, 5, 4], shade: 0.80 },
+      { idx: [1, 2, 6, 5], shade: 0.86 },
+      { idx: [2, 3, 7, 6], shade: 0.76 },
+      { idx: [3, 0, 4, 7], shade: 0.84 },
+      { idx: [4, 5, 6, 7], shade: 1.0 },
+    ].map(f => ({
+      pts: f.idx.map(i => bProj[i]),
+      d: f.idx.reduce((s, i) => s + bProj[i][2], 0) / 4,
+      shade: f.shade,
+    })).sort((a, b) => a.d - b.d);
+
+    for (const f of bFaces) {
+      ctx.beginPath();
+      f.pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1])));
+      ctx.closePath();
+      if (dark) {
+        const g = Math.round(45 * f.shade);
+        ctx.fillStyle = `rgb(${g}, ${g + 6}, ${g + 16})`;
+        ctx.strokeStyle = "rgba(180,192,214,0.28)";
+      } else {
+        const r = Math.round(237 * f.shade), g = Math.round(227 * f.shade), bl = Math.round(206 * f.shade);
+        ctx.fillStyle = `rgb(${r}, ${g}, ${bl})`;
+        ctx.strokeStyle = "rgba(92,85,72,0.45)";
+      }
+      ctx.lineWidth = 1;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const pos = computeMountPosition(cfg, mesh, features, board);
+    const oxW = pos.mx - hx;
+    const oyW = pos.my - hy;
+
+    // Draw 3D mesh mounted on top of the board at (oxW, oyW, 0)
+    const stride = Math.max(1, Math.floor(mesh.tris.length / 2200));
+    const drawList = [];
+    for (let i = 0; i < mesh.tris.length; i += stride) {
+      const [i0, i1, i2] = mesh.tris[i];
+      const v0 = mesh.verts[i0], v1 = mesh.verts[i1], v2 = mesh.verts[i2];
+      if (!v0 || !v1 || !v2) continue;
+      const a = proj(oxW + v0[0], oyW + v0[1], v0[2]);
+      const bb = proj(oxW + v1[0], oyW + v1[1], v1[2]);
+      const c = proj(oxW + v2[0], oyW + v2[1], v2[2]);
+      const ux = v1[0] - v0[0], uy = v1[1] - v0[1], uz = v1[2] - v0[2];
+      const vx = v2[0] - v0[0], vy = v2[1] - v0[1], vz = v2[2] - v0[2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const shade = 0.55 + 0.45 * Math.abs((nx * 0.4 + ny * 0.5 + nz * 0.76) / nl);
+      drawList.push({ a, b: bb, c, d: (a[2] + bb[2] + c[2]) / 3, shade });
+    }
+    drawList.sort((p, q) => p.d - q.d);
+
+    for (const t of drawList) {
+      const base = dark ? 120 : 145;
+      const v = Math.round(base * t.shade);
+      ctx.beginPath();
+      ctx.moveTo(t.a[0], t.a[1]);
+      ctx.lineTo(t.b[0], t.b[1]);
+      ctx.lineTo(t.c[0], t.c[1]);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${v}, ${v + 12}, ${v + 28}, 0.78)`;
+      ctx.fill();
+      ctx.strokeStyle = dark ? "rgba(255,255,255,0.14)" : "rgba(24,26,31,0.16)";
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+
+    // Draw drills & pockets cutting into the board
+    for (const f of features) {
+      const fxW = oxW + f.x;
+      const fyW = oyW + f.y;
+      const cutDepth = f.through ? board.t + 0.5 : f.depth;
+      if (f.type === "DRILL") {
+        const r = f.dia / 2;
+        const ptsTop = [], ptsBot = [];
+        for (let s = 0; s < 14; s++) {
+          const a = (s / 14) * Math.PI * 2;
+          ptsTop.push(proj(fxW + Math.cos(a) * r, fyW + Math.sin(a) * r, 0.2));
+          ptsBot.push(proj(fxW + Math.cos(a) * r, fyW + Math.sin(a) * r, -cutDepth));
+        }
+        for (const pts of [ptsBot, ptsTop]) {
+          ctx.beginPath();
+          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1])));
+          ctx.closePath();
+          ctx.fillStyle = "rgba(15, 118, 110, 0.42)";
+          ctx.fill();
+          ctx.strokeStyle = "#0f766e";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      } else {
+        const hw = f.w / 2, hh = f.h / 2;
+        const corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+        for (const zVal of [-cutDepth, 0.2]) {
+          ctx.beginPath();
+          corners.forEach(([dx, dy], idx) => {
+            const pt = proj(fxW + dx, fyW + dy, zVal);
+            if (idx === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+          });
+          ctx.closePath();
+          ctx.fillStyle = "rgba(184, 102, 20, 0.36)";
           ctx.fill();
           ctx.strokeStyle = "#b86614";
           ctx.lineWidth = 1.8;
@@ -1154,6 +1880,7 @@ CUT=${p.cut ?? 1}`
     const tokens = parseDelphiCommaText(dataStr);
     if (!tokens.length) return null;
 
+    let cusysmode = 0;
     let cnOpen = false;
     const pts = [];
     let cur = null;
@@ -1163,7 +1890,9 @@ CUT=${p.cut ?? 1}`
       if (eq === -1) continue;
       const k = tok.slice(0, eq).trim().toUpperCase();
       const v = tok.slice(eq + 1).trim();
-      if (k === "CNOPEN") {
+      if (k === "CUSYSMODE") {
+        cusysmode = Math.round(parseFloat(v.replace(",", ".")) || 0);
+      } else if (k === "CNOPEN") {
         cnOpen = parseInt(v, 10) === 1;
       } else if (k === "PTOCKA") {
         cur = { x: 0, z: 0, style: 0, r: 0, sm: 1 };
@@ -1178,7 +1907,7 @@ CUT=${p.cut ?? 1}`
       }
     }
 
-    if (pts.length < 3) return null;
+    if (cusysmode === 0 || pts.length < 3) return null;
 
     const poly = [];
     const pushUnique = (x, z) => {
@@ -1344,6 +2073,8 @@ CUT=${p.cut ?? 1}`
     const hardware = [];
     const boards = [];
     const macros = [];
+    const elementVars = [];
+    const seenMacros = new Set();
 
     function rotateVecAround(pt, anchor, dkut, xkut, zkut) {
       let x = pt[0] - anchor[0];
@@ -1371,6 +2102,7 @@ CUT=${p.cut ?? 1}`
     }
 
     function walkElement(elNode, offX, offY, offZ) {
+      if (String(elNode.attrs?.EVISIBLE ?? "true").toLowerCase() === "false") return;
       const ex = offX + numAttr(elNode.attrs, "EXPOX", 0);
       const ey = offY + numAttr(elNode.attrs, "EYPOS", 0);
       const ez = offZ + numAttr(elNode.attrs, "EZPOS", 0);
@@ -1385,7 +2117,13 @@ CUT=${p.cut ?? 1}`
       const localBoardBase = boards.length;
 
       for (const ch of elNode.children) {
-        if (ch.tag === "POTROSNI") {
+        if (ch.tag === "EVAR") {
+          for (const [k, v] of Object.entries(ch.attrs || {})) {
+            if (k.toUpperCase().startsWith("VAR") && v) {
+              elementVars.push(v);
+            }
+          }
+        } else if (ch.tag === "POTROSNI") {
           for (const pi of ch.children) {
             if (pi.tag !== "POTITEM") continue;
             hardware.push({
@@ -1409,6 +2147,7 @@ CUT=${p.cut ?? 1}`
             const xkut = numAttr(ad.attrs, "XKUT", 0);
             const zkut = numAttr(ad.attrs, "ZKUT", 0);
             const visible = String(ad.attrs?.VISIBLE ?? "true").toLowerCase() !== "false";
+            const tipdaske = Math.round(numAttr(ad.attrs, "TIPDASKE", 0));
 
             let poly2d = null;
             for (const sub of ad.children) {
@@ -1422,7 +2161,7 @@ CUT=${p.cut ?? 1}`
             if (smjer === 0) {
               rawCenter = [dx + debljina / 2, dz - dubina / 2, dy + visina / 2];
             } else if (smjer === 1) {
-              rawCenter = [dx + dubina / 2, dz - debljina / 2, dy + visina / 2];
+              rawCenter = [dx + dubina / 2, dz + debljina / 2, dy + visina / 2];
             } else {
               rawCenter = [dx + visina / 2, dz - dubina / 2, dy + debljina / 2];
             }
@@ -1437,6 +2176,7 @@ CUT=${p.cut ?? 1}`
               visina, dubina, debljina,
               smjer, dkut, xkut, zkut,
               visible,
+              tipdaske,
               poly2d,
               centerX: center[0],
               centerY: center[1],
@@ -1460,10 +2200,22 @@ CUT=${p.cut ?? 1}`
                 boards,
                 elInfo
               );
-              if (macro) macros.push(macro);
+              if (macro) {
+                const dedupKey = `${macro.name}::${macro.code}`;
+                if (!seenMacros.has(dedupKey)) {
+                  seenMacros.add(dedupKey);
+                  macros.push(macro);
+                }
+              }
             }
           }
-        } else if (ch.tag === "ELEMENT") {
+        } else if (ch.tag === "ELMLIST") {
+          for (const subEl of ch.children) {
+            if (subEl.tag === "ELM" || subEl.tag === "ELEMENT") {
+              walkElement(subEl, ex, ey, ez);
+            }
+          }
+        } else if (ch.tag === "ELEMENT" || ch.tag === "ELM") {
           walkElement(ch, ex, ey, ez);
         }
       }
@@ -1473,9 +2225,11 @@ CUT=${p.cut ?? 1}`
 
     const verts = [];
     const tris = [];
+    const hasStructuralBoards = boards.some(b => b.visible && b.tipdaske !== 100);
 
     for (const b of boards) {
       if (!b.visible) continue;
+      if (hasStructuralBoards && b.tipdaske === 100) continue;
       if (b.visina <= 0 && b.dubina <= 0 && b.debljina <= 0) continue;
       const startV = verts.length;
 
@@ -1484,7 +2238,7 @@ CUT=${p.cut ?? 1}`
         if (b.smjer === 0) {
           mapFn = (px, pz, isTop) => [isTop ? b.dx + b.debljina : b.dx, b.dz - pz, b.dy + px];
         } else if (b.smjer === 1) {
-          mapFn = (px, pz, isTop) => [b.dx + px, isTop ? b.dz : b.dz - b.debljina, b.dy + pz];
+          mapFn = (px, pz, isTop) => [b.dx + pz, isTop ? b.dz + b.debljina : b.dz, b.dy + px];
         } else {
           mapFn = (px, pz, isTop) => [b.dx + px, b.dz - pz, isTop ? b.dy + b.debljina : b.dy];
         }
@@ -1493,7 +2247,7 @@ CUT=${p.cut ?? 1}`
         if (b.smjer === 0) {
           makeBoxMesh(b.dx + b.debljina / 2, b.dz - b.dubina / 2, b.dy, Math.max(0.5, b.debljina), Math.max(0.5, b.dubina), Math.max(0.5, b.visina), verts, tris);
         } else if (b.smjer === 1) {
-          makeBoxMesh(b.dx + b.dubina / 2, b.dz - b.debljina / 2, b.dy, Math.max(0.5, b.dubina), Math.max(0.5, b.debljina), Math.max(0.5, b.visina), verts, tris);
+          makeBoxMesh(b.dx + b.dubina / 2, b.dz + b.debljina / 2, b.dy, Math.max(0.5, b.dubina), Math.max(0.5, b.debljina), Math.max(0.5, b.visina), verts, tris);
         } else {
           makeBoxMesh(b.dx + b.visina / 2, b.dz - b.dubina / 2, b.dy, Math.max(0.5, b.visina), Math.max(0.5, b.dubina), Math.max(0.5, b.debljina), verts, tris);
         }
@@ -1537,9 +2291,15 @@ CUT=${p.cut ?? 1}`
         const docParsed = engine.parseCmk(macro.code);
         const extracted = engine.extractOperations(docParsed, macro.board);
         const refBoard = macro.boardIndex >= 0 && boards[macro.boardIndex] ? boards[macro.boardIndex] : null;
+        const useSrodekCenter = !macro.hasJoint && extracted.env.srodek_x !== undefined && extracted.env.srodek_y !== undefined;
+        const isThrough = macro.code.includes("glebokosc_przelotu") || /obj1\.debljina\s*\+/i.test(macro.code);
+
         for (const op of extracted.ops) {
           let fx, fy;
-          if (refBoard) {
+          if (useSrodekCenter) {
+            fx = op.x - extracted.env.srodek_x;
+            fy = op.y - extracted.env.srodek_y;
+          } else if (refBoard) {
             fx = (op.x - refBoard.visina / 2) + (refBoard.centerX - normCx);
             fy = (op.y - refBoard.dubina / 2) + (refBoard.centerY - normCy);
           } else {
@@ -1557,6 +2317,7 @@ CUT=${p.cut ?? 1}`
               y: fy,
               dia: op.dia,
               depth: op.d,
+              through: isThrough,
             });
           } else if (op.type === "POCKET") {
             features.push({
@@ -1568,6 +2329,7 @@ CUT=${p.cut ?? 1}`
               h: op.h,
               r: op.r,
               depth: op.d,
+              through: isThrough,
               cut: op.cut ?? 1,
             });
           }
@@ -1583,6 +2345,7 @@ CUT=${p.cut ?? 1}`
       boards,
       hardware,
       macros,
+      elementVars,
       mesh,
       features,
       mode,
@@ -1596,18 +2359,24 @@ CUT=${p.cut ?? 1}`
     parseDAE,
     parseE3D,
     inflateZlib,
+    deflateZlib,
     rotateMesh,
     scaleMesh,
     createDemoLegMesh,
     createDemoLockMesh,
     generateCmkFromFeatures,
     exportCorpusDae,
+    exportCorpusE3D,
+    computeMountPosition,
     drawContact2D,
     drawMesh3D,
+    drawOnBoard2D,
+    drawOnBoard3D,
   };
 })();
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = Studio3D;
 }
+
 

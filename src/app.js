@@ -89,20 +89,27 @@ const CorpusApp = (() => {
     },
     s3d: {
       mesh: null,
-      name: "NOZKA_NIESTANDARDOWA",
-      mode: "joint",
-      hardwareCode: "",
+      name: "ZAMEK_LEHMANN_3D",
+      mode: "board",
+      placement: "edge_dual",
+      frontType: 0,
+      edge: 1,
+      gapNak: 37,
+      gapBlizn: 27,
+      offsetY: 0,
+      customX: 319,
+      customY: 235,
+      board: { w: 396, h: 470, t: 18 },
+      viewScope: "board",
+      hardwareCode: "ZAMEK_SZYFROWY_L",
       tool: "DRILL",
+      toolThrough: true,
       snap: 1,
       selectedIdx: 0,
       cam: { yaw: -0.65, pitch: 0.58 },
       view2dMeta: { cx: 200, cy: 170, scale: 3 },
       features: [
-        { type: "POCKET", label: "Otwor_srodkowy", x: 0, y: 0, w: 16, h: 16, r: 8, depth: 13, cut: 1 },
-        { type: "DRILL", label: "Wkret_1", x: -18, y: -18, dia: 3, depth: 1.5 },
-        { type: "DRILL", label: "Wkret_2", x: 18, y: -18, dia: 3, depth: 1.5 },
-        { type: "DRILL", label: "Wkret_3", x: -18, y: 18, dia: 3, depth: 1.5 },
-        { type: "DRILL", label: "Wkret_4", x: 18, y: 18, dia: 3, depth: 1.5 },
+        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, through: true, cut: 1 },
       ],
     },
   };
@@ -874,8 +881,26 @@ GS=${op.side}`
   // ---------- PAGE 6: STUDIO 3D -> MAKRO ----------
   function ensureS3DMesh() {
     if (!state.s3d.mesh) {
-      state.s3d.mesh = Studio3D.createDemoLegMesh();
+      state.s3d.mesh = Studio3D.createDemoLockMesh();
     }
+  }
+
+  function getS3DCfg() {
+    const s = state.s3d;
+    return {
+      name: s.name,
+      mode: s.mode,
+      placement: s.placement,
+      frontType: s.frontType,
+      edge: s.edge,
+      gapNak: s.gapNak,
+      gapBlizn: s.gapBlizn,
+      offsetY: s.offsetY,
+      customX: s.customX,
+      customY: s.customY,
+      hardwareCode: s.hardwareCode,
+      board: s.board,
+    };
   }
 
   function renderStudio3D() {
@@ -890,6 +915,45 @@ GS=${op.side}`
     $("s3dHardwareCode").value = s.hardwareCode;
     $("s3dSnapSelect").value = String(s.snap);
 
+    $("s3dBoardW").value = s.board.w;
+    $("s3dBoardH").value = s.board.h;
+    $("s3dBoardT").value = s.board.t;
+
+    const isBoardMode = s.mode === "board";
+    $("s3dBoardPlacementBox").style.display = isBoardMode ? "flex" : "none";
+    $("s3dPlacement").value = s.placement;
+    $("s3dFrontType").value = String(s.frontType);
+    $("s3dEdge").value = String(s.edge);
+    $("s3dGapNak").value = s.gapNak;
+    $("s3dGapBlizn").value = s.gapBlizn;
+    $("s3dOffsetY").value = s.offsetY;
+    $("s3dCustomX").value = s.customX;
+    $("s3dCustomY").value = s.customY;
+
+    $("s3dEdgeDualRow").style.display = s.placement === "edge_dual" ? "grid" : "none";
+    const showGaps = s.placement === "edge_dual" || s.placement === "edge_left" || s.placement === "edge_right";
+    $("s3dGapsRow").style.display = showGaps ? "grid" : "none";
+    $("s3dGapBliznBox").style.display = s.placement === "edge_dual" ? "block" : "none";
+    $("s3dGapNakLabel").textContent = s.placement === "edge_dual" ? "Odsadzenie nakładany (mm)" : "Odsadzenie od brzegu (mm)";
+    $("s3dOffsetYBox").style.display = s.placement === "custom" ? "none" : "block";
+    $("s3dCustomPosBox").style.display = s.placement === "custom" ? "grid" : "none";
+
+    document.querySelectorAll("[data-s3d-view]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.s3dView === s.viewScope);
+    });
+    if (s.viewScope === "board") {
+      $("s3d2dTitle").textContent = "Pozycja okucia na formatce (2D)";
+      $("s3d2dHint").textContent = isBoardMode
+        ? "Kliknij na formatce, aby ustawić własną pozycję (lub wybierz regułę po prawej)"
+        : "Tryb stykowy [JOINT] — kliknij, aby dodać otwór albo przełącz na „Zbliżenie na okucie”";
+    } else {
+      $("s3d2dTitle").textContent = "Rzut płaszczyzny styku (KLIKNIJ, ABY DODAĆ)";
+      $("s3d2dHint").textContent = "Kliknij na obrysie 3D, aby dodać wiercenie lub kieszeń (0,0 = środek okucia)";
+    }
+
+    $("s3dToolThrough").checked = Boolean(s.toolThrough);
+    $("s3dToolDepth").disabled = Boolean(s.toolThrough);
+    $("s3dToolPD").disabled = Boolean(s.toolThrough);
     $("s3dDrillParams").style.display = s.tool === "DRILL" ? "grid" : "none";
     $("s3dPocketParams").style.display = s.tool === "POCKET" ? "grid" : "none";
     $("s3dToolDrillBtn").classList.toggle("active", s.tool === "DRILL");
@@ -898,14 +962,19 @@ GS=${op.side}`
     $("s3dFeatureCount").textContent = String(s.features.length);
     const list = $("s3dFeatureList");
     if (!s.features.length) {
-      list.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);text-align:center;padding:16px;">Kliknij na rzucie 2D po lewej, aby postawić pierwszy otwór lub kieszeń.</div>`;
+      list.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);text-align:center;padding:16px;">Brak obróbek. Przełącz na „Zbliżenie na okucie” i kliknij otwory na modelu albo kliknij „+ Dodaj w środku”.</div>`;
     } else {
       list.innerHTML = s.features.map((f, idx) => {
         const sel = idx === s.selectedIdx;
+        const effDepth = f.through ? (Number(s.board.t) || 18) + 0.5 : f.depth;
         return `
           <div class="s3d-feature-row ${sel ? "selected" : ""}" data-s3d-select="${idx}">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
               <span class="tag ${f.type === "DRILL" ? "tag-drill" : "tag-pocket"}">${f.type === "DRILL" ? "WIERCENIE" : "POCKET"} #${idx + 1}</span>
+              <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary);cursor:pointer;">
+                <input type="checkbox" ${f.through ? "checked" : ""} data-s3d-fidx="${idx}" data-s3d-field="through" />
+                Przelot
+              </label>
               <button class="btn btn-sm btn-danger" data-s3d-del="${idx}" style="height:24px;padding:0 8px;">Usuń</button>
             </div>
             <div class="grid-3">
@@ -918,8 +987,8 @@ GS=${op.side}`
                 <input class="input input-sm input-mono" type="number" step="0.5" value="${f.y}" data-s3d-fidx="${idx}" data-s3d-field="y" />
               </div>
               <div>
-                <label class="label">Głęb. (mm)</label>
-                <input class="input input-sm input-mono" type="number" step="0.5" value="${f.depth}" data-s3d-fidx="${idx}" data-s3d-field="depth" />
+                <label class="label">${f.through ? "Przelot (mm)" : "Głęb. (mm)"}</label>
+                <input class="input input-sm input-mono" type="number" step="0.5" value="${effDepth}" ${f.through ? "disabled" : ""} data-s3d-fidx="${idx}" data-s3d-field="depth" />
               </div>
             </div>
             ${f.type === "DRILL" ? `
@@ -961,24 +1030,23 @@ GS=${op.side}`
   function updateStudio3DCode() {
     ensureS3DMesh();
     const s = state.s3d;
-    const code = Studio3D.generateCmkFromFeatures(
-      { name: s.name, mode: s.mode, hardwareCode: s.hardwareCode },
-      s.mesh,
-      s.features
-    );
+    const code = Studio3D.generateCmkFromFeatures(getS3DCfg(), s.mesh, s.features);
     $("s3dCodePreview").textContent = code;
   }
 
   function drawStudio3D() {
     if (state.page !== "studio3d") return;
     ensureS3DMesh();
+    const s = state.s3d;
+    const cfg = getS3DCfg();
     const c2 = $("s3dCanvas2D");
     const c3 = $("s3dCanvas3D");
-    if (c2) {
-      state.s3d.view2dMeta = Studio3D.drawContact2D(c2, state.s3d.mesh, state.s3d.features, state.s3d.selectedIdx);
-    }
-    if (c3) {
-      Studio3D.drawMesh3D(c3, state.s3d.mesh, state.s3d.features, state.s3d.cam);
+    if (s.viewScope === "board") {
+      if (c2) s.view2dMeta = Studio3D.drawOnBoard2D(c2, s.board, s.mesh, s.features, s.selectedIdx, cfg);
+      if (c3) Studio3D.drawOnBoard3D(c3, s.board, s.mesh, s.features, s.cam, cfg);
+    } else {
+      if (c2) s.view2dMeta = Studio3D.drawContact2D(c2, s.mesh, s.features, s.selectedIdx);
+      if (c3) Studio3D.drawMesh3D(c3, s.mesh, s.features, s.cam);
     }
   }
 
@@ -986,6 +1054,7 @@ GS=${op.side}`
     state.s3d.mesh = parsed.mesh;
     state.s3d.name = (parsed.element.name || "ELEMENT_E3D").replace(/\s+/g, "_").toUpperCase();
     state.s3d.mode = parsed.mode || "joint";
+    state.s3d.viewScope = state.s3d.mode === "board" ? "board" : "part";
     state.s3d.hardwareCode = parsed.hardwareCode || "";
     state.s3d.features = parsed.features || [];
     state.s3d.selectedIdx = state.s3d.features.length ? 0 : -1;
@@ -1021,8 +1090,9 @@ GS=${op.side}`
         state.s3d.name = file.name.replace(/\.(obj|stl|dae|e3d)$/i, "").replace(/\s+/g, "_").toUpperCase();
         state.s3d.features = [];
         state.s3d.selectedIdx = -1;
+        state.s3d.viewScope = state.s3d.mode === "board" ? "board" : "part";
         renderStudio3D();
-        showToast(`Wczytano model 3D: ${file.name} (${mesh.bounds.sx.toFixed(1)}×${mesh.bounds.sy.toFixed(1)}×${mesh.bounds.sz.toFixed(1)} mm)`);
+        showToast(`Wczytano model 3D: ${file.name} (${mesh.bounds.sx.toFixed(1)}×${mesh.bounds.sy.toFixed(1)}×${mesh.bounds.sz.toFixed(1)} mm). Kliknij „Zbliżenie na okucie”, aby dodać otwory.`);
       } catch (err) {
         showToast(`Błąd wczytywania 3D: ${err.message || err}`);
       }
@@ -1472,12 +1542,15 @@ GS=${op.side}`
       state.s3d.mesh = Studio3D.createDemoLegMesh();
       state.s3d.name = "NOZKA_NIESTANDARDOWA";
       state.s3d.mode = "joint";
+      state.s3d.viewScope = "part";
+      state.s3d.board = { w: 300, h: 300, t: 18 };
+      state.s3d.hardwareCode = "";
       state.s3d.features = [
-        { type: "POCKET", label: "Otwor_srodkowy", x: 0, y: 0, w: 16, h: 16, r: 8, depth: 13, cut: 1 },
-        { type: "DRILL", label: "Wkret_1", x: -18, y: -18, dia: 3, depth: 1.5 },
-        { type: "DRILL", label: "Wkret_2", x: 18, y: -18, dia: 3, depth: 1.5 },
-        { type: "DRILL", label: "Wkret_3", x: -18, y: 18, dia: 3, depth: 1.5 },
-        { type: "DRILL", label: "Wkret_4", x: 18, y: 18, dia: 3, depth: 1.5 },
+        { type: "POCKET", label: "Otwor_srodkowy", x: 0, y: 0, w: 16, h: 16, r: 8, depth: 13, through: false, cut: 1 },
+        { type: "DRILL", label: "Wkret_1", x: -18, y: -18, dia: 3, depth: 1.5, through: false },
+        { type: "DRILL", label: "Wkret_2", x: 18, y: -18, dia: 3, depth: 1.5, through: false },
+        { type: "DRILL", label: "Wkret_3", x: -18, y: 18, dia: 3, depth: 1.5, through: false },
+        { type: "DRILL", label: "Wkret_4", x: 18, y: 18, dia: 3, depth: 1.5, through: false },
       ];
       state.s3d.selectedIdx = 0;
       renderStudio3D();
@@ -1487,12 +1560,27 @@ GS=${op.side}`
       state.s3d.mesh = Studio3D.createDemoLockMesh();
       state.s3d.name = "ZAMEK_LEHMANN_3D";
       state.s3d.mode = "board";
+      state.s3d.placement = "edge_dual";
+      state.s3d.frontType = 0;
+      state.s3d.edge = 1;
+      state.s3d.gapNak = 37;
+      state.s3d.gapBlizn = 27;
+      state.s3d.offsetY = 0;
+      state.s3d.board = { w: 396, h: 470, t: 18 };
+      state.s3d.viewScope = "board";
       state.s3d.hardwareCode = "ZAMEK_SZYFROWY_L";
       state.s3d.features = [
-        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, cut: 1 },
+        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, through: true, cut: 1 },
       ];
       state.s3d.selectedIdx = 0;
       renderStudio3D();
+    });
+
+    document.querySelectorAll("[data-s3d-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.s3d.viewScope = btn.dataset.s3dView;
+        renderStudio3D();
+      });
     });
 
     $("s3dRotXBtn").addEventListener("click", () => { ensureS3DMesh(); state.s3d.mesh = Studio3D.rotateMesh(state.s3d.mesh, "x"); renderStudio3D(); });
@@ -1503,8 +1591,50 @@ GS=${op.side}`
 
     $("s3dSnapSelect").addEventListener("change", e => { state.s3d.snap = parseFloat(e.target.value) || 1; });
     $("s3dMacroName").addEventListener("input", e => { state.s3d.name = e.target.value; updateStudio3DCode(); });
-    $("s3dMode").addEventListener("change", e => { state.s3d.mode = e.target.value; updateStudio3DCode(); });
+    $("s3dMode").addEventListener("change", e => {
+      state.s3d.mode = e.target.value;
+      renderStudio3D();
+    });
     $("s3dHardwareCode").addEventListener("input", e => { state.s3d.hardwareCode = e.target.value; updateStudio3DCode(); });
+
+    const syncS3DBoard = () => {
+      state.s3d.board.w = Math.max(40, parseFloat($("s3dBoardW").value) || 396);
+      state.s3d.board.h = Math.max(40, parseFloat($("s3dBoardH").value) || 470);
+      state.s3d.board.t = Math.max(4, parseFloat($("s3dBoardT").value) || 18);
+      renderStudio3D();
+    };
+    ["s3dBoardW", "s3dBoardH", "s3dBoardT"].forEach(id => $(id).addEventListener("input", syncS3DBoard));
+    document.querySelectorAll("[data-s3d-board]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [w, h, t] = btn.dataset.s3dBoard.split(",").map(Number);
+        state.s3d.board = { w, h, t };
+        renderStudio3D();
+      });
+    });
+
+    $("s3dPlacement").addEventListener("change", e => {
+      const next = e.target.value;
+      if (next === "custom") {
+        ensureS3DMesh();
+        const curPos = Studio3D.computeMountPosition(getS3DCfg(), state.s3d.mesh, state.s3d.features, state.s3d.board);
+        state.s3d.customX = Math.round(curPos.mx * 10) / 10;
+        state.s3d.customY = Math.round(curPos.my * 10) / 10;
+      }
+      state.s3d.placement = next;
+      renderStudio3D();
+    });
+    $("s3dFrontType").addEventListener("change", e => { state.s3d.frontType = parseInt(e.target.value, 10) || 0; renderStudio3D(); });
+    $("s3dEdge").addEventListener("change", e => { state.s3d.edge = parseInt(e.target.value, 10) || 0; renderStudio3D(); });
+    $("s3dGapNak").addEventListener("input", e => { state.s3d.gapNak = parseFloat(e.target.value) || 0; updateStudio3DCode(); drawStudio3D(); });
+    $("s3dGapBlizn").addEventListener("input", e => { state.s3d.gapBlizn = parseFloat(e.target.value) || 0; updateStudio3DCode(); drawStudio3D(); });
+    $("s3dOffsetY").addEventListener("input", e => { state.s3d.offsetY = parseFloat(e.target.value) || 0; updateStudio3DCode(); drawStudio3D(); });
+    $("s3dCustomX").addEventListener("input", e => { state.s3d.customX = parseFloat(e.target.value) || 0; updateStudio3DCode(); drawStudio3D(); });
+    $("s3dCustomY").addEventListener("input", e => { state.s3d.customY = parseFloat(e.target.value) || 0; updateStudio3DCode(); drawStudio3D(); });
+
+    $("s3dToolThrough").addEventListener("change", e => {
+      state.s3d.toolThrough = Boolean(e.target.checked);
+      renderStudio3D();
+    });
 
     document.querySelectorAll("[data-s3d-tool]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1515,8 +1645,9 @@ GS=${op.side}`
 
     function addS3DFeatureAt(x, y) {
       const snap = state.s3d.snap || 1;
-      const sx = Math.round(x / snap) * snap;
-      const sy = Math.round(y / snap) * snap;
+      const sx = Math.round(x / snap) * snap || 0;
+      const sy = Math.round(y / snap) * snap || 0;
+      const through = Boolean(state.s3d.toolThrough);
       if (state.s3d.tool === "DRILL") {
         state.s3d.features.push({
           type: "DRILL",
@@ -1525,6 +1656,7 @@ GS=${op.side}`
           y: sy,
           dia: parseFloat($("s3dToolDia").value) || 5,
           depth: parseFloat($("s3dToolDepth").value) || 12,
+          through,
         });
       } else {
         state.s3d.features.push({
@@ -1532,10 +1664,11 @@ GS=${op.side}`
           label: `Kieszen_${state.s3d.features.length + 1}`,
           x: sx,
           y: sy,
-          w: parseFloat($("s3dToolPW").value) || 16,
-          h: parseFloat($("s3dToolPH").value) || 16,
-          r: parseFloat($("s3dToolPR").value) || 8,
-          depth: parseFloat($("s3dToolPD").value) || 13,
+          w: parseFloat($("s3dToolPW").value) || 79.5,
+          h: parseFloat($("s3dToolPH").value) || 27.5,
+          r: parseFloat($("s3dToolPR").value) || 7,
+          depth: parseFloat($("s3dToolPD").value) || 18.5,
+          through,
           cut: 1,
         });
       }
@@ -1548,6 +1681,28 @@ GS=${op.side}`
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
       const m = state.s3d.view2dMeta;
+      const snap = state.s3d.snap || 1;
+
+      if (state.s3d.viewScope === "board" && m && m.ox !== undefined) {
+        const bx = (px - m.ox) / m.scale;
+        const by = (m.oy + m.bh - py) / m.scale;
+        if (state.s3d.mode === "board") {
+          const cx = Math.max(0, Math.min(state.s3d.board.w, Math.round(bx / snap) * snap));
+          const cy = Math.max(0, Math.min(state.s3d.board.h, Math.round(by / snap) * snap));
+          const switched = state.s3d.placement !== "custom";
+          state.s3d.placement = "custom";
+          state.s3d.customX = cx;
+          state.s3d.customY = cy;
+          renderStudio3D();
+          if (switched) {
+            showToast(`Przełączono na własną pozycję na formatce (X=${cx}, Y=${cy} mm).`);
+          }
+        } else {
+          addS3DFeatureAt(bx - m.mx, by - m.my);
+        }
+        return;
+      }
+
       const wx = (px - m.cx) / m.scale;
       const wy = (m.cy - py) / m.scale;
       addS3DFeatureAt(wx, wy);
@@ -1599,15 +1754,24 @@ GS=${op.side}`
         return;
       }
       const row = e.target.closest("[data-s3d-select]");
-      if (row && !e.target.closest("input")) {
+      if (row && !e.target.closest("input") && !e.target.closest("label")) {
         state.s3d.selectedIdx = Number(row.dataset.s3dSelect);
         renderStudio3D();
       }
     });
+    $("s3dFeatureList").addEventListener("change", e => {
+      const idx = e.target.dataset.s3dFidx;
+      const field = e.target.dataset.s3dField;
+      if (idx === undefined || field !== "through") return;
+      const f = state.s3d.features[Number(idx)];
+      if (!f) return;
+      f.through = Boolean(e.target.checked);
+      renderStudio3D();
+    });
     $("s3dFeatureList").addEventListener("input", e => {
       const idx = e.target.dataset.s3dFidx;
       const field = e.target.dataset.s3dField;
-      if (idx === undefined || !field) return;
+      if (idx === undefined || !field || field === "through") return;
       const f = state.s3d.features[Number(idx)];
       if (!f) return;
       f[field] = field === "label" ? e.target.value : (parseFloat(e.target.value) || 0);
@@ -1618,17 +1782,17 @@ GS=${op.side}`
     $("s3dSaveOpenBtn").addEventListener("click", () => {
       ensureS3DMesh();
       const s = state.s3d;
-      const code = Studio3D.generateCmkFromFeatures({ name: s.name, mode: s.mode, hardwareCode: s.hardwareCode }, s.mesh, s.features);
+      const code = Studio3D.generateCmkFromFeatures(getS3DCfg(), s.mesh, s.features);
       const fname = (s.name || "OKUCIE_3D").replace(/\s+/g, "_").toUpperCase() + ".CMK";
       const item = {
         id: "s3d-" + Date.now(),
         name: `${s.name} (z modelu 3D)`,
         filename: fname,
         category: "wlasne",
-        description: `Wygenerowane w Studio 3D z modelu ${s.mesh.name} (${s.features.length} obróbek).`,
+        description: `Wygenerowane w Studio 3D z modelu ${s.mesh.name} (${s.features.length} obróbek, zmienne w [VARIJABLE]).`,
         board: s.mode === "joint"
-          ? { w: Math.max(60, Math.round(s.mesh.bounds.sx)), h: Math.max(60, Math.round(s.mesh.bounds.sy)), t: 18 }
-          : { w: 396, h: 470, t: 18 },
+          ? { w: Math.max(60, Math.round(s.mesh.bounds.sx)), h: Math.max(60, Math.round(s.mesh.bounds.sy)), t: s.board.t || 18 }
+          : { ...s.board },
         code: code.replace(/\n/g, "\r\n"),
       };
       state.library.unshift(item);
@@ -1640,10 +1804,21 @@ GS=${op.side}`
     $("s3dDownloadCmkBtn").addEventListener("click", () => {
       ensureS3DMesh();
       const s = state.s3d;
-      const code = Studio3D.generateCmkFromFeatures({ name: s.name, mode: s.mode, hardwareCode: s.hardwareCode }, s.mesh, s.features);
+      const code = Studio3D.generateCmkFromFeatures(getS3DCfg(), s.mesh, s.features);
       const fname = (s.name || "OKUCIE_3D").replace(/\s+/g, "_").toUpperCase() + ".CMK";
       downloadFile(fname, code.replace(/\n/g, "\r\n"));
-      showToast(`Pobrano ${fname}`);
+      showToast(`Pobrano ${fname} (wszystkie wymiary jako zmienne [VARIJABLE])`);
+    });
+
+    $("s3dDownloadE3dBtn").addEventListener("click", () => {
+      ensureS3DMesh();
+      const s = state.s3d;
+      const cfg = getS3DCfg();
+      const code = Studio3D.generateCmkFromFeatures(cfg, s.mesh, s.features);
+      const e3d = Studio3D.exportCorpusE3D(cfg, s.mesh, s.features, code, CmkEngine);
+      const fname = (s.name || "ELEMENT_3D").replace(/\s+/g, "_").toUpperCase() + ".E3D";
+      downloadFile(fname, e3d, "application/xml;charset=utf-8");
+      showToast(`Pobrano ${fname} (element Corpus z makrem i zmiennymi)`);
     });
 
     $("s3dDownloadDaeBtn").addEventListener("click", () => {
@@ -1656,15 +1831,22 @@ GS=${op.side}`
 
     $("s3dDownloadDxfBtn").addEventListener("click", () => {
       ensureS3DMesh();
-      const b = state.s3d.mesh.bounds;
-      const board = { w: Math.max(20, b.sx), h: Math.max(20, b.sy), t: 18 };
-      const ops = state.s3d.features.map(f =>
-        f.type === "DRILL"
-          ? { type: "DRILL", x: board.w / 2 + f.x, y: board.h / 2 + f.y, dia: f.dia, d: f.depth }
-          : { type: "POCKET", x: board.w / 2 + f.x, y: board.h / 2 + f.y, w: f.w, h: f.h, r: f.r, d: f.depth }
-      );
+      const s = state.s3d;
+      const cfg = getS3DCfg();
+      const board = s.mode === "board"
+        ? { ...s.board }
+        : { w: Math.max(20, s.mesh.bounds.sx), h: Math.max(20, s.mesh.bounds.sy), t: s.board.t || 18 };
+      const pos = s.mode === "board"
+        ? Studio3D.computeMountPosition(cfg, s.mesh, s.features, board)
+        : { mx: board.w / 2, my: board.h / 2 };
+      const ops = s.features.map(f => {
+        const d = f.through ? board.t + 0.5 : f.depth;
+        return f.type === "DRILL"
+          ? { type: "DRILL", x: pos.mx + f.x, y: pos.my + f.y, dia: f.dia, d }
+          : { type: "POCKET", x: pos.mx + f.x, y: pos.my + f.y, w: f.w, h: f.h, r: f.r, d };
+      });
       const dxf = CmkEngine.buildDxf(ops, board);
-      const fname = (state.s3d.name || "MODEL_3D").replace(/\s+/g, "_").toUpperCase() + ".dxf";
+      const fname = (s.name || "MODEL_3D").replace(/\s+/g, "_").toUpperCase() + ".dxf";
       downloadFile(fname, dxf);
       showToast(`Wyeksportowano ${fname}`);
     });

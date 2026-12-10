@@ -22,7 +22,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">Corpus Studio</span>
-          <span class="brand-sub">Warsztat CNC • v1.3</span>
+          <span class="brand-sub">Warsztat CNC • v2.0</span>
         </div>
       </div>
 
@@ -440,11 +440,11 @@
           <div id="s3dDropzone" class="dropzone" role="button" tabindex="0">
             <div>
               <div class="dropzone-title">Wrzuć dowolny model 3D lub element Corpus (.OBJ, .STL, .DAE, .E3D) — lub wybierz demo poniżej</div>
-              <div class="dropzone-sub">Obsługuje siatki 3D oraz pliki Corpus .E3D (formatki, okucia i wbudowane makra) — wygeneruje gotowe .CMK ([GRUPA1]/[POCKET]/[JOINT]) oraz obrócone .DAE do Corpusa</div>
+              <div class="dropzone-sub">Ustawisz obiekt na formatce, dopasujesz otwory ze zmiennymi [VARIJABLE] i pobierzesz gotowe .CMK, .E3D oraz .DAE</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="s3dDemoLegBtn" class="btn btn-sm" type="button">Demo: Nóżka 60×60</button>
               <button id="s3dDemoLockBtn" class="btn btn-sm" type="button">Demo: Zamek Lehmann</button>
+              <button id="s3dDemoLegBtn" class="btn btn-sm" type="button">Demo: Nóżka 60×60</button>
               <span class="btn btn-primary btn-sm">Wczytaj plik 3D</span>
             </div>
             <input id="s3dFileInput" type="file" accept=".obj,.stl,.dae,.e3d,.OBJ,.STL,.DAE,.E3D" hidden />
@@ -456,10 +456,14 @@
               <div class="panel">
                 <div class="panel-header">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <span class="panel-title" id="s3dMeshTitle">Model: Nozka_Podstawa_60x60_DEMO</span>
-                    <span class="tag tag-neutral" id="s3dMeshDims">60.0 × 60.0 × 100.0 mm</span>
+                    <span class="panel-title" id="s3dMeshTitle">Model: Zamek_Lehmann_82.5x33_DEMO</span>
+                    <span class="tag tag-neutral" id="s3dMeshDims">82.5 × 33.0 × 43.0 mm</span>
                   </div>
-                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <div class="segmented" role="tablist" aria-label="Tryb widoku Studio 3D">
+                      <button class="seg-btn active" data-s3d-view="board">Widok na formatce (płyta + 3D)</button>
+                      <button class="seg-btn" data-s3d-view="part">Zbliżenie na okucie (kliknij otwory)</button>
+                    </div>
                     <button id="s3dRotXBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi X">Obróć X 90°</button>
                     <button id="s3dRotYBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi Y">Obróć Y 90°</button>
                     <button id="s3dRotZBtn" class="btn btn-sm" title="Obróć obiekt o 90° wokół osi Z">Obróć Z 90°</button>
@@ -471,7 +475,7 @@
                   <div class="s3d-viewports">
                     <div class="panel" style="overflow:hidden;">
                       <div class="panel-header" style="padding:9px 12px;">
-                        <span class="panel-title">Rzut płaszczyzny styku (KLIKNIJ, ABY DODAĆ)</span>
+                        <span id="s3d2dTitle" class="panel-title">Pozycja okucia na formatce (2D)</span>
                         <select id="s3dSnapSelect" class="select input-sm" style="width:110px;" aria-label="Przyciąganie siatki">
                           <option value="0.5">Siatka 0.5 mm</option>
                           <option value="1" selected>Siatka 1 mm</option>
@@ -481,13 +485,13 @@
                       </div>
                       <div class="canvas-stage" style="height:340px;">
                         <canvas id="s3dCanvas2D" style="cursor:crosshair;"></canvas>
-                        <div class="canvas-hint">Kliknij na obrysie 3D, aby dodać obróbkę (0,0 = środek okucia)</div>
+                        <div id="s3d2dHint" class="canvas-hint">Kliknij na formatce, aby ustawić własną pozycję (lub użyj opcji po prawej)</div>
                       </div>
                     </div>
 
                     <div class="panel" style="overflow:hidden;">
                       <div class="panel-header" style="padding:9px 12px;">
-                        <span class="panel-title">Podgląd 3D + wiercenia w płycie</span>
+                        <span class="panel-title">Podgląd 3D na płycie + obróbki</span>
                       </div>
                       <div class="canvas-stage" style="height:340px;">
                         <canvas id="s3dCanvas3D" style="cursor:grab;"></canvas>
@@ -503,49 +507,139 @@
                   <h2 class="panel-title">Wygenerowane makro Corpus (.CMK)</h2>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button id="s3dSaveOpenBtn" class="btn btn-primary btn-sm">Zapisz i otwórz w Edytorze</button>
-                    <button id="s3dDownloadCmkBtn" class="btn btn-sm">Pobierz .CMK</button>
+                    <button id="s3dDownloadCmkBtn" class="btn btn-sm">Pobierz .CMK (ze zmiennymi)</button>
+                    <button id="s3dDownloadE3dBtn" class="btn btn-sm">Pobierz .E3D (Element Corpus)</button>
                     <button id="s3dDownloadDaeBtn" class="btn btn-sm">Pobierz .DAE (Corpus 3D)</button>
                     <button id="s3dDownloadDxfBtn" class="btn btn-sm">Pobierz .DXF</button>
                   </div>
                 </div>
                 <pre id="s3dCodePreview" class="code-editor" style="margin:0;white-space:pre-wrap;min-height:210px;max-height:320px;overflow:auto;"></pre>
+                <div style="padding:8px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);">
+                  Wszystkie wymiary otworów i odsunięcia są zapisane w <code>[VARIJABLE]</code> — w Corpus 2026 zmienisz je w każdej chwili w oknie zmiennych bez edycji kodu.
+                </div>
               </div>
             </div>
 
-            <!-- Right: Tool Settings & Placed Features -->
+            <!-- Right: Board Placement, Tool Settings & Placed Features -->
             <div style="display:flex;flex-direction:column;gap:14px;">
               <div class="panel">
                 <div class="panel-header">
-                  <h2 class="panel-title">1. Tryb działania w Corpus 2026</h2>
+                  <h2 class="panel-title">1. Pozycja na formatce i tryb w Corpus 2026</h2>
                 </div>
                 <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
                   <div>
                     <label class="label" for="s3dMacroName">Nazwa elementu / makra</label>
-                    <input id="s3dMacroName" class="input input-sm" type="text" value="NOZKA_NIESTANDARDOWA" />
+                    <input id="s3dMacroName" class="input input-sm" type="text" value="ZAMEK_LEHMANN_3D" />
                   </div>
                   <div>
                     <label class="label" for="s3dMode">Jak Corpus ma używać tego makra?</label>
                     <select id="s3dMode" class="select input-sm">
-                      <option value="joint" selected>Okucie stykowe ([JOINT] J=1) — wierci w sąsiedniej płycie po dostawieniu (nóżka, kątownik, kółko)</option>
-                      <option value="board">Obróbka na płycie (J=0) — zamek / uchwyt / kratka (środek wysokości + odsadzenie od brzegu)</option>
+                      <option value="board" selected>Montaż na formatce (J=0) — zamek, uchwyt, zawias, otwór w froncie/boku</option>
+                      <option value="joint">Okucie stykowe ([JOINT] J=1) — wierci w sąsiedniej płycie po dostawieniu (nóżka, kątownik, kółko)</option>
                     </select>
                   </div>
                   <div>
                     <label class="label" for="s3dHardwareCode">Opcjonalny Kod Corpus okucia ([POTROSNI1])</label>
-                    <input id="s3dHardwareCode" class="input input-sm input-mono" type="text" placeholder="np. NOZKA_DREKO_100" />
+                    <input id="s3dHardwareCode" class="input input-sm input-mono" type="text" placeholder="np. ZAMEK_SZYFROWY_L lub NOZKA_DREKO_100" />
+                  </div>
+
+                  <div style="border-top:1px solid var(--border);padding-top:10px;">
+                    <div class="label" style="margin-bottom:6px;">Formatka testowa (mm)</div>
+                    <div class="board-inputs">
+                      <div>
+                        <label class="label" for="s3dBoardW">visina X</label>
+                        <input id="s3dBoardW" class="input input-sm input-mono" type="number" value="396" />
+                      </div>
+                      <div>
+                        <label class="label" for="s3dBoardH">sirina Y</label>
+                        <input id="s3dBoardH" class="input input-sm input-mono" type="number" value="470" />
+                      </div>
+                      <div>
+                        <label class="label" for="s3dBoardT">grubość</label>
+                        <input id="s3dBoardT" class="input input-sm input-mono" type="number" value="18" />
+                      </div>
+                    </div>
+                    <div class="quick-chips" style="margin-top:6px;">
+                      <button class="chip" type="button" data-s3d-board="396,470,18">396×470</button>
+                      <button class="chip" type="button" data-s3d-board="496,716,18">496×716</button>
+                      <button class="chip" type="button" data-s3d-board="596,900,19">596×900 (19)</button>
+                      <button class="chip" type="button" data-s3d-board="600,520,18">600×520</button>
+                    </div>
+                  </div>
+
+                  <div id="s3dBoardPlacementBox" style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+                    <div>
+                      <label class="label" for="s3dPlacement">Pozycja na formatce</label>
+                      <select id="s3dPlacement" class="select input-sm">
+                        <option value="edge_dual" selected>Krawędź + typ frontu (nakładany / bliźniaczy)</option>
+                        <option value="edge_right">Stałe odsunięcie od prawej krawędzi</option>
+                        <option value="edge_left">Stałe odsunięcie od lewej krawędzi</option>
+                        <option value="center">Środek formatki</option>
+                        <option value="custom">Własna pozycja (kliknij na formatce)</option>
+                      </select>
+                    </div>
+
+                    <div id="s3dEdgeDualRow" class="grid-2">
+                      <div>
+                        <label class="label" for="s3dFrontType">Domyślny typ frontu</label>
+                        <select id="s3dFrontType" class="select input-sm">
+                          <option value="0" selected>0 — Nakładany</option>
+                          <option value="1">1 — Bliźniaczy</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="label" for="s3dEdge">Krawędź montażu</label>
+                        <select id="s3dEdge" class="select input-sm">
+                          <option value="1" selected>1 — Prawa</option>
+                          <option value="0">0 — Lewa</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div id="s3dGapsRow" class="grid-2">
+                      <div id="s3dGapNakBox">
+                        <label class="label" id="s3dGapNakLabel" for="s3dGapNak">Odsadzenie nakładany (mm)</label>
+                        <input id="s3dGapNak" class="input input-sm input-mono" type="number" step="0.5" value="37" />
+                      </div>
+                      <div id="s3dGapBliznBox">
+                        <label class="label" for="s3dGapBlizn">Odsadzenie bliźniaczy (mm)</label>
+                        <input id="s3dGapBlizn" class="input input-sm input-mono" type="number" step="0.5" value="27" />
+                      </div>
+                    </div>
+
+                    <div id="s3dOffsetYBox">
+                      <label class="label" for="s3dOffsetY">Przesunięcie góra / dół od środka Y (mm)</label>
+                      <input id="s3dOffsetY" class="input input-sm input-mono" type="number" step="0.5" value="0" />
+                    </div>
+
+                    <div id="s3dCustomPosBox" class="grid-2" style="display:none;">
+                      <div>
+                        <label class="label" for="s3dCustomX">Pozycja X na płycie (mm)</label>
+                        <input id="s3dCustomX" class="input input-sm input-mono" type="number" step="0.5" value="319" />
+                      </div>
+                      <div>
+                        <label class="label" for="s3dCustomY">Pozycja Y na płycie (mm)</label>
+                        <input id="s3dCustomY" class="input input-sm input-mono" type="number" step="0.5" value="235" />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div class="panel">
                 <div class="panel-header">
-                  <h2 class="panel-title">2. Narzędzie klikania na rzucie 2D</h2>
+                  <h2 class="panel-title">2. Narzędzie klikania i parametry otworu</h2>
                 </div>
                 <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;">
                   <div class="segmented" style="width:100%;">
                     <button id="s3dToolDrillBtn" class="seg-btn active" style="flex:1;" data-s3d-tool="DRILL">+ Wiercenie Ø ([GRUPA1])</button>
                     <button id="s3dToolPocketBtn" class="seg-btn" style="flex:1;" data-s3d-tool="POCKET">+ Kieszeń ([POCKET])</button>
                   </div>
+
+                  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+                    <input id="s3dToolThrough" type="checkbox" checked />
+                    <span>Przelot (automatycznie grubość płyty + 0.5 mm)</span>
+                  </label>
 
                   <div id="s3dDrillParams" class="grid-2">
                     <div>
@@ -561,19 +655,19 @@
                   <div id="s3dPocketParams" class="grid-2" style="display:none;">
                     <div>
                       <label class="label" for="s3dToolPW">Szer. kieszeni (mm)</label>
-                      <input id="s3dToolPW" class="input input-sm input-mono" type="number" step="0.5" value="16" />
+                      <input id="s3dToolPW" class="input input-sm input-mono" type="number" step="0.5" value="79.5" />
                     </div>
                     <div>
                       <label class="label" for="s3dToolPH">Wys. kieszeni (mm)</label>
-                      <input id="s3dToolPH" class="input input-sm input-mono" type="number" step="0.5" value="16" />
+                      <input id="s3dToolPH" class="input input-sm input-mono" type="number" step="0.5" value="27.5" />
                     </div>
                     <div>
                       <label class="label" for="s3dToolPR">Promień R (mm)</label>
-                      <input id="s3dToolPR" class="input input-sm input-mono" type="number" step="0.5" value="8" />
+                      <input id="s3dToolPR" class="input input-sm input-mono" type="number" step="0.5" value="7" />
                     </div>
                     <div>
                       <label class="label" for="s3dToolPD">Głębokość (mm)</label>
-                      <input id="s3dToolPD" class="input input-sm input-mono" type="number" step="0.5" value="13" />
+                      <input id="s3dToolPD" class="input input-sm input-mono" type="number" step="0.5" value="18.5" />
                     </div>
                   </div>
 
