@@ -625,17 +625,53 @@ CUT=${cutVar}`
     return lower.concat(upper);
   }
 
-  function buildKrivuljeData(polyXY, bw, bh) {
+  function u16leHex(n) {
+    const v = n & 0xffff;
+    const lo = (v & 0xff).toString(16).padStart(2, "0").toUpperCase();
+    const hi = ((v >> 8) & 0xff).toString(16).padStart(2, "0").toUpperCase();
+    return lo + hi;
+  }
+
+  function buildSelBoxHex(baseId) {
+    let hex =
+      "070D5473656C656374696F6E426F780102000602555103" +
+      u16leHex(baseId) +
+      "0603707473000000000000000000000000000000000000000000";
+    for (let i = 1; i <= 21; i++) {
+      hex += u16leHex(baseId + i) + "0000";
+    }
+    return hex + "00";
+  }
+
+  function buildCurveDataHex(baseId) {
+    return (
+      "070B547275626E65546F636B650102000602555103" +
+      u16leHex(baseId) +
+      "0603706F73070A5458595A4F626A6563740102000602555103" +
+      u16leHex(baseId + 1) +
+      "060378797A0000000000000000000000000000803F000603726F74070A5458595A4F626A6563740102000602555103" +
+      u16leHex(baseId + 2) +
+      "060378797A000000000000000000000000000000000006027570070A5458595A4F626A6563740102000602555103" +
+      u16leHex(baseId + 3) +
+      "060378797A000000000000803F0000000000000000000603646972070A5458595A4F626A6563740102000602555103" +
+      u16leHex(baseId + 4) +
+      "060378797A00000000000000000000803F000000000006046678797A070B54466F726D756C6158595A0102000602555103" +
+      u16leHex(baseId + 5) +
+      "0603666678120000000006036666791200000000060366667A12000000000006036173630900"
+    );
+  }
+
+  function buildKrivuljeData(polyXY, bw, bh, curveBaseId = 0x0200) {
     const pts = (polyXY && polyXY.length >= 3)
       ? polyXY
       : [[-bw / 2, -bh / 2], [bw / 2, -bh / 2], [bw / 2, bh / 2], [-bw / 2, bh / 2]];
     const items = [
       "0", "G",
-      "CUSYSMODE=2", "CUSTYPE=0", "CUSSPSEG=10", "CUSSPNULA=0",
+      "CUSYSMODE=0", "CUSTYPE=0", "CUSSPSEG=10", "CUSSPNULA=0",
       "CUSSPSTART=0", "CUSSPEND=360", "CUSYROT=1", "CUSSPHERE=0",
       "INFDEF=0", "CLR=160", "CLG=168", "CLB=182", "CLA=255",
-      "CUSVARS=B=VISINA,L=ŠIRINA,D=DEBLJINA",
-      "CURVE=-1", "CNNAME=c", "CNOPEN=0", "USEDINTES=1",
+      "INFSPOV=-1", "INFSPOV=0", "INFSMAIN=-1", "INFSALL=0", "INFDONE=1",
+      "CUSVARS=", "CURVE=-1", "CNNAME=c", "CNOPEN=0", "USEDINTES=1",
       "ISCUTTER=0", "ISCUTTED=0", "CREATOR=0",
     ];
     pts.forEach(([x, y], idx) => {
@@ -645,14 +681,16 @@ CUT=${cutVar}`
         `PTOCKA=${idx}`,
         "PTSTYLE=0",
         "PTANMODE=0",
-        "PTSEGCOUNT=1",
+        "PTSEGCOUNT=10",
         `PTX=${ptx.toFixed(6)}`,
         `PTZ=${ptz.toFixed(6)}`,
         "PTDEPTH=0",
-        `PTS=${idx}`
+        `PTS=${idx * 2}`,
+        "PTCLEN=0"
       );
     });
-    return formatDelphiCommaText(items);
+    items.push("CMODE=2", "CCENTARMODE=0", `CURVEDATA=${buildCurveDataHex(curveBaseId)}`);
+    return items.map(s => `"${String(s).replace(/"/g, '""')}"`).join(",") + ",";
   }
 
   function exportCorpusE3D(cfg, mesh, features, cmkCode, cmkEngineRef = null) {
@@ -675,13 +713,23 @@ CUT=${cutVar}`
     </POTROSNI>`
       : `    <POTROSNI COUNT="0"/>`;
 
+    let nextUq = 0x0100;
+    const elemSelHex = buildSelBoxHex(nextUq);
+    nextUq += 22;
+
     // Build up to 2 silhouette <AD> boards representing the 3D body inside Corpus
     const baseThick = Math.min(5, bz);
     const baseVerts = mesh.verts.filter(v => v[2] <= Math.max(baseThick + 0.5, bz * 0.25));
     const baseHull = convexHull2D((baseVerts.length >= 3 ? baseVerts : mesh.verts).map(v => [v[0], v[1]]));
     const adNodes = [];
-    adNodes.push(`      <AD DNAME="Nawierty" ROTGOD="false" DKUT="0" DXPOS="${(-bw / 2).toFixed(2)}" DYPOS="0" DZPOS="${(bh / 2).toFixed(2)}" VISINA="${bw}" DUBINA="${bh}" DEBLJINA="${baseThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="10066329" PROZIRNO="false" DSIFRA="${escXmlAttr(safeName)}" DANCH="7">
-        <KRIVULJE DATA="${escXmlAttr(buildKrivuljeData(baseHull, bw, bh))}"/>
+
+    const ad1SelHex = buildSelBoxHex(nextUq);
+    nextUq += 22;
+    const ad1KrivData = buildKrivuljeData(baseHull, bw, bh, nextUq);
+    nextUq += 6;
+    adNodes.push(`      <AD DNAME="Nawierty" ROTGOD="false" DKUT="0" DXPOS="${(-bw / 2).toFixed(2)}" DYPOS="0" DZPOS="${(bh / 2).toFixed(2)}" VISINA="${bw}" DUBINA="${bh}" DEBLJINA="${baseThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="10066329" PROZIRNO="false" TIPFRONTE="0" XF="" YF="" ZF="" HF="" SF="" DF="" XKUT="0" ZKUT="0" TEXIND="4" MATFOLDER="" MATNAME="mt1_004" MATUID="mt1_004" IGNOREGOD="false" PRIMJEDBA="" PROGRAM="" KXF="" KYF="" KZF="" ARTIKL="false" DSIFRA="${escXmlAttr(safeName)}" PROGRAM1="" PRIMJEDBALIST="" PRDEBLJINA="0" INHFR="false" RUNKOLICINA="0" EIDVR="0" PROIZVODISE="0" DANCH="7">
+        <SELBOX>${ad1SelHex}</SELBOX>
+        <KRIVULJE DATA="${escXmlAttr(ad1KrivData)}"/>
       </AD>`);
 
     if (bz > baseThick + 0.5) {
@@ -698,8 +746,13 @@ CUT=${cutVar}`
         const ucy = (minY + maxY) / 2;
         const upperHull = convexHull2D(upperVerts.map(([x, y]) => [x - ucx, y - ucy]));
         const upperThick = Math.round((bz - baseThick) * 100) / 100;
-        adNodes.push(`      <AD DNAME="Bryla_3D" ROTGOD="false" DKUT="0" DXPOS="${minX.toFixed(2)}" DYPOS="${baseThick}" DZPOS="${maxY.toFixed(2)}" VISINA="${ubw}" DUBINA="${ubh}" DEBLJINA="${upperThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="8421504" PROZIRNO="false" DSIFRA="${escXmlAttr(safeName)}_3D" DANCH="7">
-        <KRIVULJE DATA="${escXmlAttr(buildKrivuljeData(upperHull, ubw, ubh))}"/>
+        const ad2SelHex = buildSelBoxHex(nextUq);
+        nextUq += 22;
+        const ad2KrivData = buildKrivuljeData(upperHull, ubw, ubh, nextUq);
+        nextUq += 6;
+        adNodes.push(`      <AD DNAME="Bryla_3D" ROTGOD="false" DKUT="0" DXPOS="${minX.toFixed(2)}" DYPOS="${baseThick}" DZPOS="${maxY.toFixed(2)}" VISINA="${ubw}" DUBINA="${ubh}" DEBLJINA="${upperThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="8421504" PROZIRNO="false" TIPFRONTE="0" XF="" YF="" ZF="" HF="" SF="" DF="" XKUT="0" ZKUT="0" TEXIND="4" MATFOLDER="" MATNAME="mt1_004" MATUID="mt1_004" IGNOREGOD="false" PRIMJEDBA="" PROGRAM="" KXF="" KYF="" KZF="" ARTIKL="false" DSIFRA="${escXmlAttr(safeName)}_3D" PROGRAM1="" PRIMJEDBALIST="" PRDEBLJINA="0" INHFR="false" RUNKOLICINA="0" EIDVR="0" PROIZVODISE="0" DANCH="7">
+        <SELBOX>${ad2SelHex}</SELBOX>
+        <KRIVULJE DATA="${escXmlAttr(ad2KrivData)}"/>
       </AD>`);
       }
     }
@@ -732,7 +785,7 @@ CUT=${cutVar}`
         else if (up.startsWith("RASTER")) tag = "MSRA";
         else if (up.startsWith("PILA") || up.startsWith("SAW")) tag = "MSPI";
         else if (up.startsWith("POTROSNI")) tag = "MSPO";
-        else if (up.startsWith("POCKET")) tag = "MSPK";
+        else if (up.startsWith("POCKET")) tag = "MSPOCK";
         else if (up.startsWith("RUPA") || up.startsWith("DRILL")) tag = "MSRU";
         else tag = "MSPO";
       }
@@ -743,10 +796,10 @@ CUT=${cutVar}`
       mmChildren.unshift(`          <MSVA C6DAT="${deflateZlibBase64("")}"/>`);
     }
 
-    const xml = `<?xml version="1.0" encoding="utf-8"?>
-<!-- Ver=17-->
+    const xml = `<!-- Ver=17-->
 <ELEMENTFILE FILE="${escXmlAttr(safeName)}" VER="17">
-  <ELEMENT ECLAS="TElement" ELVL="0" ENAME="${escXmlAttr(safeName)}" EKUT="0" EXPOX="0" EYPOS="0" EZPOS="0" EVISINA="${bz}" EDUBINA="${bh}" EDEBLJINA="${Number(cfg.board?.t || 18)}" ESIRINA="${bw}" ETIPE="16" EVISIBLE="true" EEDITABLE="true" ELOCKED="false" EANCH="7">
+  <ELEMENT ECLAS="TElement" ELVL="0" ERC="1001" ENAME="${escXmlAttr(safeName)}" EKUT="0" EXPOX="0" EYPOS="0" EZPOS="0" EVISINA="${bz}" EDUBINA="${bh}" EDEBLJINA="${Number(cfg.board?.t || 18)}" ESIRINA="${bw}" ETIPE="16" EVISIBLE="true" EIMPORTNAME="" ECIJENA="0" EEDITABLE="true" ELOCKED="false" ECJCOUNT="false" EXF="" EYF="" EZF="" EHF="" ESF="" EDF="" EKXF="" EKYF="" EKZF="" EKOL="1" EXKUT="0" EZKUT="0" EOPIS="" ENAPOMENA="" EARTIKL="false" EMINV="0" EMINS="0" EMIND="0" EMAXV="0" EMAXS="0" EMAXD="0" EKORAKV="1" EKORAKS="1" EKORAKD="1" EVKON="true" ESKON="true" EDKON="true" ELOCKV="false" ELOCKS="false" ELOCKD="false" ELOCKN="false" ELPWD="" ELLWPWD="" ESOFS="0" EDOFS="0" EZID="0" EZIDIND="-1" ETIPIZCJ="2" ECHIBRID="false" ELOG="" ESIFRA="%NE%" EDEFVIS="0" EDEFDUB="0" EDEFSIR="0" EMODEL="-1" EFIXM="false" EDEMOON="false" ESMKU="0" ETIPKU="0" EDPVE="true" EDPVKUE="true" EDPYE="true" EPPUE="0" EPVNS="false" EIVNE="100" EIDVR="0" EEVENT="OnChange=,OnInsert=,OnLoad=,OnSelect=,OnGetPrice=" EJPD="true" EEZEV="false" EANCH="7" EPRINT="true" EPRINTCH="true" NETPRICERAB="0" NETPRICEMAR="0">
+    <SELBOX>${elemSelHex}</SELBOX>
 ${evarAttrs ? `    <EVAR ${evarAttrs}/>\n` : ""}${potrosniXml}
     <SCMENU/>
     <ACCGRP/>
@@ -764,9 +817,10 @@ ${mmChildren.join("\n")}
       </MAKLINK>
     </ELINKS>
   </ELEMENT>
-</ELEMENTFILE>`;
+</ELEMENTFILE>
+`;
 
-    return "\uFEFF" + xml;
+    return "\uFEFF" + xml.replace(/\r?\n/g, "\r\n");
   }
 
   // ---------- Corpus-Oriented COLLADA .DAE Exporter ----------
@@ -1821,6 +1875,7 @@ ${mmChildren.join("\n")}
       MSRA: "RASTER",
       MSGR: "GRUPA",
       MSPI: "PILA",
+      MSPOCK: "POCKET",
       MSPK: "POCKET",
       MSPC: "POCKET",
       MSPT: "POTROSNI",
@@ -2377,7 +2432,8 @@ ${mmChildren.join("\n")}
     }
 
     const mode = macros.some(m => m.hasJoint) ? "joint" : "board";
-    const hardwareCode = hardware.length ? (hardware[0].index || hardware[0].name || "") : "";
+    const hw0 = hardware[0];
+    const hardwareCode = hw0 ? ((hw0.uid && !hw0.uid.startsWith("{") ? hw0.uid : "") || hw0.name || hw0.index || "") : "";
 
     return {
       element,
