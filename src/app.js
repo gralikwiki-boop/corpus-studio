@@ -1148,6 +1148,7 @@ GS=${op.side}`
         }
         state.s3d.mesh = mesh;
         state.s3d.name = file.name.replace(/\.(obj|stl|dae|e3d)$/i, "").replace(/\s+/g, "_").toUpperCase();
+        state.s3d.hardwareCode = "";
         state.s3d.features = [];
         state.s3d.selectedIdx = -1;
         state.s3d.viewScope = state.s3d.mode === "board" ? "board" : "part";

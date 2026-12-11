@@ -276,33 +276,32 @@ const Studio3D = (() => {
 
   function deflateZlib(inputBytes) {
     const data = inputBytes instanceof Uint8Array ? inputBytes : new Uint8Array(inputBytes);
+    if (data.length === 0) {
+      return new Uint8Array([0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01]);
+    }
     const adler = computeAdler32(data);
     const chunks = [];
-    if (data.length === 0) {
-      chunks.push(new Uint8Array([0x01, 0x00, 0x00, 0xff, 0xff]));
-    } else {
-      let off = 0;
-      while (off < data.length) {
-        const len = Math.min(65535, data.length - off);
-        const isLast = off + len >= data.length;
-        const nlen = (~len) & 0xffff;
-        const block = new Uint8Array(5 + len);
-        block[0] = isLast ? 0x01 : 0x00;
-        block[1] = len & 0xff;
-        block[2] = (len >>> 8) & 0xff;
-        block[3] = nlen & 0xff;
-        block[4] = (nlen >>> 8) & 0xff;
-        block.set(data.subarray(off, off + len), 5);
-        chunks.push(block);
-        off += len;
-      }
+    let off = 0;
+    while (off < data.length) {
+      const len = Math.min(65535, data.length - off);
+      const isLast = off + len >= data.length;
+      const nlen = (~len) & 0xffff;
+      const block = new Uint8Array(5 + len);
+      block[0] = isLast ? 0x01 : 0x00;
+      block[1] = len & 0xff;
+      block[2] = (len >>> 8) & 0xff;
+      block[3] = nlen & 0xff;
+      block[4] = (nlen >>> 8) & 0xff;
+      block.set(data.subarray(off, off + len), 5);
+      chunks.push(block);
+      off += len;
     }
 
     let payloadLen = 0;
     for (const c of chunks) payloadLen += c.length;
     const out = new Uint8Array(2 + payloadLen + 4);
     out[0] = 0x78;
-    out[1] = 0x01;
+    out[1] = 0x9c;
     let pos = 2;
     for (const c of chunks) {
       out.set(c, pos);
@@ -661,10 +660,27 @@ CUT=${cutVar}`
     );
   }
 
+  function makeObjUidHex(seed) {
+    const lanes = [0x811c9dc5, 0x9e3779b1, 0x85ebca6b, 0xc2b2ae35];
+    const s = String(seed || "CORPUS");
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      for (let k = 0; k < 4; k++) {
+        lanes[k] = Math.imul(lanes[k] ^ (c + i * (k + 1) * 17), 0x01000193) >>> 0;
+      }
+    }
+    return lanes.map(v => v.toString(16).padStart(8, "0").toUpperCase()).join("");
+  }
+
   function buildKrivuljeData(polyXY, bw, bh, curveBaseId = 0x0200) {
-    const pts = (polyXY && polyXY.length >= 3)
-      ? polyXY
-      : [[-bw / 2, -bh / 2], [bw / 2, -bh / 2], [bw / 2, bh / 2], [-bw / 2, bh / 2]];
+    const mx = Math.max(0.001, bw / 1000);
+    const mz = Math.max(0.001, bh / 1000);
+    const rectPts = [
+      [0, 0],
+      [mx, 0],
+      [mx, mz],
+      [0, mz],
+    ];
     const items = [
       "0", "G",
       "CUSYSMODE=0", "CUSTYPE=0", "CUSSPSEG=10", "CUSSPNULA=0",
@@ -674,9 +690,7 @@ CUT=${cutVar}`
       "CUSVARS=", "CURVE=-1", "CNNAME=c", "CNOPEN=0", "USEDINTES=1",
       "ISCUTTER=0", "ISCUTTED=0", "CREATOR=0",
     ];
-    pts.forEach(([x, y], idx) => {
-      const ptx = Math.max(0, (x + bw / 2) / 1000);
-      const ptz = Math.max(0, (bh / 2 - y) / 1000);
+    rectPts.forEach(([ptx, ptz], idx) => {
       items.push(
         `PTOCKA=${idx}`,
         "PTSTYLE=0",
@@ -706,12 +720,7 @@ CUT=${cutVar}`
       .map((v, idx) => `VAR${idx}="${escXmlAttr(`${v.name}=${v.value}`)}"`)
       .join(" ");
 
-    const hwCode = (cfg.hardwareCode || "").trim();
-    const potrosniXml = hwCode
-      ? `    <POTROSNI COUNT="1">
-      <POTITEM TIP="1" KOMADA="1" RAB="0" INDEX="1" OZN="${escXmlAttr(hwCode)}" NAZIV="${escXmlAttr(hwCode)}" CREATOR="0" NETPRICERAB="0" NETPRICEMAR="0" UID="${escXmlAttr(hwCode)}"/>
-    </POTROSNI>`
-      : `    <POTROSNI COUNT="0"/>`;
+    const objUid = makeObjUidHex(`${safeName}|${bw}|${bh}|${bz}`);
 
     let nextUq = 0x0100;
     const elemSelHex = buildSelBoxHex(nextUq);
@@ -719,15 +728,13 @@ CUT=${cutVar}`
 
     // Build up to 2 silhouette <AD> boards representing the 3D body inside Corpus
     const baseThick = Math.min(5, bz);
-    const baseVerts = mesh.verts.filter(v => v[2] <= Math.max(baseThick + 0.5, bz * 0.25));
-    const baseHull = convexHull2D((baseVerts.length >= 3 ? baseVerts : mesh.verts).map(v => [v[0], v[1]]));
     const adNodes = [];
 
     const ad1SelHex = buildSelBoxHex(nextUq);
     nextUq += 22;
-    const ad1KrivData = buildKrivuljeData(baseHull, bw, bh, nextUq);
+    const ad1KrivData = buildKrivuljeData(null, bw, bh, nextUq);
     nextUq += 6;
-    adNodes.push(`      <AD DNAME="Nawierty" ROTGOD="false" DKUT="0" DXPOS="${(-bw / 2).toFixed(2)}" DYPOS="0" DZPOS="${(bh / 2).toFixed(2)}" VISINA="${bw}" DUBINA="${bh}" DEBLJINA="${baseThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="10066329" PROZIRNO="false" TIPFRONTE="0" XF="" YF="" ZF="" HF="" SF="" DF="" XKUT="0" ZKUT="0" TEXIND="4" MATFOLDER="" MATNAME="mt1_004" MATUID="mt1_004" IGNOREGOD="false" PRIMJEDBA="" PROGRAM="" KXF="" KYF="" KZF="" ARTIKL="false" DSIFRA="${escXmlAttr(safeName)}" PROGRAM1="" PRIMJEDBALIST="" PRDEBLJINA="0" INHFR="false" RUNKOLICINA="0" EIDVR="0" PROIZVODISE="0" DANCH="7">
+    adNodes.push(`      <AD DNAME="Nawierty" ROTGOD="false" DKUT="0" DXPOS="0" DYPOS="0" DZPOS="0" VISINA="${bw}" DUBINA="${bh}" DEBLJINA="${baseThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="10066329" PROZIRNO="false" TIPFRONTE="0" XF="" YF="" ZF="" HF="" SF="" DF="" XKUT="0" ZKUT="0" TEXIND="4" MATFOLDER="" MATNAME="mt1_004" MATUID="mt1_004" IGNOREGOD="false" PRIMJEDBA="" PROGRAM="" KXF="" KYF="" KZF="" ARTIKL="false" DSIFRA="${escXmlAttr(safeName)}" PROGRAM1="" PRIMJEDBALIST="" PRDEBLJINA="0" INHFR="false" RUNKOLICINA="0" EIDVR="0" PROIZVODISE="0" DANCH="7">
         <SELBOX>${ad1SelHex}</SELBOX>
         <KRIVULJE DATA="${escXmlAttr(ad1KrivData)}"/>
       </AD>`);
@@ -742,15 +749,12 @@ CUT=${cutVar}`
         }
         const ubw = Math.max(1, Math.round((maxX - minX) * 100) / 100);
         const ubh = Math.max(1, Math.round((maxY - minY) * 100) / 100);
-        const ucx = (minX + maxX) / 2;
-        const ucy = (minY + maxY) / 2;
-        const upperHull = convexHull2D(upperVerts.map(([x, y]) => [x - ucx, y - ucy]));
         const upperThick = Math.round((bz - baseThick) * 100) / 100;
         const ad2SelHex = buildSelBoxHex(nextUq);
         nextUq += 22;
-        const ad2KrivData = buildKrivuljeData(upperHull, ubw, ubh, nextUq);
+        const ad2KrivData = buildKrivuljeData(null, ubw, ubh, nextUq);
         nextUq += 6;
-        adNodes.push(`      <AD DNAME="Bryla_3D" ROTGOD="false" DKUT="0" DXPOS="${minX.toFixed(2)}" DYPOS="${baseThick}" DZPOS="${maxY.toFixed(2)}" VISINA="${ubw}" DUBINA="${ubh}" DEBLJINA="${upperThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="8421504" PROZIRNO="false" TIPFRONTE="0" XF="" YF="" ZF="" HF="" SF="" DF="" XKUT="0" ZKUT="0" TEXIND="4" MATFOLDER="" MATNAME="mt1_004" MATUID="mt1_004" IGNOREGOD="false" PRIMJEDBA="" PROGRAM="" KXF="" KYF="" KZF="" ARTIKL="false" DSIFRA="${escXmlAttr(safeName)}_3D" PROGRAM1="" PRIMJEDBALIST="" PRDEBLJINA="0" INHFR="false" RUNKOLICINA="0" EIDVR="0" PROIZVODISE="0" DANCH="7">
+        adNodes.push(`      <AD DNAME="Bryla_3D" ROTGOD="false" DKUT="0" DXPOS="${(minX + bw / 2).toFixed(2)}" DYPOS="${baseThick}" DZPOS="${(maxY - bh / 2).toFixed(2)}" VISINA="${ubw}" DUBINA="${ubh}" DEBLJINA="${upperThick}" SMJER="2" TIPDASKE="0" FIXTEX="true" VISIBLE="true" BOJA="8421504" PROZIRNO="false" TIPFRONTE="0" XF="" YF="" ZF="" HF="" SF="" DF="" XKUT="0" ZKUT="0" TEXIND="4" MATFOLDER="" MATNAME="mt1_004" MATUID="mt1_004" IGNOREGOD="false" PRIMJEDBA="" PROGRAM="" KXF="" KYF="" KZF="" ARTIKL="false" DSIFRA="${escXmlAttr(safeName)}_3D" PROGRAM1="" PRIMJEDBALIST="" PRDEBLJINA="0" INHFR="false" RUNKOLICINA="0" EIDVR="0" PROIZVODISE="0" DANCH="7">
         <SELBOX>${ad2SelHex}</SELBOX>
         <KRIVULJE DATA="${escXmlAttr(ad2KrivData)}"/>
       </AD>`);
@@ -796,11 +800,15 @@ CUT=${cutVar}`
       mmChildren.unshift(`          <MSVA C6DAT="${deflateZlibBase64("")}"/>`);
     }
 
+    const efvkXml = `    <EFVK EVARK0="&quot;Koszt płyty&quot;,,1,round(CB_MatPrice)," EVARK1="&quot;Koszt obrzeża&quot;,,1,round(CB_EdgePrice)," EVARK2="&quot;Koszt okuć &quot;,,1,round(CB_FitPrice)," EVARK3="Zysk_płyta,,0,round(CB_MatPrice*Marza_plyta),&quot;Koszt * Marża handlowa ze zmiennych&quot;" EVARK4="Zysk_obrzeże,,0,round(CB_EdgePrice*Marża_obrzeże)," EVARK5="Zysk_okucia,,0,round(CB_FitPrice*Marża_okucia),">
+      <FVKVAR VAR0="Marza_plyta=0" VAR1="Marża_obrzeże=0" VAR2="Marża_okucia=0"/>
+    </EFVK>`;
+
     const xml = `<!-- Ver=17-->
 <ELEMENTFILE FILE="${escXmlAttr(safeName)}" VER="17">
-  <ELEMENT ECLAS="TElement" ELVL="0" ERC="1001" ENAME="${escXmlAttr(safeName)}" EKUT="0" EXPOX="0" EYPOS="0" EZPOS="0" EVISINA="${bz}" EDUBINA="${bh}" EDEBLJINA="${Number(cfg.board?.t || 18)}" ESIRINA="${bw}" ETIPE="16" EVISIBLE="true" EIMPORTNAME="" ECIJENA="0" EEDITABLE="true" ELOCKED="false" ECJCOUNT="false" EXF="" EYF="" EZF="" EHF="" ESF="" EDF="" EKXF="" EKYF="" EKZF="" EKOL="1" EXKUT="0" EZKUT="0" EOPIS="" ENAPOMENA="" EARTIKL="false" EMINV="0" EMINS="0" EMIND="0" EMAXV="0" EMAXS="0" EMAXD="0" EKORAKV="1" EKORAKS="1" EKORAKD="1" EVKON="true" ESKON="true" EDKON="true" ELOCKV="false" ELOCKS="false" ELOCKD="false" ELOCKN="false" ELPWD="" ELLWPWD="" ESOFS="0" EDOFS="0" EZID="0" EZIDIND="-1" ETIPIZCJ="2" ECHIBRID="false" ELOG="" ESIFRA="%NE%" EDEFVIS="0" EDEFDUB="0" EDEFSIR="0" EMODEL="-1" EFIXM="false" EDEMOON="false" ESMKU="0" ETIPKU="0" EDPVE="true" EDPVKUE="true" EDPYE="true" EPPUE="0" EPVNS="false" EIVNE="100" EIDVR="0" EEVENT="OnChange=,OnInsert=,OnLoad=,OnSelect=,OnGetPrice=" EJPD="true" EEZEV="false" EANCH="7" EPRINT="true" EPRINTCH="true" NETPRICERAB="0" NETPRICEMAR="0">
+  <ELEMENT ECLAS="TElement" ELVL="0" ERC="1001" ENAME="${escXmlAttr(safeName)}" EKUT="0" EXPOX="0" EYPOS="0" EZPOS="0" EVISINA="${bz}" EDUBINA="${bh}" EDEBLJINA="${Number(cfg.board?.t || 18)}" ESIRINA="${bw}" ETIPE="16" EVISIBLE="true" EIMPORTNAME="" ECIJENA="0" EEDITABLE="true" ELOCKED="false" ECJCOUNT="false" EXF="" EYF="" EZF="" EHF="" ESF="" EDF="" EKXF="" EKYF="" EKZF="" EKOL="1" EXKUT="0" EZKUT="0" EOPIS="" ENAPOMENA="" EARTIKL="false" EMINV="0" EMINS="0" EMIND="0" EMAXV="0" EMAXS="0" EMAXD="0" EKORAKV="1" EKORAKS="1" EKORAKD="1" EVKON="true" ESKON="true" EDKON="true" ELOCKV="false" ELOCKS="false" ELOCKD="false" ELOCKN="false" ELPWD="CRP34;36;37;39;34;38;63;" ELLWPWD="CRP110;112;113;115;110;96;45;" ESOFS="0" EDOFS="0" EZID="0" EZIDIND="-1" ETIPIZCJ="2" ECHIBRID="false" ELOG="CRP92;125;113;84;89;41;90;86;124;72;113;109;48;95;" ESIFRA="%NE%" EDEFVIS="0" EDEFDUB="0" EDEFSIR="0" EMODEL="-1" EFIXM="false" EDEMOON="false" ESMKU="0" ETIPKU="0" EDPVE="true" EDPVKUE="true" EDPYE="true" EPPUE="0" EPVNS="false" EIVNE="100" EIDVR="0" EEVENT="OnChange=,OnInsert=,OnLoad=,OnSelect=,OnGetPrice=" EJPD="true" EEZEV="false" EANCH="7" EPRINT="true" EPRINTCH="true" NETPRICERAB="0" NETPRICEMAR="0" OBJUID="${objUid}">
     <SELBOX>${elemSelHex}</SELBOX>
-${evarAttrs ? `    <EVAR ${evarAttrs}/>\n` : ""}${potrosniXml}
+${evarAttrs ? `    <EVAR ${evarAttrs}/>\n` : ""}${efvkXml}
     <SCMENU/>
     <ACCGRP/>
     <DASKE DCOUNT="${adNodes.length}">
@@ -2377,10 +2385,16 @@ ${mmChildren.join("\n")}
 
     const engine = cmkEngineRef || (typeof CmkEngine !== "undefined" ? CmkEngine : null);
     const features = [];
+    const macroHardwareCodes = [];
     if (engine) {
       for (const macro of macros) {
         const docParsed = engine.parseCmk(macro.code);
         const extracted = engine.extractOperations(docParsed, macro.board);
+        if (Array.isArray(extracted.hardware)) {
+          extracted.hardware.forEach(h => {
+            if (h?.code) macroHardwareCodes.push(h.code);
+          });
+        }
         const refBoard = macro.boardIndex >= 0 && boards[macro.boardIndex] ? boards[macro.boardIndex] : null;
         const useSrodekCenter = !macro.hasJoint && extracted.env.srodek_x !== undefined && extracted.env.srodek_y !== undefined;
         const isThrough = macro.code.includes("glebokosc_przelotu") || /obj1\.debljina\s*\+/i.test(macro.code);
@@ -2433,7 +2447,9 @@ ${mmChildren.join("\n")}
 
     const mode = macros.some(m => m.hasJoint) ? "joint" : "board";
     const hw0 = hardware[0];
-    const hardwareCode = hw0 ? ((hw0.uid && !hw0.uid.startsWith("{") ? hw0.uid : "") || hw0.name || hw0.index || "") : "";
+    const hardwareCode = hw0
+      ? ((hw0.uid && !hw0.uid.startsWith("{") ? hw0.uid : "") || hw0.name || hw0.index || "")
+      : (macroHardwareCodes[0] || "");
 
     return {
       element,
