@@ -95,13 +95,7 @@ GSD=0
 GXY=80
 GFE=5
 PMT=Podaj_Numer_Narzedzia
-CUT=rodzaj_kieszeni
-
-[POTROSNI1]
-GB=1
-PP1=1
-PK1=1
-PS1=ZAMEK_SZYFROWY_L`
+CUT=rodzaj_kieszeni`
     },
     {
       id: "lehmann-nak-v2",
@@ -331,13 +325,7 @@ GSD=0
 GXY=80
 GFE=5
 PMT=Podaj_Numer_Narzedzia
-CUT=rodzaj_kieszeni
-
-[POTROSNI1]
-GB=1
-PP1=1
-PK1=1
-PS1=ZAMEK_SZYFROWY_L`;
+CUT=rodzaj_kieszeni`;
       }
     },
     {

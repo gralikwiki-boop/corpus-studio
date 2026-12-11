@@ -106,7 +106,7 @@ const CorpusApp = (() => {
       customY: 235,
       board: { w: 396, h: 470, t: 18 },
       viewScope: "board",
-      hardwareCode: "ZAMEK_SZYFROWY_L",
+      hardwareCode: "",
       tool: "DRILL",
       toolThrough: true,
       snap: 1,
@@ -129,7 +129,7 @@ const CorpusApp = (() => {
       originPx: { x: 380, y: 220 },
       name: "OKUCIE_Z_RYSUNKU",
       mode: "joint",
-      hardwareCode: "ZAMEK_Z_RYSUNKU",
+      hardwareCode: "",
       shape: "rect",
       w: 82.5,
       h: 33,
@@ -192,7 +192,18 @@ const CorpusApp = (() => {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          state.library = parsed;
+          let cleaned = false;
+          state.library = parsed.map(item => {
+            if (item && item.id === "lehmann-auto" && typeof item.code === "string") {
+              const stripped = item.code.replace(/\r?\n\r?\n\[POTROSNI1\]\r?\nGB=1\r?\nPP1=1\r?\nPK1=1\r?\nPS1=ZAMEK_SZYFROWY_L\s*$/i, "");
+              if (stripped !== item.code) {
+                cleaned = true;
+                return { ...item, code: stripped };
+              }
+            }
+            return item;
+          });
+          if (cleaned) saveLibrary();
           return;
         }
       }
@@ -1190,7 +1201,7 @@ GS=${op.side}`
       offsetY: 0,
       customX: 150,
       customY: 150,
-      hardwareCode: d.hardwareCode || d.name || "ZAMEK_Z_RYSUNKU",
+      hardwareCode: (d.hardwareCode || "").trim(),
       board: {
         w: Math.max(60, Math.round((Number(d.w) || 80) + 40)),
         h: Math.max(60, Math.round((Number(d.h) || 80) + 40)),
@@ -1414,7 +1425,6 @@ GS=${op.side}`
       const cleanName = (blob.name || label).replace(/\.[^.]+$/, "").replace(/\s+/g, "_").toUpperCase();
       if (blob.name) {
         state.drw.name = cleanName || state.drw.name;
-        state.drw.hardwareCode = cleanName || state.drw.hardwareCode;
       }
       loadDrawingImageFromDataUrl(dataUrl, {
         onLoaded: () => showToast(`Wczytano podkład 2D: ${blob.name || label}. Ustaw skalę (2 kliknięcia) albo użyj AI.`),
@@ -1891,9 +1901,9 @@ GS=${op.side}`
       state.s3d.offsetY = 0;
       state.s3d.board = { w: 396, h: 470, t: 18 };
       state.s3d.viewScope = "board";
-      state.s3d.hardwareCode = "ZAMEK_SZYFROWY_L";
+      state.s3d.hardwareCode = "";
       state.s3d.features = [
-        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, through: true, cut: 1 },
+        { type: "POCKET", label: "Wyciecie_Lehmann", x: 0, y: 0, w: 79.5, h: 27.5, r: 7, depth: 18.5, through: true, tool: 1, feed: 2000, cut: 1 },
       ];
       state.s3d.selectedIdx = 0;
       renderStudio3D();
@@ -2233,7 +2243,7 @@ GS=${op.side}`
       const d = state.drw;
       d.calMm = 82.5;
       d.name = "ZAMEK_LEHMANN_2D";
-      d.hardwareCode = "ZAMEK_SZYFROWY_L";
+      d.hardwareCode = "";
       d.mode = "board";
       d.shape = "rounded";
       d.w = 82.5;
@@ -2324,7 +2334,6 @@ GS=${op.side}`
         const model = $("drwGeminiModel").value || "gemini-2.5-flash";
         const parsed = await Drawing2D.analyzeDrawingWithGemini(key, d.dataUrl, model);
         d.name = parsed.name || d.name;
-        d.hardwareCode = parsed.name || d.hardwareCode;
         d.shape = parsed.shape || d.shape;
         d.w = parsed.widthMm || d.w;
         d.h = parsed.heightMm || d.h;
@@ -2588,7 +2597,7 @@ GS=${op.side}`
       const mesh = ensureDrawingMesh();
       state.s3d.mesh = mesh;
       state.s3d.name = (d.name || "OKUCIE_Z_RYSUNKU").replace(/\s+/g, "_").toUpperCase();
-      state.s3d.hardwareCode = d.hardwareCode || state.s3d.name;
+      state.s3d.hardwareCode = (d.hardwareCode || "").trim();
       state.s3d.mode = d.mode || "board";
       state.s3d.viewScope = state.s3d.mode === "board" ? "board" : "part";
       state.s3d.features = d.features.map(f => ({ ...f }));
